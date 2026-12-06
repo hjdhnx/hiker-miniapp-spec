@@ -1,10 +1,12 @@
 name: validate
 
+# 只在主动打 tag 或手动触发时执行，避免每次 push 都跑。
+# 日常开发请用 CONTRIBUTING.md 的「本地复现 CI」章节手动校验。
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    tags:
+      - "v*"
+      - "release-*"
   workflow_dispatch:
 
 env:
@@ -24,7 +26,6 @@ jobs:
       - name: 合规样例应 0 失败 0 警告
         run: |
           python -I tools/check_invariants.py tools/sample-valid.json
-          # 断言输出里没有 FAIL 计数
           python -I tools/check_invariants.py tools/sample-valid.json | grep -q "失败：0"
 
       - name: 反例应被抓出（期望非零退出）
@@ -52,6 +53,7 @@ jobs:
         run: |
           python -I - <<'PY'
           import json, sys
+          from collections import Counter
 
           rec = json.load(open("data/api-registry.json", encoding="utf-8"))
 
@@ -69,8 +71,6 @@ jobs:
               if missing:
                   errors.append("第 %d 条缺字段: %s" % (i, missing))
 
-          # 别名冲突应只有 refresh
-          from collections import Counter
           dup = {k: v for k, v in Counter(r["jsName"] for r in rec).items() if v > 1}
           if dup != {"refresh": 2}:
               errors.append("别名冲突异常: %s" % dup)
@@ -85,19 +85,13 @@ jobs:
       - name: 文档数字与数据文件一致
         run: |
           python -I - <<'PY'
-          import json, re, sys, pathlib
-
-          rec = json.load(open("data/api-registry.json", encoding="utf-8"))
-          n_api = len(rec)
+          import re, sys, pathlib
 
           errors = []
           for p in pathlib.Path("docs").glob("*.md"):
               txt = p.read_text(encoding="utf-8")
-              # 检查是否残留旧计数 166
               if re.search(r"\b166\s*(个)?\s*API", txt):
                   errors.append("%s 仍含旧计数 166 API" % p)
-              if "169" in txt and n_api != 169:
-                  pass  # 由上面 api 检查处理
 
           if errors:
               for e in errors:

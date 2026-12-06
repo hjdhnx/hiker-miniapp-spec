@@ -231,12 +231,20 @@ python -I tools/gen_api_doc.py
 
 ## CI 说明
 
-`.github/workflows/validate.yml` 定义了 4 个检查：
-不变量自检、数据结构一致性、相对链接有效性、禁止提交专有物。
+`.github/workflows/validate.yml` 定义 4 个检查：不变量自检、数据结构一致性、
+相对链接有效性、禁止提交专有物。
 
-> **如果 Actions 不可用**（私有仓库需可用计费额度），可参考
-> [`CONTRIBUTING.md`](CONTRIBUTING.md) 的「本地复现 CI」章节逐条手动运行。
-> 本文档中的所有校验在本地跑通后才提交。
+**触发条件：仅打 tag（`v*` / `release-*`）或手动触发**，日常 push 不会运行。
+
+日常开发请按 [`CONTRIBUTING.md`](CONTRIBUTING.md) 的「本地复现 CI」章节手动校验——
+本项目所有校验都是纯 Python 脚本，无需任何 CI 额度。
+
+发布时：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0     # 此时才会触发 CI
+```
 
 ---
 
