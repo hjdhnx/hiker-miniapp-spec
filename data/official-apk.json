@@ -1,0 +1,3826 @@
+{
+ "_about": "「原版」的判定依据。用户提供的官方 APK 里 JSEngine 被 @JSAnnotation 标注的方法全集（直接从 dex 的注解目录解析，不经过反编译），以及它与 api-registry.json 的关系。tools/check_spec.py 拿两者逐条对账。",
+ "apk": {
+  "file": "海阔视界_V8.83_C5598_db53-64位.apk",
+  "sha256": "6829adf8d3a9e2a7fdcbd72d15f1d8dfe51aa826077ff2b4d023a1f97800b9e0",
+  "abi": [
+   "arm64-v8a"
+  ],
+  "dex": [
+   "classes.dex",
+   "classes2.dex",
+   "classes3.dex",
+   "classes4.dex",
+   "classes5.dex"
+  ],
+  "engineClass": "Lcom/example/hikerview/service/parser/JSEngine;",
+  "annotation": "Lcom/example/hikerview/service/parser/JSEngine$JSAnnotation;"
+ },
+ "jsAnnotatedMethods": 159,
+ "aliases": [
+  [
+   "addListener",
+   "listen"
+  ],
+  [
+   "batchCacheM3u8",
+   "bcm"
+  ],
+  [
+   "batchExecute",
+   "be"
+  ],
+  [
+   "batchFetch",
+   "bf"
+  ],
+  [
+   "executeWebRule",
+   "ewr"
+  ],
+  [
+   "fetchCache",
+   "fc"
+  ],
+  [
+   "fetchCodeByWebView",
+   "fcbw"
+  ],
+  [
+   "fileExist",
+   "exist"
+  ],
+  [
+   "getResCode",
+   "getCode"
+  ],
+  [
+   "parseDom",
+   "pd"
+  ],
+  [
+   "parseDomForArray",
+   "pdfa"
+  ],
+  [
+   "parseDomForHtml",
+   "pdfh"
+  ],
+  [
+   "refreshPage",
+   "refresh"
+  ],
+  [
+   "requireCache",
+   "rc"
+  ],
+  [
+   "setError",
+   "error"
+  ],
+  [
+   "setPageReverse",
+   "refresh"
+  ],
+  [
+   "xpathArray",
+   "xpa"
+  ]
+ ],
+ "visibleNames": 175,
+ "hiddenInjectKeys": {
+  "ruleTitleKey": 27,
+  "ruleKey": 17,
+  "callbackKey": 9,
+  "evalKey": 6,
+  "urlKey": 4,
+  "typeKey": 4,
+  "dirKey": 1
+ },
+ "notInOfficialApk": [
+  "decodeImg",
+  "fetchViaX5",
+  "getFetchViaX5Error",
+  "getX5PageHtml",
+  "hjImgBatchLoad",
+  "hjImgCacheHit",
+  "hjImgDecode",
+  "hjImgLoad",
+  "isShorthand",
+  "loadImg"
+ ],
+ "provenance": {
+  "_about": "api-registry.json 是从 core 提取包（海阔/_x_core/hiker-8.83-original-core-java）的反编译源码机器提取的。对账发现该提取包不是原版：BuildConfig.VERSION_NAME 是 8.83-safe10，assets/Hikerurl.js 与 plugin.js 被注入了补丁，JSEngine 比官方多 10 个 @JSAnnotation 方法（这 10 个的名字在官方任何 dex 里都不存在，官方 help_js.json 也不提）。",
+  "official": "159 个方法：注解面（名字 / alias / 返回类型 / 参数注解 / 隐形注入键）与官方 APK 逐条一致",
+  "modifiedBuildOnly": "notInOfficialApk 列的 10 个：只存在于改动版构建，语义只能参考该构建的反编译源码",
+  "caveat": "159 个公共方法的**方法体**目前只有改动版的反编译源码可读，尚未逐方法与官方 dex 核对；内置脚本已改用官方原件（data/builtin-scripts.json）"
+ },
+ "methods": [
+  {
+   "javaName": "_findItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "_findItemsByCls",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "_pd",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o3",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "_pdfa",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "_pdfh",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "_pdfl",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o3",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o4",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o5",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "addItemAfter",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "id",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "addItemBefore",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "id",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "addListener",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "event",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "listener",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "listen",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "addWebProxyRule",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "aesDecode",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "aesEncode",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "back",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "refreshPage",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "backToHome",
+   "static": false,
+   "params": [],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "base64Decode",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "base64Encode",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "batchCacheM3u8",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "params",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "bcm",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "batchExecute",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "tasks",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "listener0",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "success",
+     "defaultValue": "",
+     "defaultInt": 0,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "be",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "batchFetch",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "params",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "threadNum",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "bf",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "buildUrl",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "buildWebDav",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "user",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "pwd",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "cacheCode0",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "code",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "cacheM3u8",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "fileName",
+     "defaultValue": "a",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "checkPrivacyPassword",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "boolean",
+   "returnType": "BOOL",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "clearItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "clearMyVar",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "clearPublicItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "clearVar",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "closeMe",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "obj",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "confirm",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "ev",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "copy",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "copyFiles",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "p2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "dirKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "int",
+   "returnType": "Num",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "createQRCode",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "text",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "createQRCodeToFile",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "text",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "decodeStr",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "UTF-8",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "deleteCache",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "-1",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "deleteFile",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "filePath",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "deleteItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "deleteItemByCls",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "downloadFile",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "u",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "headers",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "encodeStr",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "UTF-8",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "evalPrivateJS",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "evalKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "executeWebRule",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "rule",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "ewr",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "fetch",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "fetchCache",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "h",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "v",
+     "defaultValue": "",
+     "defaultInt": 0,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "evalKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "fc",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "fetchCodeByWebView",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "fcbw",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "fetchCookie",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "fetchPC",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "fileExist",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "path",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "BOOL",
+   "alias": "exist",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "findJavaClass",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "so",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "fixM3u8",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "content",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getAppVersion",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "Num",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getColTypes",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getCookie",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getCpuAbi",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getCryptoJS",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getCurrentActivity",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getEpubChapters",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "path",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getEpubContent0",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "path",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getEpubMetadata",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "path",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getHome",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "urlKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getHomeSub",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getIP",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "def",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getJsLazyPlugin",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getJsPlugin",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getLastRules",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getMyVar",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "defaultVal",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getPageTitle",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getParam",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "defaultValue",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "urlKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getPastes",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getPath",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "filePath",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getPrivacyPasswordLen",
+   "static": false,
+   "params": [],
+   "javaReturn": "int",
+   "returnType": "Num",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getPrivateJS",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getPublicItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "v",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getResCode",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "getCode",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getRuleCount",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getSearchMode",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "Num",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getUaObject",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getUrl",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "urlKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "getVar",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "defaultVal",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "hasHomeSub",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "BOOL",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "hexToBase64",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "hexToBytes",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "evalKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "hideLoading",
+   "static": false,
+   "params": [],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "initChaquopy",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "u",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "ipping",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "ip",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "h",
+     "defaultValue": "",
+     "defaultInt": 3000,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "boolean",
+   "returnType": "BOOL",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "isLogin",
+   "static": false,
+   "params": [],
+   "javaReturn": "String",
+   "returnType": "BOOL",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "isVideoOrMusic",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "u",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "BOOL",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "joinUrl",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "justTestSign",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "appId",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "devId",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "userId",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "listMyVarKeys",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "loadJavaClass",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "so",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "log",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "md5",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "openAppIntent",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "a",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "param",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "BOOL",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "parseDom",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "urlKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "pd",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "parseDomForArray",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "pdfa",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "parseDomForHtml",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "pdfh",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "parsePaste",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "png2Ts",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "headers",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "post",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "postPC",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "postRequest",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    },
+    {
+     "type": "Object",
+     "js": "",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": false
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "proxyClearM3u8",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "u",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "h",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "r",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "publishRule",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "putMyVar",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "putVar",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "putVar2",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o1",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "readFile",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "filePath",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "mode",
+     "defaultValue": "",
+     "defaultInt": 1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "refreshPage",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "scrollTop",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "refresh",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "refreshReadData",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "refreshVideoSource",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "headers",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "refreshVideoUrl",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "r",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "refreshWebProxyRule",
+   "static": false,
+   "params": [],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "refreshX5Desc",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "desc",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "refreshX5WebView",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "registerDNS",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "registerTask",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "id",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "time",
+     "defaultValue": "",
+     "defaultInt": 10000,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "js",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "removeWebProxyRule",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "request",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "require",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "v",
+     "defaultValue": "",
+     "defaultInt": 0,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "evalKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "requireCache",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "c",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "h",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "v",
+     "defaultValue": "",
+     "defaultInt": 0,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "evalKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "rc",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "requireDownload",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "u",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "headers",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "rsaDecrypt",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "encryptBase64Data",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "rsaEncrypt",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "data",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "options",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "saveFile",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "filePath",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "content",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "mode",
+     "defaultValue": "",
+     "defaultInt": 1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "saveImage",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "url",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "path",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "searchContains",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "text",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ignoreCase",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "BOOL",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setError",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "evalKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "error",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setHomeResult",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "typeKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "v",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setLastChapterResult",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setLastChapterRule",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "rule",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setPageParams",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "t",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setPagePicUrl",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "title",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setPageReverse",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "reverse",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "refresh",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setPageTitle",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "title",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setPreResult",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "typeKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setPublicItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "key",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "v",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setResult",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "typeKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setSearchMode",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "mode",
+     "defaultValue": "",
+     "defaultInt": 0,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setSearchResult",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "typeKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "setStrResult",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "callbackKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "shareDirectory",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "p",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "p2",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "sharePaste",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "content",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "paste",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "showLoading",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "showSelectOptions",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "ev",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "startProxyServer",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "js",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "startQRScanPage",
+   "static": false,
+   "params": [],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "syncExecute",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "task",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "toCorrectJSONString",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "text",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "toast",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "str",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "ruleTitleKey",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "unRegisterTask",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "id",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "updateItem",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "id",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "o",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "writeFile",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "filePath",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "content",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "Object",
+     "js": "mode",
+     "defaultValue": "",
+     "defaultInt": 1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "writeHexFile",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "filePath",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "content",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "void",
+   "returnType": "VOID",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "xpath",
+   "static": false,
+   "params": [
+    {
+     "type": "Object",
+     "js": "html",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "exp",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "type",
+     "defaultValue": "string",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "Object",
+   "returnType": "OBJECT",
+   "alias": "",
+   "dex": "classes.dex"
+  },
+  {
+   "javaName": "xpathArray",
+   "static": false,
+   "params": [
+    {
+     "type": "String",
+     "js": "html",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    },
+    {
+     "type": "String",
+     "js": "exp",
+     "defaultValue": "",
+     "defaultInt": -1,
+     "hasAnn": true
+    }
+   ],
+   "javaReturn": "String",
+   "returnType": "JSON",
+   "alias": "xpa",
+   "dex": "classes.dex"
+  }
+ ]
+}

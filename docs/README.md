@@ -48,7 +48,9 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | 规则脚本运行时能看到哪些变量 | [`05`](./05-JS运行时与API规范.md) §4 | `data/injected-globals.json` |
 | 每种入口（首页 / 搜索 / 预处理 / 二级…）的前导代码顺序 | [`05`](./05-JS运行时与API规范.md) §3 | `data/script-assembly.json` |
 | `$` 工具、`plugin.js` 提供了什么 | [`05`](./05-JS运行时与API规范.md) §10–§11 | `data/builtin-scripts.json` |
-| 内置脚本改写了哪些 API、加载期依赖什么、缺哪些 asset | [`05`](./05-JS运行时与API规范.md) §11.2–§11.3 | `data/builtin-scripts.json` |
+| 内置脚本改写了哪些 API、加载期依赖什么 | [`05`](./05-JS运行时与API规范.md) §11.2–§11.3 | `data/builtin-scripts.json` |
+| 某条 API 是不是官方 APK 里的；core 提取包与原版的差异 | [`05`](./05-JS运行时与API规范.md) §0.4 | `data/official-apk.json` |
+| 官方 APK 的 `assets/` 里有哪些文件、各多大 | — | `data/apk-assets.json`（`hiker://assets/` 取数的全集） |
 | `fetch('hiker://…')` 这类伪地址取数时得到什么 | [`03`](./03-URL协议与路由规范.md) §2.1 的第二张表 | `data/records.json`（书签 / 下载 / 收藏 / 历史的字段） |
 | 选择器怎么写、怎么求值 | [`06`](./06-解析器规范.md) §1–§2（`pdfh` 系）、§9（`_pdfh` 系） | — |
 | 某个 col_type 的跨度 / 布局 / 聚合 | [`04`](./04-渲染协议.md) §2、§4 | `data/col-types.json` |
@@ -203,7 +205,8 @@ data/                                   ← 机读数据（文档表格的来源
 | 注入全局变量 | 27 个名字（另有场景对象 `h5` / `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`） | `data/injected-globals.json` |
 | 隐形注入键 | 7 类，共 68 处 | `data/api-registry.json` |
 | `$` 工具 | 8 个静态方法 + 10 个实例方法 | [`05`](./05-JS运行时与API规范.md) §10 |
-| `plugin.js` | 33 个导出名（32 个无条件 + 条件导出 `captcha`） | [`05`](./05-JS运行时与API规范.md) §11 |
+| `plugin.js` | 28 个导出（官方原件） | [`05`](./05-JS运行时与API规范.md) §11 |
+| 官方 APK 的 JS 表面 | 159 个方法 / 17 条 alias / 175 个可见名（注册表 169 = 官方 159 + 改动版 10） | [`05`](./05-JS运行时与API规范.md) §0.4、`data/official-apk.json` |
 | URL scheme | 30+ | [`03`](./03-URL协议与路由规范.md) §2 |
 | `#tag#` 白名单 | 25（24 字符串 + 1 正则） | [`03`](./03-URL协议与路由规范.md) §3 |
 | 路由分发步骤 | 13（编号 1–13；0 是前置判空） | [`03`](./03-URL协议与路由规范.md) §5 |
@@ -263,7 +266,9 @@ data/                                   ← 机读数据（文档表格的来源
 | `col-types.json` | [`04`](./04-渲染协议.md) §2 | `tools/gen_spec_data.py` |
 | `script-assembly.json` | [`05`](./05-JS运行时与API规范.md) §3 | `tools/gen_spec_data.py` |
 | `injected-globals.json` | [`05`](./05-JS运行时与API规范.md) §4、§5 | `tools/gen_spec_data.py` |
-| `builtin-scripts.json` | [`05`](./05-JS运行时与API规范.md) §10、§11 的成员 / 导出表 | `tools/gen_spec_data.py` |
+| `builtin-scripts.json` | [`05`](./05-JS运行时与API规范.md) §10、§11 的成员 / 导出表（以官方原件为准） | `tools/gen_spec_data.py` |
+| `official-apk.json` | （从官方 APK 的 dex 解析出来，不生成）[`05`](./05-JS运行时与API规范.md) §0.4 | `check_spec.py` 拿它与注册表对账 |
+| `apk-assets.json` | （官方 APK 的 `assets/` 清单，不生成） | `check_spec.py` 拿它核对内置脚本指纹 |
 | `records.json` | （手写维护，不生成）[`03`](./03-URL协议与路由规范.md) §2.1 的 `hiker://bookmark` 等四行 | — |
 
 **要修正一条 API 语义 / 一个分组 / 一条不变量**：
@@ -286,8 +291,8 @@ python -I tools/gen_api_doc.py
 
 改了 `api-registry.json` 之后，`check_spec.py` 会要求 `api-semantics.json` 同步（每条的行号、别名、返回类型都要对得上）。
 
-`builtin-scripts.json` 里的指纹（字节数、sha256）对应的是 core 提取包里的两个 asset；asset 不随仓库分发，要重算核对时用
-`python -I tools/check_spec.py --assets <Hikerurl.js 与 plugin.js 所在目录>`（只按字节读，不执行）。
+`builtin-scripts.json` 里的指纹（字节数、sha256）对应的是**官方 APK** `assets/` 里的原件（APK 不随仓库分发）。
+本机从 APK 解出 `assets/` 后，用 `python -I tools/check_spec.py --assets <那个 assets 目录>` 按字节重算核对（只读，不执行）。
 
 ---
 

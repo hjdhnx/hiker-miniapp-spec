@@ -171,23 +171,54 @@ def check_data():
         problem("data/invariants.json", "没有一条不变量声明 col_type 缺省回落 movie_3")
     STATS.append("col_type %d 个（导出 %d），不变量 %d，注入变量 %d" % (len(flat), len(exported), len(ids), len(gnames)))
 
-    # --- builtin scripts (Hikerurl.js / plugin.js)
+    # --- provenance: registry vs the official APK's JSEngine (data/official-apk.json)
+    off = load("official-apk.json")
+    om = {m["javaName"]: m for m in off["methods"]}
+    # 只比较带 @Parameter 的参数名：没带注解的参数，注册表里的名字是解析器起的占位名
+    def norm(ps):
+        return [(p["type"].rsplit(".", 1)[-1], p["js"] if p.get("hasAnn", True) else "", p["defaultValue"] if p.get("hasAnn", True) else "",
+                 -1 if p["defaultInt"] in (None, -1) else p["defaultInt"]) for p in ps]
+    for jn, m in om.items():
+        r = by_java.get(jn)
+        if not r:
+            problem("data/api-registry.json", "官方 APK 的 JSEngine 有 %s，注册表里没有" % jn)
+            continue
+        if (r["alias"] or "") != (m["alias"] or "") or r["returnType"] != m["returnType"] or norm(r["params"]) != norm(m["params"]):
+            problem("data/api-registry.json", "%s 的 alias / returnType / 参数注解与官方 APK 不一致" % jn)
+    extra = sorted(set(by_java) - set(om))
+    if extra != sorted(off["notInOfficialApk"]):
+        problem("data/official-apk.json", "注册表里多出的方法应为 %s，实际 %s" % (off["notInOfficialApk"], extra))
+    if len(om) != off["jsAnnotatedMethods"] or len(off["aliases"]) != sum(1 for m in om.values() if m["alias"]):
+        problem("data/official-apk.json", "方法数 / alias 数与声明不符")
+    vis = set(om) | {m["alias"] for m in om.values() if m["alias"]}
+    if len(vis) != off["visibleNames"]:
+        problem("data/official-apk.json", "官方可见名应为 %d，实际 %d" % (off["visibleNames"], len(vis)))
+    STATS.append("官方 APK 对账：%d 个方法 / %d 条 alias / %d 个可见名；注册表多出 %d 个改动版方法" % (
+        len(om), len(off["aliases"]), len(vis), len(extra)))
+
+    # --- builtin scripts (official APK originals)
     bs = load("builtin-scripts.json")
+    assets = {e["name"]: e for e in load("apk-assets.json")["entries"]}
     h, p = bs["hikerurl"], bs["plugin"]
     if (len(h["statics"]), len(h["fn"]), len(h["attrs"])) != (8, 10, 3):
         problem("data/builtin-scripts.json", "$ 的成员应为 8 个静态方法 / 10 个实例方法 / 3 个静态属性")
+    if [r["name"] for r in h["attrs"]] != ["hiker", "exports", "importParam"]:
+        problem("data/builtin-scripts.json", "$ 的静态属性是 hiker / exports / importParam（不是 inputParam）")
     enames = [e["name"] for e in p["exports"]]
-    cond = [e["name"] for e in p["exports"] if e.get("kind") == "条件导出"]
-    if len(enames) != 33 or len(set(enames)) != 33 or cond != ["captcha"]:
-        problem("data/builtin-scripts.json", "plugin.js 应有 33 个不重复的导出名，其中唯一的条件导出是 captcha；实际 %d 个，条件导出 %s" % (len(enames), cond))
+    if len(enames) != 28 or len(set(enames)) != 28 or any(e.get("kind") == "条件导出" for e in p["exports"]):
+        problem("data/builtin-scripts.json", "原版 plugin.js 应有 28 个无条件导出，实际 %d 个" % len(enames))
+    for fn in ("Hikerurl.js", "plugin.js", "aes.js"):
+        f, a = bs["files"][fn], assets.get(fn)
+        if not a or (f["bytes"], f["sha256"]) != (a["bytes"], a["sha256"]):
+            problem("data/builtin-scripts.json", "%s 的指纹与 data/apk-assets.json（官方 APK）不一致" % fn)
     rows = h["statics"] + h["fn"] + h["attrs"] + p["exports"] + [{"name": "$require", "apis": h["moduleSystem"]["apis"]}]
     for r in rows:
         for a in r["apis"]:
             if a not in by_java:
                 problem("data/builtin-scripts.json", "%s 用到的 %s 不是注册表里的 API（要用 Java 名）" % (r["name"], a))
     for a in h["loadTimeApiCalls"] + p["loadTimeApiCalls"] + p["loadTimeRefs"]:
-        if a not in by_java:
-            problem("data/builtin-scripts.json", "加载期依赖 %s 不是注册表里的 API" % a)
+        if a not in by_java or a not in om:
+            problem("data/builtin-scripts.json", "内置脚本依赖 %s，但它不在官方 APK 的 JSEngine 里" % a)
     rebound = sorted(x["name"] for x in p["rebinds"])
     for x in rebound:
         if x not in names and x != "requirejs":
@@ -196,9 +227,10 @@ def check_data():
     clash = sorted(set(enames) & names)
     if clash != sorted(x for x in rebound if x in names):
         problem("data/builtin-scripts.json", "与 API 同名的导出 %s 与改写表 %s 对不上" % (clash, rebound))
-    for fn, f in bs["files"].items():
-        if not re.fullmatch(r"[0-9a-f]{64}", f["sha256"]):
-            problem("data/builtin-scripts.json", "%s 的 sha256 不是 64 位十六进制" % fn)
+    n_bapi = len({a for r in rows for a in r["apis"]})
+    STATS.append("内置脚本（官方原件）：$ 成员 %d 个、plugin.js 导出 %d 个、成员体依赖 %d 个 API、加载期依赖 %d 个" % (
+        len(h["statics"]) + len(h["fn"]) + len(h["attrs"]), len(enames), n_bapi, len(set(h["loadTimeApiCalls"] + p["loadTimeRefs"]))))
+
     # --- records returned by hiker:// pseudo-URLs
     recs = load("records.json")["records"]
     if [r["model"] for r in recs] != ["ViewHistory", "ViewCollection", "Bookmark", "DownloadRecord"]:
@@ -406,9 +438,12 @@ def check_index():
 
 STALE = [
     (r"\b189\b\s*个\s*(JS\s*)?可见名", "可见名是 185（189 是 alias 声明数，不是可见名数）"),
+    (r"导出 \*\*33 个\*\*|固定导出 33 个|plugin\.js` 的 33 个导出\*\*都存在|1 个条件导出|条件导出（", "原版 plugin.js 是 28 个无条件导出（33 / captcha 属于改动版）"),
+    (r"inputParam \| L|静态属性[^\n]{0,30}inputParam", "$ 的静态属性名是 importParam"),
+    (r"四个可选|4 个可选 kit|oom_guard|captcha_kit", "可选 kit 只存在于改动版，官方 APK 的 assets 里没有"),
+    (r"8\.83-safe10 变体，共 893 行|共 721 行", "行数按官方原件：plugin.js 848 行、Hikerurl.js 494 行"),
     (r"\b168\b[^。\n]{0,12}185\b[^。\n]{0,20}\b184\b", "可见名算术写错"),
-    (r"导出 \*\*33 个\*\*|固定导出 33 个|plugin\.js` 的 33 个导出\*\*都存在", "33 个导出名里有 1 个是条件导出（captcha）"),
-    (r"storage0[^\n|]{0,40}hasVar", "storage0 只有 8 个 get / put / set 方法，has / clear 在 globalMap0"),
+    (r"storage0[^\n|]{0,60}hasVar(?![^\n]{0,60}globalMap0)", "storage0 只有 8 个 get / put / set 方法，has / clear 在 globalMap0"),
 ]
 
 

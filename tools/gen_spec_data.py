@@ -9,7 +9,7 @@ Inputs (data/)
     col-types.json        57 col_types           -> docs/04 §2
     script-assembly.json  preamble protocol      -> docs/05 §3
     injected-globals.json 27 globals + 7 keys    -> docs/05 §4, §5
-    builtin-scripts.json  Hikerurl.js / plugin.js -> docs/05 §10, §11
+    builtin-scripts.json  Hikerurl.js / plugin.js (official APK originals) -> docs/05 §10, §11
     api-registry.json     (counts for §5)
 
 Row anchors (stable IDs that other repos link to; tools/check_spec.py verifies them)
@@ -213,7 +213,8 @@ def render_hikerurl(bs, by_java):
     L = []
     A = L.append
     A("> 本表由 `tools/gen_spec_data.py` 从 `data/builtin-scripts.json` 生成，**勿手改**。")
-    A("> 指纹：%d 字节 / %d 行，sha256 `%s`。「用到的 API」是源码段里直接引用的 API（Java 名）。" % (f["bytes"], f["lines"], f["sha256"]))
+    A("> 指纹（官方 APK 原件）：%d 字节 / %d 行，sha256 `%s`。「用到的 API」是源码段里直接引用的 API（Java 名）。" % (
+        f["bytes"], f["lines"], f["sha256"]))
     A("")
     A("| 成员 | 行 | 做什么 | 用到的 API |")
     A("|---|---|---|---|")
@@ -228,7 +229,9 @@ def render_hikerurl(bs, by_java):
             r["name"].lower(), r["name"], lines_of(r), r["what"].replace("|", "\\|"), api_links(r["apis"], by_java)))
     A("")
     m = h["moduleSystem"]
-    A("`$require` 模块系统（%s）用到的 API：%s。" % ("L%d–%d" % tuple(m["lines"]), api_links(m["apis"], by_java)))
+    A("`$require` 模块系统（L%d–%d）用到的 API：%s。" % (m["lines"][0], m["lines"][1], api_links(m["apis"], by_java)))
+    A("")
+    A("**加载期就会用到的 API**：%s。" % api_links(h["loadTimeApiCalls"], by_java))
     A("")
     A("**Java 互操作点（%d 处）**：" % len(h["javaInterop"]))
     A("")
@@ -237,18 +240,28 @@ def render_hikerurl(bs, by_java):
     for p in h["javaInterop"]:
         A("| %s | %s | %s |" % (p["lines"], p["what"], p["when"]))
     A("")
+    A("**原样内置时别「修好」的怪癖**：")
+    A("")
+    for q in h["quirks"]:
+        A("- %s" % q)
+    A("")
+    A("**依赖引擎能力的地方**（换引擎时要补等价物）：")
+    A("")
+    A("| 依赖 | 出现在 | 需要什么 |")
+    A("|---|---|---|")
+    for e in bs["engineSpecific"]:
+        A("| %s | %s | %s |" % (e["what"], e["where"], e["need"]))
+    A("")
     return "\n".join(L)
 
 
 def render_plugin(bs, by_java):
     f, p = bs["files"]["plugin.js"], bs["plugin"]
-    cond = [r["name"] for r in p["exports"] if r.get("kind") == "条件导出"]
     L = []
     A = L.append
     A("> 本表由 `tools/gen_spec_data.py` 从 `data/builtin-scripts.json` 生成，**勿手改**。")
-    A("> 指纹：`%s` 变体，%d 字节 / %d 行，sha256 `%s`。" % (f["variant"], f["bytes"], f["lines"], f["sha256"]))
-    A("> `windows.X = …` 共 **%d** 个名字：%d 个无条件导出 + %d 个条件导出（%s）。「用到的 API」是源码段里直接引用的 API（Java 名）。" % (
-        len(p["exports"]), len(p["exports"]) - len(cond), len(cond), "、".join("`%s`" % c for c in cond)))
+    A("> 指纹（官方 APK 原件）：%d 字节 / %d 行，sha256 `%s`。" % (f["bytes"], f["lines"], f["sha256"]))
+    A("> `windows.X = …` 共 **%d** 个导出名，全部无条件导出。「用到的 API」是源码段里直接引用的 API（Java 名）。" % len(p["exports"]))
     A("")
     A("| 导出 | 类型 | 行 | 说明 | 用到的 API |")
     A("|---|---|---|---|---|")
@@ -257,6 +270,25 @@ def render_plugin(bs, by_java):
             r["name"].lower(), r["name"], r.get("kind", ""), lines_of(r),
             r["what"].replace("|", "\\|"), api_links(r["apis"], by_java)))
     A("")
+    A("**它改写了 %d 个 API 绑定**（`windows.X = …`，对用户脚本生效）：" % len(p["rebinds"]))
+    A("")
+    A("| 名字 | 原绑定 | 改写后的行为 |")
+    A("|---|---|---|")
+    for x in p["rebinds"]:
+        A("| `%s` | %s | %s |" % (x["name"], x["original"], x["change"]))
+    A("")
+    A("**求值 `plugin.js` 当场就要有的 API 绑定**：%s。" % api_links(p["loadTimeRefs"], by_java))
+    A("")
+    A("**Java 互操作点（%d 处）**：" % len(p["javaInterop"]))
+    A("")
+    A("| 行 | 原文 | 在哪 |")
+    A("|---|---|---|")
+    for x in p["javaInterop"]:
+        A("| %s | %s | %s |" % (x["lines"], x["what"], x["where"]))
+    A("")
+    if p["quirks"]:
+        A("**原样内置时别「修好」的怪癖**：%s" % "；".join(p["quirks"]))
+        A("")
     return "\n".join(L)
 
 

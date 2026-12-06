@@ -58,6 +58,20 @@ if (isNotEmpty(alias)) {
 | `BOOL` | 9 | 严格比较 `"true"` |
 | `Num` | 4 | `parseInt` |
 
+### 0.4 来源对账：core 提取包不是原版
+
+| 事实 | 证据 |
+|---|---|
+| 官方 APK 里 `JSEngine` 被 `@JSAnnotation` 标注的方法是 **159** 个 | 直接解析 dex 的注解目录，不经过反编译：`data/official-apk.json` |
+| 本仓库的注册表是 169 个 | 多出的 10 个只存在于改动版构建：它们的名字在官方任何 dex 里连字符串都没有，官方自带的 `help_js.json` 也不提 |
+| 159 个公共方法的注解面与官方逐条一致 | `tools/check_spec.py` 对账：名字 / alias / 返回类型 / 参数注解 / 隐形注入键 |
+| 内置脚本以官方原件为准 | `Hikerurl.js` 17317 字节、`plugin.js` 31348 字节；提取包里的同名文件是 27355 / 32891 字节的改动版 |
+| 改动版是什么 | `BuildConfig.VERSION_NAME = "8.83-safe10"`：多 10 个 API，并给两个内置脚本注入补丁（差异表在 `data/builtin-scripts.json` 的 `variantDeltas`） |
+
+**计数口径**：本仓库说「169」指注册表（官方 159 + 改动版 10）；JS 可见名 185 = 官方 175 + 改动版 10。问「官方是多少」一律查 `data/official-apk.json`；问「内置脚本长什么样」一律以官方 APK 的 `assets/` 为准（清单在 `data/apk-assets.json`）。那 10 个改动版方法的语义只有改动版的反编译源码可读，各条目已照常登记，复刻时自定取舍。
+
+> 尚未做完的一步：159 个公共方法的**方法体**目前也只有改动版的反编译源码可读，还没有逐方法与官方 dex 核对。
+
 ---
 
 ## 1. 运行时选型
@@ -863,7 +877,7 @@ JS 里有两个名字很像、语义完全不同的东西，必须分开实现�
 | 缓存 | `StrongCachingModuleScriptProvider`，首次加载后**全局生效** | `<root>/libs/md5(url).js` + `md5(url).json`；仅当缓存版本 `< v` 才重拉 |
 | 远程 URL | 由 `UrlModuleSourceProvider` 下载 | 由 `fetch` 链路下载，并登记到该规则的 `require.json` |
 
-**`plugin.js` 把两者接了起来**（`plugin.js` L376–391；求值 `plugin.js` 之后才生效）：
+**`plugin.js` 把两者接了起来**（`plugin.js` L375–390；求值 `plugin.js` 之后才生效）：
 
 ```js
 requirejs('名字')        // 以 http 开头 → 模块名取 md5(url)，并先用 fetchCache(url, -1) 预取，再交给原生 requirejs
@@ -878,52 +892,64 @@ require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 
 ## 10. `$` 工具（assets/Hikerurl.js）
 
-`getMyRule(rule)` 的末尾 `eval(getJsPlugin())` 注入全局 `$`。`Hikerurl.js` 共 721 行。机读事实（指纹、成员、每个成员用到哪些 API）在 `data/builtin-scripts.json`。
+`getMyRule(rule)` 的末尾 `eval(getJsPlugin())` 注入全局 `$`。指纹与成员的机读事实在 `data/builtin-scripts.json`，**以官方 APK 原件为准**（见 §0.4：core 提取包里的同名文件是改动版，不要用）。
 
 ### 10.1 对外面：成员与输出格式
 
 <!-- BEGIN GENERATED:hikerurl-members -->
 > 本表由 `tools/gen_spec_data.py` 从 `data/builtin-scripts.json` 生成，**勿手改**。
-> 指纹：27355 字节 / 721 行，sha256 `7c058e240f203d31fe1fc2d742b7bdd2e3304be1dbaec51bb0e2b604a521ec56`。「用到的 API」是源码段里直接引用的 API（Java 名）。
+> 指纹（官方 APK 原件）：17317 字节 / 494 行，sha256 `796fbb3781038aedd48225994ec79207d0fb452b191f51e49e284e47df63679a`。「用到的 API」是源码段里直接引用的 API（Java 名）。
 
 | 成员 | 行 | 做什么 | 用到的 API |
 |---|---|---|---|
-| 静态方法 <a id="js-tostring"></a>`$.toString` | L239–245 | `$.toString()` 返回 `'$'`；`$.toString(fn, ...args)` 把函数与参数序列化成 `(函数源码)(参数…)` | — |
-| 静态方法 <a id="js-require"></a>`$.require` | L246 | 即 `$require`（L56–236）：`require(modulePath, importParam, headers, time)`，CommonJS 风格的模块系统，解析规则见 docs/05 §10.4 | [request](./11-API语义详解.md#api-request)、[fileExist（JS 名 `exist`）](./11-API语义详解.md#api-fileExist)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache)、[writeFile](./11-API语义详解.md#api-writeFile)、[getPath](./11-API语义详解.md#api-getPath)、[joinUrl](./11-API语义详解.md#api-joinUrl)、[md5](./11-API语义详解.md#api-md5) |
-| 静态方法 <a id="js-importrequire"></a>`$.importRequire` | L247–264 | `importRequire(path, importParam, scope)`：把模块的全部导出拷到 `scope`（默认 `$.hiker`，即变成全局名） | [request](./11-API语义详解.md#api-request)、[fileExist（JS 名 `exist`）](./11-API语义详解.md#api-fileExist)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache)、[writeFile](./11-API语义详解.md#api-writeFile)、[getPath](./11-API语义详解.md#api-getPath)、[joinUrl](./11-API语义详解.md#api-joinUrl)、[md5](./11-API语义详解.md#api-md5) |
-| 静态方法 <a id="js-type"></a>`$.type` | L265–270 | `$.type(obj)`：`null` / `undefined` / `boolean` / `number` / `string` / `function` / `array` / `date` / `regexp` / `error` / `promise`… | — |
-| 静态方法 <a id="js-dateformat"></a>`$.dateFormat` | L271–288 | `$.dateFormat(date, text)`：`new java.text.SimpleDateFormat(text)`，按 `text` 缓存格式器 | — |
-| 静态方法 <a id="js-stringify"></a>`$.stringify` | L289–316 | `$.stringify(data)`：函数取 `__toString__()`，数组 / 对象递归，其它 `JSON.stringify` | — |
-| 静态方法 <a id="js-log"></a>`$.log` | L317–334 | `$.log(fmt, ...args)`：首参是字符串且参数多于一个时用 `java.lang.String.format` 格式化；否则非字符串先 `$.stringify`；返回首参 | [log](./11-API语义详解.md#api-log) |
-| 静态方法 <a id="js-extend"></a>`$.extend` | L335–353 | `$.extend(obj)`：把 `obj` 的键并入 `$`（与静态名同名的置 `undefined`），并用 `putMyVar("$:extend", …)` 持久化；无参调用是重置 | [clearMyVar](./11-API语义详解.md#api-clearMyVar)、[putMyVar](./11-API语义详解.md#api-putMyVar) |
-| 静态属性 <a id="js-hiker"></a>`$.hiker` | L356 | **脚本作用域对象本身**（IIFE 的入参 `windows` = 顶层 `this`） | — |
-| 静态属性 <a id="js-exports"></a>`$.exports` | L357 | 模块加载期间临时换成该模块的 `exports` | — |
-| 静态属性 <a id="js-inputparam"></a>`$.inputParam` | L358 | 模块加载期间临时换成该模块的 `importParam` | — |
-| 实例方法 <a id="js-b64"></a>`$().b64` | L454–458 | 切换「js 段包成 base64」状态（`base64Encode` 后 `eval(base64Decode(…))`），返回自身 | — |
-| 实例方法 <a id="js-rule"></a>`$().rule` | L459–461 | `param1 + '@rule=' + (param2 \|\| 'js:' + 序列化的函数调用)` | — |
-| 实例方法 <a id="js-lazyrule"></a>`$().lazyRule` | L462–464 | `param1 + '@lazyRule=' + param2 + '.js:' + 序列化的函数调用` | — |
-| 实例方法 <a id="js-x5rule"></a>`$().x5Rule` | L465–467 | `'x5WebView://' + 'javascript:var input=' + JSON.stringify(param) + ';' + 函数调用`（`param` 为空串时没有前缀） | — |
-| 实例方法 <a id="js-input"></a>`$().input` | L468–474 | `'input://' + JSON.stringify({value, hint, js})` | — |
-| 实例方法 <a id="js-confirm"></a>`$().confirm` | L475–477 | `'confirm://' + param + '.js:' + 序列化的函数调用` | [confirm](./11-API语义详解.md#api-confirm) |
-| 实例方法 <a id="js-x5lazy"></a>`$().x5Lazy` | L478–480 | `'x5Rule://' + param + '@' + 函数调用` | — |
-| 实例方法 <a id="js-weblazy"></a>`$().webLazy` | L481–483 | `'webRule://' + param + '@' + 函数调用` | — |
-| 实例方法 <a id="js-select"></a>`$().select` | L484–492 | `'select://' + JSON.stringify({title, selectedIndex, options, col, js})` | — |
-| 实例方法 <a id="js-image"></a>`$().image` | L493–507 | 图片地址 +（`@headers={…}`）+ `@js=$.hiker.MY_TITLE = <标题>;` + 函数调用。标题取 `$.hiker.MY_RULE ? $.hiker.MY_RULE.title : undefined` | — |
+| 静态方法 <a id="js-tostring"></a>`$.toString` | L214–220 | `$.toString()` 返回 `'$'`；`$.toString(fn, ...args)` 把函数与参数序列化成 `(函数源码)(参数…)` | — |
+| 静态方法 <a id="js-require"></a>`$.require` | L221 | 即 `$require`：`require(modulePath, importParam, headers, time)`，CommonJS 风格的模块系统，解析规则见 docs/05 §10.4 | [request](./11-API语义详解.md#api-request)、[fileExist（JS 名 `exist`）](./11-API语义详解.md#api-fileExist)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache)、[writeFile](./11-API语义详解.md#api-writeFile)、[getPath](./11-API语义详解.md#api-getPath)、[md5](./11-API语义详解.md#api-md5) |
+| 静态方法 <a id="js-importrequire"></a>`$.importRequire` | L222–239 | `importRequire(path, importParam, scope)`：把模块的全部导出拷到 `scope`（默认 `$.hiker`，即变成全局名） | [request](./11-API语义详解.md#api-request)、[fileExist（JS 名 `exist`）](./11-API语义详解.md#api-fileExist)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache)、[writeFile](./11-API语义详解.md#api-writeFile)、[getPath](./11-API语义详解.md#api-getPath)、[md5](./11-API语义详解.md#api-md5) |
+| 静态方法 <a id="js-type"></a>`$.type` | L240–245 | `$.type(obj)`：`null` / `undefined` / `boolean` / `number` / `string` / `function` / `array` / `date` / `regexp` / `error` / `promise`… | — |
+| 静态方法 <a id="js-dateformat"></a>`$.dateFormat` | L246–263 | `$.dateFormat(date, text)`：`new java.text.SimpleDateFormat(text)`，按 `text` 缓存格式器 | — |
+| 静态方法 <a id="js-stringify"></a>`$.stringify` | L264–291 | `$.stringify(data)`：函数取 `Data.toString()`（依赖引擎的 Function.prototype.toString 返回源码），数组 / 对象递归，其它 `JSON.stringify` | — |
+| 静态方法 <a id="js-log"></a>`$.log` | L292–309 | `$.log(logX, ...args)`：首参是字符串且参数多于一个时用 `java.lang.String.format` 格式化；否则非字符串先 `$.stringify`；返回首参 | [log](./11-API语义详解.md#api-log) |
+| 静态方法 <a id="js-extend"></a>`$.extend` | L310–327 | `$.extend(obj)`：把 `obj` 的键并入 `$`（与静态名同名的置 `undefined`），并用 `putMyVar("$:extend", uneval($extend))` 持久化；无参调用是重置。**用到 Rhino 专有的 `uneval`** | [clearMyVar](./11-API语义详解.md#api-clearMyVar)、[putMyVar](./11-API语义详解.md#api-putMyVar) |
+| 静态属性 <a id="js-hiker"></a>`$.hiker` | L330 | **脚本作用域对象本身**（IIFE 的入参 `windows` = 顶层 `this`） | — |
+| 静态属性 <a id="js-exports"></a>`$.exports` | L331 | 模块加载期间临时换成该模块的 `exports` | — |
+| 静态属性 <a id="js-importparam"></a>`$.importParam` | L332 | 模块加载期间临时换成该模块的 `importParam` | — |
+| 实例方法 <a id="js-b64"></a>`$().b64` | L428–432 | 切换「js 段包成 base64」状态（`base64Encode` 后 `eval(base64Decode(…))`），返回自身 | — |
+| 实例方法 <a id="js-rule"></a>`$().rule` | L433–435 | `param1 + '@rule=' + (param2 \|\| 'js:' + 序列化的函数调用)` | — |
+| 实例方法 <a id="js-lazyrule"></a>`$().lazyRule` | L436–438 | `param1 + '@lazyRule=' + param2 + '.js:' + 序列化的函数调用` | — |
+| 实例方法 <a id="js-x5rule"></a>`$().x5Rule` | L439–441 | `'x5WebView://' + 'javascript:var input=' + JSON.stringify(param) + ';' + 函数调用`（`param` 为空串时没有前缀） | — |
+| 实例方法 <a id="js-input"></a>`$().input` | L442–448 | `'input://' + JSON.stringify({value, hint, js})` | — |
+| 实例方法 <a id="js-confirm"></a>`$().confirm` | L449–451 | `'confirm://' + param + '.js:' + 序列化的函数调用` | [confirm](./11-API语义详解.md#api-confirm) |
+| 实例方法 <a id="js-x5lazy"></a>`$().x5Lazy` | L452–454 | `'x5Rule://' + param + '@' + 函数调用` | — |
+| 实例方法 <a id="js-weblazy"></a>`$().webLazy` | L455–457 | `'webRule://' + param + '@' + 函数调用` | — |
+| 实例方法 <a id="js-select"></a>`$().select` | L458–466 | `'select://' + JSON.stringify({title, selectedIndex, options, col, js})` | — |
+| 实例方法 <a id="js-image"></a>`$().image` | L467–481 | 图片地址 +（`@headers={…}`）+ `@js=$.hiker.MY_TITLE = <标题>;` + 函数调用。标题取 `$.stringify($.hiker.MY_RULE ? $.hiker.MY_RULE.title : undefined)` | — |
 
-`$require` 模块系统（L56–236）用到的 API：[request](./11-API语义详解.md#api-request)、[fileExist（JS 名 `exist`）](./11-API语义详解.md#api-fileExist)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache)、[writeFile](./11-API语义详解.md#api-writeFile)、[getPath](./11-API语义详解.md#api-getPath)、[joinUrl](./11-API语义详解.md#api-joinUrl)、[md5](./11-API语义详解.md#api-md5)。
+`$require` 模块系统（L33–211）用到的 API：[request](./11-API语义详解.md#api-request)、[fileExist（JS 名 `exist`）](./11-API语义详解.md#api-fileExist)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache)、[writeFile](./11-API语义详解.md#api-writeFile)、[getPath](./11-API语义详解.md#api-getPath)、[md5](./11-API语义详解.md#api-md5)。
 
-**Java 互操作点（4 处）**：
+**加载期就会用到的 API**：[getMyVar](./11-API语义详解.md#api-getMyVar)、[clearMyVar](./11-API语义详解.md#api-clearMyVar)。
+
+**Java 互操作点（3 处）**：
 
 | 行 | 原文 | 什么时候执行 |
 |---|---|---|
-| 57、147 | `com.example.hikerview.ui.rules.service.require.RequireUtils.generateRequireMap(title, modulePath, '', getPath(module.id).slice(7))` | L57 加载期；L147 网络模块加载后（在 try 里） |
-| 283 | `new java.text.SimpleDateFormat(text)` + `.format(date)` | `$.dateFormat` |
-| 321、326 | `new java.util.Date(p)`、`java.lang.String.format.apply(...)` | `$.log` |
-| 668–675 | `java.lang.Class.forName(n, true, javaLoader)` / `javaLoader.loadClass(n)` / `java.lang.Class.forName(n)` 取 `com.juyue.qjs.ImgProxy` / `Crypto` | 加载期；类拿不到时 `__imgProxy` 原样返回 URL |
+| 34、124 | `com.example.hikerview.ui.rules.service.require.RequireUtils.generateRequireMap(title, modulePath, '', getPath(module.id).slice(7))` | 加载期取类；网络模块加载后调用（在 try 里） |
+| 258 | `new java.text.SimpleDateFormat(text)` + `.format(date)` | `$.dateFormat` |
+| 296、301 | `new java.util.Date(p)`、`java.lang.String.format.apply(...)` | `$.log` |
+
+**原样内置时别「修好」的怪癖**：
+
+- `Module.prototype.load` 读的是 `$.inputParam`（这个属性不存在，恒为 `undefined`），而静态属性名是 `importParam`（L75）：加载完一个模块后 `$.importParam` 会被还原成 `undefined`。原样内置即继承此行为，不要「修好」它
+
+**依赖引擎能力的地方**（换引擎时要补等价物）：
+
+| 依赖 | 出现在 | 需要什么 |
+|---|---|---|
+| `uneval(obj)` | `$.extend` 持久化 `putMyVar("$:extend", uneval($extend))` | Rhino 专有全局函数。换引擎要提供等价物：把普通对象 / 数组 / 字符串 / 数字序列化成可 eval 的源码，函数取 `toString()` |
+| `Function.prototype.toString` 返回函数源码 | `$.stringify` 的函数分支、`toStringFun` 的 `"(" + arr[0] + ")("` | `$().rule(fn)` / `.lazyRule(fn)` 的前提；用测试钉住 |
 
 <!-- END GENERATED:hikerurl-members -->
 
-实例方法的输出格式（`$.fn`；`(…)(…)` 表示 `(函数源码)(参数…)`，参数用 `$.stringify` 序列化，函数源码取 `fn.__toString__()`）：
+实例方法的输出格式（`$.fn`，L428–481；`(…)(…)` 表示 `(函数源码)(参数…)`，参数用 `$.stringify` 序列化，函数源码取 `fn.toString()`）：
 
 | 写法 | 结果 |
 |---|---|
@@ -937,20 +963,20 @@ require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 | `$(url, headers).image(fn, ...args)` | `<url>` +（`@headers={…}`）+ `@js=$.hiker.MY_TITLE = <标题>;` + `(…)(…)`；`<标题>` 是 `$.stringify($.hiker.MY_RULE ? $.hiker.MY_RULE.title : undefined)` |
 | `$(url).b64(quote)` | 切换「把 js 段包成 `eval(base64Decode(…))`」，`quote` 缺省 `"`；返回自身供链式调用 |
 
-`$(url)` 的取值细节（`HikerUrl`，L42–51）：`param` 是 `param1 || ""`；`param1` 为空串时保留空串，否则 `param1 || "hiker://empty"`；`param2 || ""`。
+`$(url)` 的取值细节（`HikerUrl`，L19–28）：`param` 是 `param1 || ""`；`param1` 为空串时保留空串，否则 `param1 || "hiker://empty"`；`param2 || ""`。
 
 > 用户提供的 12 条真实规则里，`$.require` 出现 121 次、`$().lazyRule` 73 次、`$.toString` 34 次、`$.exports` 22 次。**`$` 工具应当原样内置**，不要重写「精简版」——没写进文档的细节正是规则依赖的行为。
 
 ### 10.2 作用域对象：`$` 与 `$.hiker` 是什么
 
-`Hikerurl.js` 是一个以 `this` 为入参的 IIFE（L6 `!(function(windows) {`，L520 `})(this);`），而它是在脚本顶层被 `eval` 的，所以：
+`Hikerurl.js` 是一个以 `this` 为入参的 IIFE（L6 `!(function(windows) {`，L494 `})(this);`），而它是在脚本顶层被 `eval` 的，所以：
 
 | 事实 | 出处 | 对复刻的要求 |
 |---|---|---|
-| `windows` 就是**本次求值的脚本作用域**（脚本顶层的 `this`） | L6、L520 | 每次求值有自己的作用域对象；内置脚本靠 `this` 拿到它 |
-| `$.hiker === windows` | L356 | 同上 |
-| `$` 是作用域对象上的属性：可写、可枚举、**不可配置** | L510–515 | `$` 不是词法变量 |
-| 脚本顶层的 `function` / `var` 声明是作用域对象的属性 | `allFunctions` 全是 `function xxx(…)` 声明，而 `plugin.js` 用 `windows.addListener = …` 改写它确实生效（§11.2） | **API 绑定是作用域对象的属性** |
+| `windows` 就是**本次求值的脚本作用域**（脚本顶层的 `this`） | L6、L494 | 每次求值有自己的作用域对象；内置脚本靠 `this` 拿到它 |
+| `$.hiker === windows` | L330 | 同上 |
+| `$` 是作用域对象上的属性：可写、可枚举、**不可配置** | L484–489 | `$` 不是词法变量 |
+| 脚本顶层的 `function` / `var` 声明是作用域对象的属性 | API 的包装全是 `function xxx(…)` 声明，而 `plugin.js` 用 `windows.addListener = …` 改写它确实生效（§11.2） | **API 绑定是作用域对象的属性** |
 | 脚本顶层的 `let` / `const` 能否经作用域对象读到，本仓库**未实证** | Rhino 1.7.14 的脚本顶层 `let` / `const` 处理没有在源码层面确认 | 只影响一处：`$.image` 里的 `$.hiker.MY_RULE`（`MY_RULE` 是 `const`） |
 | 作用域对象随本次求值结束丢弃 | 每次求值前 `initStandardObjects()` 新建 | 本次脚本写进作用域的名字不泄漏到下一次求值 |
 
@@ -958,30 +984,29 @@ require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 
 ### 10.3 加载顺序（每次 `eval(getJsPlugin())` 都走一遍）
 
-1. `Function.prototype.toString` / `__toString__` 补丁（L8–28）：函数源码以 `(` 开头、有名字、没有原型、且 API [`isShorthand`](./11-API语义详解.md#api-isShorthand) 为真时补上函数名。`isShorthand` 在第一次有人调 `toString` 时才被用到。
-2. `$require` 模块系统（L56–236）。**L57 在加载期就要拿到 `com.example.hikerview.ui.rules.service.require.RequireUtils`**，拿不到整个 `$` 都加载不了。
-3. `$extend = eval.call(null, getMyVar("$:extend", "({})"))`（L361–371）。**加载期调用 API `getMyVar`**；出错则 `clearMyVar("$:extend")` 后继续。
-4. `Object.assign($, $extend, $staticFunc, $staticAttrs)`；随后把 8 个静态方法设为不可写、不可配置，3 个静态属性设为可写（L372–384）。
-5. `$.fn` 对象字面量；`HikerUrl.prototype = $.prototype = $.fn`（L452–509）。
-6. `Object.defineProperty(windows, "$", {value: $, writable: true, enumerable: true, configurable: false})`（L510–515）。
-7. `goPreRule()`（L516；实现在 L406–438，见 §10.4）。
-8. `typeof $.initHiker === "function"` 则调用（L517–519）：`$.extend` 留下的用户钩子（§10.5）。
-9. 文件尾部的增强补丁（L520–720）挂在 `globalThis` 上，用 `__qjsEnh` 防重复。
+1. `$require` 模块系统（L33–211）。**第一行（L34）就要拿到 `com.example.hikerview.ui.rules.service.require.RequireUtils`**，拿不到整个 `$` 都加载不了。
+2. `$extend = eval.call(null, getMyVar("$:extend", "({})"))`（L335–345）。**加载期调用 API [`getMyVar`](./11-API语义详解.md#api-getMyVar)**；出错则 [`clearMyVar`](./11-API语义详解.md#api-clearMyVar) 后继续。
+3. `Object.assign($, $extend, $staticFunc, $staticAttrs)`；随后把 8 个静态方法设为不可写、不可配置，3 个静态属性设为可写（L346–358）。
+4. `$.fn` 对象字面量；`HikerUrl.prototype = $.prototype = $.fn`。
+5. `Object.defineProperty(windows, "$", {value: $, writable: true, enumerable: true, configurable: false})`（L484–489）。
+6. `goPreRule()`（L490；实现在 L380–412，见 §10.4）。
+7. `typeof $.initHiker === "function"` 则调用（L491–493）：`$.extend` 留下的用户钩子（§10.5）。
 
 ### 10.4 `$.require` 的解析规则与预处理 `@include`
 
-`require.resolve(modulePath)`（L208–218）：
+`require.resolve(modulePath)`（L185–192）：
 
 | `modulePath` | 解析成 |
 |---|---|
-| 以 `./` 或 `../` 开头 | `hiker://files/data/<MY_RULE.title>/…` |
 | 以 `http://` 或 `https://` 开头 | `hiker://files/libs/<md5(url)>.js` |
 | 其它不以 `hiker://`、`file://` 开头的 | `hiker://page/<modulePath>`（把该子页面的规则当模块源码） |
 | 已经是 `hiker://` 或 `file://` | 原样 |
 
-模块源码怎么取（`getScript`，L115–158）：`.json` 后缀按 JSON 读（解析失败退回按 JS 执行）；`hiker://page/` 开头用 [`request`](./11-API语义详解.md#api-request) 取该子页面的 `.rule`；本地文件或 `hiker://assets/` 下有 `time` 就走 [`fetchCache`](./11-API语义详解.md#api-fetchCache)、否则 `request`；网络地址用 `request` 拉取，`isJsCode` 判定不是 JS 就抛 `failed to get module "<path>" from the network!`，是则 [`writeFile`](./11-API语义详解.md#api-writeFile) 到 `hiker://files/libs/<md5>.js`。模块体用 `new Function("module", "exports", "__filename", script)` 执行，`this` 是 `exports`；加载期间 `$.exports` / `$.importParam` 临时换成该模块的。缓存 `Module._cache` 每次求值新建。网络模块加载后调 `RequireUtils.generateRequireMap(...)` 登记依赖（在 try 里）。
+**原版没有 `./`、`../` 相对路径分支**（那是改动版加的，见 §0.4）。
 
-**预处理 `@include`**（`goPreRule`，L406–438）：`MY_RULE.preRule` 以 `/*<$>` 开头且含 `<$>*/` 时，取两者之间的文本，在 `@include start` 与 `@include end` 之间逐行处理：
+模块源码怎么取（`getScript`，L92–135）：`.json` 后缀按 JSON 读（解析失败退回按 JS 执行）；`hiker://page/` 开头用 [`request`](./11-API语义详解.md#api-request) 取该子页面的 `.rule`；本地文件或 `hiker://assets/` 下有 `time` 就走 [`fetchCache`](./11-API语义详解.md#api-fetchCache)、否则 `request`；网络地址用 `request` 拉取，`isJsCode` 判定不是 JS 就抛 `failed to get module "<path>" from the network!`，是则 [`writeFile`](./11-API语义详解.md#api-writeFile) 到 `hiker://files/libs/<md5>.js`。模块体用 `new Function("module", "exports", "__filename", script)` 执行，`this` 是 `exports`；加载期间 `$.exports` / `$.importParam` 临时换成该模块的。缓存 `Module._cache` 每次求值新建。网络模块加载后调 `RequireUtils.generateRequireMap(...)` 登记依赖（在 try 里）。
+
+**预处理 `@include`**（`goPreRule`，L380–412）：`MY_RULE.preRule` 以 `/*<$>` 开头且含 `<$>*/` 时，取两者之间的文本，在 `@include start` 与 `@include end` 之间逐行处理：
 
 | 每行的写法 | 效果 |
 |---|---|
@@ -992,11 +1017,13 @@ require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 
 ### 10.5 `$.extend` 与 `$.initHiker`
 
-`$.extend(obj)`（L335–353）把 `obj` 的键并入 `$`（与静态名同名的键被置成 `undefined`），并 `putMyVar("$:extend", "(" + $.stringify($extend) + ")")` 持久化；下次加载时第 3 步把它 `eval` 回来。无参调用 `$.extend()` 是重置。它落在内存变量 `varMap` 里，只活到进程结束。`$.initHiker` 没有内置定义，是留给规则作者经 `$.extend({initHiker: …})` 放进来的钩子。
+`$.extend(obj)`（L310–327）把 `obj` 的键并入 `$`（与静态名同名的键被置成 `undefined`），并 `putMyVar("$:extend", uneval($extend))` 持久化；下次加载时第 2 步把它 `eval` 回来。无参调用 `$.extend()` 是重置。它落在内存变量 `varMap` 里，只活到进程结束。`$.initHiker` 没有内置定义，是留给规则作者经 `$.extend({initHiker: …})` 放进来的钩子。
+
+> **`uneval` 是 Rhino 专有的全局函数**（把对象序列化成可 `eval` 的源码）。换引擎复刻时要提供等价物，否则 `$.extend` 抛 ReferenceError。另一个依赖是 `Function.prototype.toString` 必须返回函数源码（`$.stringify` 的函数分支与 `toStringFun` 的 `"(" + fn + ")("`）。
 
 ## 11. `plugin.js`（运行时增强）
 
-`getMyRule(rule)` 的末尾 `eval(getJsLazyPlugin())` 注入。本仓库核对的 `plugin.js` 是 **`8.83-safe10` 变体**（文末 `__HIKER_SAFE_BUILD__ = '8.83-safe10'`），共 893 行。机读事实在 `data/builtin-scripts.json`。
+`getMyRule(rule)` 的末尾 `eval(getJsLazyPlugin())` 注入。**以官方 APK 原件为准**（848 行）。机读事实在 `data/builtin-scripts.json`。
 
 文件最前面（IIFE 之外，L4–8）先用作用域里的 `MY_RULE`、`_displayName` 做一件事：`_displayName` 存在时 `MY_RULE._title = MY_RULE.title; MY_RULE.title = _displayName || MY_RULE.title;`。
 
@@ -1004,44 +1031,60 @@ require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 
 <!-- BEGIN GENERATED:plugin-exports -->
 > 本表由 `tools/gen_spec_data.py` 从 `data/builtin-scripts.json` 生成，**勿手改**。
-> 指纹：`8.83-safe10` 变体，32891 字节 / 893 行，sha256 `96b1061c7bc76893da92fc8c77c05aa91031271ae6eeaa51e2fb1e0e9b88b837`。
-> `windows.X = …` 共 **33** 个名字：32 个无条件导出 + 1 个条件导出（`captcha`）。「用到的 API」是源码段里直接引用的 API（Java 名）。
+> 指纹（官方 APK 原件）：31348 字节 / 848 行，sha256 `86273e38d8f14acea13265315fb27c52ec1e6305267d7bd53a207d71f22e5c2d`。
+> `windows.X = …` 共 **28** 个导出名，全部无条件导出。「用到的 API」是源码段里直接引用的 API（Java 名）。
 
 | 导出 | 类型 | 行 | 说明 | 用到的 API |
 |---|---|---|---|---|
 | <a id="plugin-my_name"></a>`MY_NAME` | 常量 | L11 | `'海阔视界'`。规则会拿它判断宿主 | — |
-| <a id="plugin-initconfig"></a>`initConfig` | 函数 | L12–25 | `initConfig(obj)`：读 `getMyVar('initConfig', '{}')` 里的旧配置，用 `obj` 的键覆盖，`putMyVar` 写回并赋给 `config`；`obj` 为空或 `{}` 时只是把旧配置写回 | [getMyVar](./11-API语义详解.md#api-getMyVar)、[putMyVar](./11-API语义详解.md#api-putMyVar) |
-| <a id="plugin-config"></a>`config` | 访问器属性 | L27–53 | getter 懒加载：`config0` 为空时从 `getMyVar('initConfig', '{}')` 读；setter 写 `config0`。落在内存变量里，不持久 | [getMyVar](./11-API语义详解.md#api-getMyVar)、[log](./11-API语义详解.md#api-log) |
-| <a id="plugin-config0"></a>`config0` | 属性 | L40 | `config` 的缓存（首次读取 `config` 时赋值） | — |
-| <a id="plugin-console"></a>`console` | 对象 | L55–63 | `log` / `info` / `error` / `debug` / `warn` 都映射到 API `log`；`clear` 是空函数 | [log](./11-API语义详解.md#api-log) |
-| <a id="plugin-http"></a>`http` | 对象 | L65–163 | `http.fetch / post / request / postRequest / fetchCookie(url, options)` 返回可链式对象：`.headers(h)` `.success(fn)` `.error(fn)` `.func(f)` `.start()`。回调是**同步**的：结果为空串或以 `error:` 开头走 error；是带 `url`、`headers` 的信封时 `error` 非空走 error，否则 body 形如 JSON 对象会先解析再走 success | [fetch](./11-API语义详解.md#api-fetch)、[post](./11-API语义详解.md#api-post)、[request](./11-API语义详解.md#api-request)、[postRequest](./11-API语义详解.md#api-postRequest)、[fetchCookie](./11-API语义详解.md#api-fetchCookie) |
-| <a id="plugin-window0"></a>`window0` | 对象 | L168–236 | 只有 `btoa` / `atob` | — |
-| <a id="plugin-convertbase64image"></a>`convertBase64Image` | 函数 | L239–256 | `(url, headers)`：`downloadFile` 到 `hiker://files/cache/cbi_<毫秒时间戳>.img`，返回 `file://` 路径 | [downloadFile](./11-API语义详解.md#api-downloadFile)、[getPath](./11-API语义详解.md#api-getPath) |
-| <a id="plugin-finditem"></a>`findItem` | 函数 | L259–267 | 包 API `_findItem`：结果里的 `extra` 是 JSON 串时解析成对象 | [_findItem](./11-API语义详解.md#api-_findItem) |
-| <a id="plugin-finditemsbycls"></a>`findItemsByCls` | 函数 | L269–281 | 包 API `_findItemsByCls`：逐项解析 `extra` | [_findItemsByCls](./11-API语义详解.md#api-_findItemsByCls) |
-| <a id="plugin-storage0"></a>`storage0` | 对象 | L310–347 | 存储类 API 的对象版，值自动 JSON 化。**只有 8 个方法**：`getItem` `setItem` `getPublicItem` `setPublicItem` `getVar` `putVar` `getMyVar` `putMyVar` | [getItem](./11-API语义详解.md#api-getItem)、[setItem](./11-API语义详解.md#api-setItem)、[getPublicItem](./11-API语义详解.md#api-getPublicItem)、[setPublicItem](./11-API语义详解.md#api-setPublicItem)、[getVar](./11-API语义详解.md#api-getVar)、[putVar](./11-API语义详解.md#api-putVar)、[getMyVar](./11-API语义详解.md#api-getMyVar)、[putMyVar](./11-API语义详解.md#api-putMyVar) |
-| <a id="plugin-addlistener"></a>`addListener` | 改写 API 绑定 | L348–355 | 包 API `addListener`：第 2 参不是字符串时先 `$.toString(param1)`，所以可以直接传函数 | [addListener（JS 名 `listen`）](./11-API语义详解.md#api-addListener) |
-| <a id="plugin-confirm"></a>`confirm` | 改写 API 绑定 | L357–366 | 包 API `confirm`：`param0.confirm` / `param0.cancel` 不是字符串时先 `$.toString` | [confirm](./11-API语义详解.md#api-confirm) |
-| <a id="plugin-cachecode"></a>`cacheCode` | 函数 | L368–374 | 包 API `cacheCode0`：参数不是字符串时先 `$.toString`（`cacheCode` 本身不是 API） | [cacheCode0](./11-API语义详解.md#api-cacheCode0) |
-| <a id="plugin-requirejs"></a>`requirejs` | 改写 API 绑定 | L376–384 | 包 CommonJS `requirejs`：参数以 `http` 开头时模块名取 `md5(url)`，并先 `fetchCache(url, -1)` 预取 | [md5](./11-API语义详解.md#api-md5)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache) |
-| <a id="plugin-require"></a>`require` | 改写 API 绑定 | L385–391 | 包 API `require`：参数不含 `://` 时转给 `requirejs(param0)` | [require](./11-API语义详解.md#api-require) |
-| <a id="plugin-getepubcontent"></a>`getEpubContent` | 函数 | L393–402 | 包 API `getEpubContent0`：去掉 `div` 标签、`<p>` 段落前加两个全角空格并接 `<br>`、图片 `src` 追加 `?pid=<md5(path)>@@<base64(c)>`（`getEpubContent` 本身不是 API） | [getEpubContent0](./11-API语义详解.md#api-getEpubContent0)、[md5](./11-API语义详解.md#api-md5)、[base64Encode](./11-API语义详解.md#api-base64Encode) |
-| <a id="plugin-findreachableip"></a>`findReachableIP` | 函数 | L404–431 | `(arr, timeout)`：对每个 IP 调 API `ipping`，经 API `batchExecute`（JS 名 `be`）执行，第一个成功即 `'break'`；全部失败返回 null | [ipping](./11-API语义详解.md#api-ipping)、[batchExecute（JS 名 `be`）](./11-API语义详解.md#api-batchExecute) |
-| <a id="plugin-clearm3u8ad"></a>`clearM3u8Ad` | 函数 | L433–460 | `(url, options, rules)`：有 `rules` 走 API `proxyClearM3u8`；否则 `cacheM3u8` 后读索引，按 `#EXT-X-DISCONTINUITY` 换行切段，段数为 4 / 6 / 8 / 10 时丢弃第 2、4…段后重写 | [proxyClearM3u8](./11-API语义详解.md#api-proxyClearM3u8)、[cacheM3u8](./11-API语义详解.md#api-cacheM3u8)、[readFile](./11-API语义详解.md#api-readFile)、[writeFile](./11-API语义详解.md#api-writeFile) |
-| <a id="plugin-clearm3u8adlazy"></a>`clearM3u8AdLazy` | 函数 | L461–463 | `$().lazyRule(...)` 包一层，点击时才执行 `clearM3u8Ad` | — |
-| <a id="plugin-convertm3u8withpngproxy"></a>`convertM3u8WithPngProxy` | 函数 | L464–488 | `(c, options)`：把 m3u8 文本里非 m3u8 / key 的 http 行换成 `startProxyServer` 起的本地代理地址（回调里 `png2Ts`），302 到 `file://` 或 http | [startProxyServer](./11-API语义详解.md#api-startProxyServer)、[base64Decode](./11-API语义详解.md#api-base64Decode)、[png2Ts](./11-API语义详解.md#api-png2Ts)、[base64Encode](./11-API语义详解.md#api-base64Encode) |
-| <a id="plugin-cachem3u8withpngproxy"></a>`cacheM3u8WithPngProxy` | 函数 | L489–499 | `cacheM3u8` 后对索引文件做上一条的转换 | [cacheM3u8](./11-API语义详解.md#api-cacheM3u8)、[readFile](./11-API语义详解.md#api-readFile)、[writeFile](./11-API语义详解.md#api-writeFile) |
-| <a id="plugin-ispagereversed"></a>`isPageReversed` | 函数 | L500–502 | 返回 `MY_PARAMS['hiker_reverse']` | — |
-| <a id="plugin-globalmap0"></a>`globalMap0` | 对象 | L503–594 | 建在作用域对象 `_globalMap` 之上的 8 个方法：`getVar` `putVar` `hasVar` `clearVar` `getMyVar` `putMyVar` `hasMyVar` `clearMyVar`。`MyVar` 系键前缀是**加载时**取的 `MY_RULE.title + '@'`。`put` 不存 `undefined`；`get` 把 Java 的 String / Double / Boolean 转回 JS 原始值 | — |
-| <a id="plugin-getrule"></a>`getRule` | 函数 | L596–598 | 返回 `JSON.stringify(MY_RULE)` | — |
-| <a id="plugin-getreadcontentdata"></a>`getReadContentData` | 函数 | L600–729 | `(url, options)`：用 API `executeWebRule` 跑一段 Readability 网页脚本（Readability 库取自 `hiker://files/Readability.js`），再用 `pdfh` / `pdfa` 拆段落并过滤脏词，返回 `{data, next, nextPage, title}`。`options.jsLoadingInject` 默认 true，`blockRules` 追加 `.gif .png .jpg .jpeg .svg google` | [executeWebRule（JS 名 `ewr`）](./11-API语义详解.md#api-executeWebRule)、[parseDomForHtml（JS 名 `pdfh`）](./11-API语义详解.md#api-parseDomForHtml)、[parseDomForArray（JS 名 `pdfa`）](./11-API语义详解.md#api-parseDomForArray) |
-| <a id="plugin-loadreadcontentpage"></a>`loadReadContentPage` | 函数 | L731–842 | `(url0, options)`：`setResult` 输出 `rich_text` 段落列表。`options.fromReader` 为真是阅读模式（`refreshReadData`，找不到下一页就再用 `pd` / 网页脚本兜底）；否则 while 循环 `addItemAfter` 自动追加下一页 | [getParam](./11-API语义详解.md#api-getParam)、[setResult](./11-API语义详解.md#api-setResult)、[log](./11-API语义详解.md#api-log)、[refreshReadData](./11-API语义详解.md#api-refreshReadData)、[fetch](./11-API语义详解.md#api-fetch)、[parseDom（JS 名 `pd`）](./11-API语义详解.md#api-parseDom)、[executeWebRule（JS 名 `ewr`）](./11-API语义详解.md#api-executeWebRule)、[addItemAfter](./11-API语义详解.md#api-addItemAfter) |
-| <a id="plugin-isfromhistorypage"></a>`isFromHistoryPage` | 函数 | L844–849 | `FROM_HISTORY` 未定义返回 false，否则返回它 | — |
-| <a id="plugin-captcha"></a>`captcha` | 条件导出 | L865–873 | 仅当 `hiker://assets/captcha_kit.js` 取得到（长度 > 50）且求值后定义了 `captcha` 时导出 | [fetch](./11-API语义详解.md#api-fetch) |
-| <a id="plugin-__hiker_safe_build__"></a>`__HIKER_SAFE_BUILD__` | 常量 | L880 | `'8.83-safe10'` | — |
-| <a id="plugin-safeapi"></a>`safeApi` | 常量 | L881–887 | `{port: 52020, doc: 'hiker://assets/SAFE_API.md', hint: 'App启动后局域网 http://IP:52020/test 与 /ruleEdit'}`。只是描述信息；52020 的 Web 编辑服务是 App 的功能，不是规则运行所需 | — |
-| <a id="plugin-__hiker_engine__"></a>`__HIKER_ENGINE__` | 常量 | L889 | `'rhino+java-power'`。规则若据此走 Java 互操作路径，在别的宿主上会失败 | — |
-| <a id="plugin-__hiker_safe_bootstrapped__"></a>`__HIKER_SAFE_BOOTSTRAPPED__` | 常量 | L890 | `true` | — |
+| <a id="plugin-initconfig"></a>`initConfig` | 函数 | L12–26 | `initConfig(obj)`：读 `getMyVar('initConfig', '{}')` 里的旧配置，用 `obj` 的键覆盖，`putMyVar` 写回并赋给 `config`；`obj` 为空或 `{}` 时只是把旧配置写回 | [getMyVar](./11-API语义详解.md#api-getMyVar)、[putMyVar](./11-API语义详解.md#api-putMyVar) |
+| <a id="plugin-config"></a>`config` | 访问器属性 | L27–39 | getter 懒加载：`config0` 为空时从 `getMyVar('initConfig', '{}')` 读；setter 写 `config0`。落在内存变量里，不持久 | [getMyVar](./11-API语义详解.md#api-getMyVar) |
+| <a id="plugin-config0"></a>`config0` | 属性 | L40–54 | `config` 的缓存（首次读取 `config` 时赋值） | [log](./11-API语义详解.md#api-log) |
+| <a id="plugin-console"></a>`console` | 对象 | L55–64 | `log` / `info` / `error` / `debug` / `warn` 都映射到 API `log`；`clear` 是空函数 | [log](./11-API语义详解.md#api-log) |
+| <a id="plugin-http"></a>`http` | 对象 | L65–167 | `http.fetch / post / request / postRequest / fetchCookie(url, options)` 返回可链式对象：`.headers(h)` `.success(fn)` `.error(fn)` `.func(f)` `.start()`。回调是**同步**的：结果为空串或以 `error:` 开头走 error；是带 `url`、`headers` 的信封时 `error` 非空走 error，否则 body 形如 JSON 对象会先解析再走 success | [fetch](./11-API语义详解.md#api-fetch)、[post](./11-API语义详解.md#api-post)、[request](./11-API语义详解.md#api-request)、[postRequest](./11-API语义详解.md#api-postRequest)、[fetchCookie](./11-API语义详解.md#api-fetchCookie) |
+| <a id="plugin-window0"></a>`window0` | 对象 | L168–238 | 只有 `btoa` / `atob` | — |
+| <a id="plugin-convertbase64image"></a>`convertBase64Image` | 函数 | L239–256 | `(url, headers)`：`downloadFile` 到 `hiker://files/cache/test.png`，用作用域对象 `_base64.encodeToString(FileUtil.fileToBytes(path), _base64.NO_WRAP)` 转成 base64，删临时文件，返回 `data:image/jpeg;base64,<bs>` | [downloadFile](./11-API语义详解.md#api-downloadFile)、[getPath](./11-API语义详解.md#api-getPath) |
+| <a id="plugin-finditem"></a>`findItem` | 函数 | L257–266 | 包 API `_findItem`：结果里的 `extra` 是 JSON 串时解析成对象 | [_findItem](./11-API语义详解.md#api-_findItem) |
+| <a id="plugin-finditemsbycls"></a>`findItemsByCls` | 函数 | L267–307 | 包 API `_findItemsByCls`：逐项解析 `extra` | [_findItemsByCls](./11-API语义详解.md#api-_findItemsByCls) |
+| <a id="plugin-storage0"></a>`storage0` | 对象 | L308–346 | 存储类 API 的对象版，值自动 JSON 化。**只有 8 个方法**：`getItem` `setItem` `getPublicItem` `setPublicItem` `getVar` `putVar` `getMyVar` `putMyVar` | [getItem](./11-API语义详解.md#api-getItem)、[setItem](./11-API语义详解.md#api-setItem)、[getPublicItem](./11-API语义详解.md#api-getPublicItem)、[setPublicItem](./11-API语义详解.md#api-setPublicItem)、[getVar](./11-API语义详解.md#api-getVar)、[putVar](./11-API语义详解.md#api-putVar)、[getMyVar](./11-API语义详解.md#api-getMyVar)、[putMyVar](./11-API语义详解.md#api-putMyVar) |
+| <a id="plugin-addlistener"></a>`addListener` | 改写 API 绑定 | L347–355 | 包 API `addListener`：第 2 参不是字符串时先 `$.toString(param1)`，所以可以直接传函数 | [addListener（JS 名 `listen`）](./11-API语义详解.md#api-addListener) |
+| <a id="plugin-confirm"></a>`confirm` | 改写 API 绑定 | L356–365 | 包 API `confirm`：`param0.confirm` / `param0.cancel` 不是字符串时先 `$.toString` | [confirm](./11-API语义详解.md#api-confirm) |
+| <a id="plugin-cachecode"></a>`cacheCode` | 函数 | L366–374 | 包 API `cacheCode0`：参数不是字符串时先 `$.toString`（`cacheCode` 本身不是 API） | [cacheCode0](./11-API语义详解.md#api-cacheCode0) |
+| <a id="plugin-requirejs"></a>`requirejs` | 改写 API 绑定 | L375–383 | 包 CommonJS `requirejs`：参数以 `http` 开头时模块名取 `md5(url)`，并先 `fetchCache(url, -1)` 预取 | [md5](./11-API语义详解.md#api-md5)、[fetchCache（JS 名 `fc`）](./11-API语义详解.md#api-fetchCache) |
+| <a id="plugin-require"></a>`require` | 改写 API 绑定 | L384–390 | 包 API `require`：参数不含 `://` 时转给 `requirejs(param0)` | [require](./11-API语义详解.md#api-require) |
+| <a id="plugin-getepubcontent"></a>`getEpubContent` | 函数 | L391–401 | 包 API `getEpubContent0`：去掉 `div` 标签、`<p>` 段落前加两个全角空格并接 `<br>`、图片 `src` 追加 `?pid=<md5(path)>@@<base64(c)>`（`getEpubContent` 本身不是 API） | [getEpubContent0](./11-API语义详解.md#api-getEpubContent0)、[md5](./11-API语义详解.md#api-md5)、[base64Encode](./11-API语义详解.md#api-base64Encode) |
+| <a id="plugin-findreachableip"></a>`findReachableIP` | 函数 | L402–430 | `(arr, timeout)`：对每个 IP 调 API `ipping`，经 API `batchExecute`（JS 名 `be`）执行，第一个成功即 `'break'`；全部失败返回 null | [ipping](./11-API语义详解.md#api-ipping)、[batchExecute（JS 名 `be`）](./11-API语义详解.md#api-batchExecute) |
+| <a id="plugin-clearm3u8ad"></a>`clearM3u8Ad` | 函数 | L431–458 | `(url, options, rules)`：有 `rules` 走 API `proxyClearM3u8`；否则 `cacheM3u8` 后读索引，按 `#EXT-X-DISCONTINUITY` 换行切段，段数为 4 / 6 / 8 / 10 时丢弃第 2、4…段后重写 | [proxyClearM3u8](./11-API语义详解.md#api-proxyClearM3u8)、[cacheM3u8](./11-API语义详解.md#api-cacheM3u8)、[readFile](./11-API语义详解.md#api-readFile)、[writeFile](./11-API语义详解.md#api-writeFile) |
+| <a id="plugin-clearm3u8adlazy"></a>`clearM3u8AdLazy` | 函数 | L459–461 | `$().lazyRule(...)` 包一层，点击时才执行 `clearM3u8Ad` | — |
+| <a id="plugin-convertm3u8withpngproxy"></a>`convertM3u8WithPngProxy` | 函数 | L462–486 | `(c, options)`：把 m3u8 文本里非 m3u8 / key 的 http 行换成 `startProxyServer` 起的本地代理地址（回调里 `png2Ts`），302 到 `file://` 或 http | [startProxyServer](./11-API语义详解.md#api-startProxyServer)、[base64Decode](./11-API语义详解.md#api-base64Decode)、[png2Ts](./11-API语义详解.md#api-png2Ts)、[base64Encode](./11-API语义详解.md#api-base64Encode) |
+| <a id="plugin-cachem3u8withpngproxy"></a>`cacheM3u8WithPngProxy` | 函数 | L487–497 | `cacheM3u8` 后对索引文件做上一条的转换 | [cacheM3u8](./11-API语义详解.md#api-cacheM3u8)、[readFile](./11-API语义详解.md#api-readFile)、[writeFile](./11-API语义详解.md#api-writeFile) |
+| <a id="plugin-ispagereversed"></a>`isPageReversed` | 函数 | L498–501 | 返回 `MY_PARAMS['hiker_reverse']` | — |
+| <a id="plugin-globalmap0"></a>`globalMap0` | 对象 | L502–593 | 建在作用域对象 `_globalMap` 之上的 8 个方法：`getVar` `putVar` `hasVar` `clearVar` `getMyVar` `putMyVar` `hasMyVar` `clearMyVar`。`MyVar` 系键前缀是**加载时**取的 `MY_RULE.title + '@'`。`put` 不存 `undefined`；`get` 把 Java 的 String / Double / Boolean 转回 JS 原始值 | — |
+| <a id="plugin-getrule"></a>`getRule` | 函数 | L594–598 | 返回 `JSON.stringify(MY_RULE)` | — |
+| <a id="plugin-getreadcontentdata"></a>`getReadContentData` | 函数 | L599–729 | `(url, options)`：用 API `executeWebRule` 跑一段 Readability 网页脚本（Readability 库取自 `hiker://files/Readability.js`），再用 `pdfh` / `pdfa` 拆段落并过滤脏词，返回 `{data, next, nextPage, title}`。`options.jsLoadingInject` 默认 true，`blockRules` 追加 `.gif .png .jpg .jpeg .svg google` | [executeWebRule（JS 名 `ewr`）](./11-API语义详解.md#api-executeWebRule)、[parseDomForHtml（JS 名 `pdfh`）](./11-API语义详解.md#api-parseDomForHtml)、[parseDomForArray（JS 名 `pdfa`）](./11-API语义详解.md#api-parseDomForArray) |
+| <a id="plugin-loadreadcontentpage"></a>`loadReadContentPage` | 函数 | L730–841 | `(url0, options)`：`setResult` 输出 `rich_text` 段落列表。`options.fromReader` 为真是阅读模式（`refreshReadData`，找不到下一页就再用 `pd` / 网页脚本兜底）；否则 while 循环 `addItemAfter` 自动追加下一页 | [getParam](./11-API语义详解.md#api-getParam)、[setResult](./11-API语义详解.md#api-setResult)、[log](./11-API语义详解.md#api-log)、[refreshReadData](./11-API语义详解.md#api-refreshReadData)、[fetch](./11-API语义详解.md#api-fetch)、[parseDom（JS 名 `pd`）](./11-API语义详解.md#api-parseDom)、[executeWebRule（JS 名 `ewr`）](./11-API语义详解.md#api-executeWebRule)、[addItemAfter](./11-API语义详解.md#api-addItemAfter) |
+| <a id="plugin-isfromhistorypage"></a>`isFromHistoryPage` | 函数 | L842–847 | `FROM_HISTORY` 未定义返回 false，否则返回它 | — |
+
+**它改写了 4 个 API 绑定**（`windows.X = …`，对用户脚本生效）：
+
+| 名字 | 原绑定 | 改写后的行为 |
+|---|---|---|
+| `addListener` | API addListener | 第 2 参不是字符串时 `$.toString(param1)` |
+| `confirm` | API confirm | `param0.confirm` / `param0.cancel` 不是字符串时 `$.toString` |
+| `requirejs` | `initRequire` 放进作用域的 CommonJS 加载器 | `http` 开头 → 模块名取 `md5(url)` 并 `fetchCache(url, -1)` |
+| `require` | API require | 不含 `://` → `requirejs(param0)` |
+
+**求值 `plugin.js` 当场就要有的 API 绑定**：[fetch](./11-API语义详解.md#api-fetch)、[post](./11-API语义详解.md#api-post)、[request](./11-API语义详解.md#api-request)、[postRequest](./11-API语义详解.md#api-postRequest)、[fetchCookie](./11-API语义详解.md#api-fetchCookie)、[log](./11-API语义详解.md#api-log)。
+
+**Java 互操作点（3 处）**：
+
+| 行 | 原文 | 在哪 |
+|---|---|---|
+| L239–253 | `java.io.File`、`new JavaImporter()` + `importPackage(Packages.com.example.hikerview.utils)` 后用 `FileUtil.fileToBytes(path)`；作用域对象 `_base64.encodeToString(bytes, _base64.NO_WRAP)` | convertBase64Image |
+| L529–533 | `instanceof java.lang.String / Double / Boolean` | globalMap0 的 get0 |
+| L568–593 | 作用域对象 `_globalMap`（Java `HashMap`）的 `containsKey` / `get` / `put` / `remove` | globalMap0 |
+
+**原样内置时别「修好」的怪癖**：`storage0` 只有 8 个方法（没有 `hasVar` / `clearVar` / `hasMyVar` / `clearMyVar`，那 4 个在 `globalMap0`）；`cacheCode`、`getEpubContent` 不是 API：API 的 Java 名是 `cacheCode0`、`getEpubContent0`，前者是 plugin.js 加的新名字
 
 <!-- END GENERATED:plugin-exports -->
 
@@ -1054,9 +1097,9 @@ require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 | `config` / `initConfig(obj)` / `config0` | `initConfig(obj)`：读 `getMyVar('initConfig')` 里的配置，用 `obj` 覆盖后写回并赋给 `config`；`config` 是懒加载 getter，`config0` 是它的缓存。**注意它落在内存变量里，不持久**（[`01`](./01-架构与运行时.md) §3.3） |
 | `http` | 链式请求：`http.fetch(url,{}).headers({}).success(cb).error(cb).start()`，回调**同步**执行 |
 | `window0` | **只有 `btoa` / `atob`** 两个方法：浏览器 `window` 的 base64 能力的纯 JS 模拟（L168–236） |
-| `storage0` | 存储类 API 的**对象版**封装：值自动 JSON 序列化 / 反序列化。**只有 8 个方法**：`getItem/setItem`、`getPublicItem/setPublicItem`、`getVar/putVar`、`getMyVar/putMyVar`（L310–347）。后端仍是各自原来的后端 |
-| `globalMap0` | 8 个方法：`getVar/putVar/hasVar/clearVar`、`getMyVar/putMyVar/hasMyVar/clearMyVar`，建在作用域里的 Java `_globalMap`（`HashMap`）之上：进程级共享（L569–594） |
-| `__HIKER_ENGINE__` 等 | 自描述标记（`'rhino+java-power'`）；规则若据此走 Java 互操作路径，在别的宿主上会失败 |
+| `storage0` | 存储类 API 的**对象版**封装：值自动 JSON 序列化 / 反序列化。**只有 8 个方法**：`getItem/setItem`、`getPublicItem/setPublicItem`、`getVar/putVar`、`getMyVar/putMyVar`（L308–346）。后端仍是各自原来的后端 |
+| `convertBase64Image(url, headers)` | `downloadFile` 到 `hiker://files/cache/test.png`，用作用域对象 `_base64.encodeToString(FileUtil.fileToBytes(path), _base64.NO_WRAP)` 转 base64，删临时文件，返回 `data:image/jpeg;base64,…`（L239–253）。改动版把它改成了返回文件路径——那不是原版行为 |
+| `globalMap0` | 8 个方法：`getVar/putVar/hasVar/clearVar`、`getMyVar/putMyVar/hasMyVar/clearMyVar`，建在作用域里的 Java `_globalMap`（`HashMap`）之上：进程级共享（L502–593） |
 
 ### 11.2 它改写了哪些 API 绑定
 
@@ -1064,33 +1107,22 @@ require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 
 | 名字 | 原绑定 | 改写后的行为 | 行 |
 |---|---|---|---|
-| `addListener` | API [`addListener`](./11-API语义详解.md#api-addListener) | 第 2 参不是字符串时先 `$.toString(param1)`，所以可以直接传函数 | L348–355 |
-| `confirm` | API [`confirm`](./11-API语义详解.md#api-confirm) | `param0.confirm` / `param0.cancel` 不是字符串时先 `$.toString` | L357–366 |
-| `requirejs` | `initRequire` 放进作用域的 CommonJS 加载器（§9） | 参数以 `http` 开头时模块名取 `md5(url)`，并先 `fetchCache(url, -1)` 预取 | L376–384 |
-| `require` | API [`require`](./11-API语义详解.md#api-require) | 参数不含 `://` 时转给 `requirejs(param0)`；其余照旧 | L385–391 |
+| `addListener` | API [`addListener`](./11-API语义详解.md#api-addListener) | 第 2 参不是字符串时先 `$.toString(param1)`，所以可以直接传函数 | L347–355 |
+| `confirm` | API [`confirm`](./11-API语义详解.md#api-confirm) | `param0.confirm` / `param0.cancel` 不是字符串时先 `$.toString` | L356–365 |
+| `requirejs` | `initRequire` 放进作用域的 CommonJS 加载器（§9） | 参数以 `http` 开头时模块名取 `md5(url)`，并先 `fetchCache(url, -1)` 预取 | L375–383 |
+| `require` | API [`require`](./11-API语义详解.md#api-require) | 参数不含 `://` 时转给 `requirejs(param0)`；其余照旧 | L384–390 |
 
 > **复刻要求**：这四处改写必须对用户脚本生效。把 API 绑定做成「作用域对象的属性」就能自然满足；写成求值包装函数里的词法声明就会被遮蔽。
 
 另有两个**新名字**包的是带 `0` 后缀的 API：`cacheCode` → [`cacheCode0`](./11-API语义详解.md#api-cacheCode0)，`getEpubContent` → [`getEpubContent0`](./11-API语义详解.md#api-getEpubContent0)。`cacheCode`、`getEpubContent` 本身不是 API。
 
-### 11.3 加载期依赖与可选 asset
+### 11.3 加载期依赖
 
 求值 `plugin.js` 时**当场就会用到**的 API（缺失即 ReferenceError，不是调用时才报）：`fetch` `post` `request` `postRequest` `fetchCookie`（L68–72 取绑定）、`log`（L56）。另有 `addListener` `confirm` `requirejs` `require` 四个作用域属性在加载期被读出来存成 `xxx0`。
 
-文件末尾的「hiker-safe bootstrap」（L852–890）会尝试加载 4 个**可选 asset**：
+**Java 互操作点（3 处）**：L239–253（`java.io.File`、`JavaImporter` + `importPackage(Packages.com.example.hikerview.utils)` 后用 `FileUtil.fileToBytes`、作用域对象 `_base64`，在 `convertBase64Image` 里）；L529–533（`instanceof java.lang.String / Double / Boolean`，在 `get0` 里）；`_globalMap`（Java `HashMap`，由运行时放进作用域；用到 `containsKey` / `get` / `put` / `remove`）。
 
-| asset | 条件 | 取到后 |
-|---|---|---|
-| `hiker://assets/oom_guard.js` | `!windows.__OOM_GUARD_LOADED__` | `eval` |
-| `hiker://assets/crypto_decrypt_kit.js` | `!windows.__CRYPTO_DECRYPT_KIT__` | `eval` |
-| `hiker://assets/captcha_kit.js` | `!windows.captcha \|\| typeof windows.captcha.solve !== 'function'` | `eval`；之后若定义了 `captcha` 则 `windows.captcha = captcha`（**`captcha` 因此是条件导出**） |
-| `hiker://assets/safe_image_b64.js` | `typeof safeImageDecrypt !== 'function'` | `eval` |
-
-每段都包在 try / catch 里；取回内容长度 ≤ 50 视为不存在、跳过。所以缺这些 asset 时插件照常加载，只是少了对应的增强、没有 `captcha` 导出。随后无条件写入 `__HIKER_SAFE_BUILD__ = '8.83-safe10'`、`safeApi`（`{port: 52020, …}`，只是描述信息）、`__HIKER_ENGINE__ = 'rhino+java-power'`、`__HIKER_SAFE_BOOTSTRAPPED__ = true`。
-
-> 本仓库的 core 提取包只有 6 个 asset（`Hikerurl.js` `plugin.js` 等），**不含** `aes.js`（API [`getCryptoJS`](./11-API语义详解.md#api-getCryptoJS) 要读的）和上面 4 个 kit。它们在完整版 APK 的 `assets/` 下；清单见 `data/builtin-scripts.json` 的 `absentFromCorePack`。
-
-**Java 互操作点（3 处）**：L241–247（`java.io.File`、`JavaImporter`、`Packages`、`java.lang.System.currentTimeMillis()`，在 `convertBase64Image` 里）；L530–534（`instanceof java.lang.String / Double / Boolean`，在 `get0` 里）；`_globalMap`（Java `HashMap`，由运行时放进作用域；用到 `containsKey` / `get` / `put` / `remove`）。
+> 改动版的 `plugin.js` 文件尾还有一段「hiker-safe bootstrap」，会去取四个不在官方包里的可选 asset 并可能多导出一个 `captcha`。原版没有这些（§0.4）。
 
 ---
 
