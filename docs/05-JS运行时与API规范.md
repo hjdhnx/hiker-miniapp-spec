@@ -66,14 +66,40 @@ if (isNotEmpty(alias)) {
 | 本仓库的注册表是 169 个 | 多出的 10 个只存在于改动版构建：它们的名字在官方任何 dex 里连字符串都没有，官方自带的 `help_js.json` 也不提 |
 | 159 个公共方法的注解面与官方逐条一致 | `tools/check_spec.py` 对账：名字 / alias / 返回类型 / 参数注解 / 隐形注入键 |
 | 内置脚本以官方原件为准 | `Hikerurl.js` 17317 字节、`plugin.js` 31348 字节；提取包里的同名文件是 27355 / 32891 字节的改动版 |
-| 改动版是什么 | `BuildConfig.VERSION_NAME = "8.83-safe10"`：多 10 个 API，并给两个内置脚本注入补丁（差异表在 `data/builtin-scripts.json` 的 `variantDeltas`） |
+| 改动版是什么 | 第三方改造包 `海阔视界 Safe_hiker-8.83.apk`（`BuildConfig.VERSION_NAME = "8.83-safe10"`）：多 10 个 API，并给两个内置脚本注入补丁（差异表在 `data/builtin-scripts.json` 的 `variantDeltas`）。对照见 §0.5 |
 
 **计数口径**：本仓库说「169」指注册表（官方 159 + 改动版 10）；JS 可见名 185 = 官方 175 + 改动版 10。问「官方是多少」一律查 `data/official-apk.json`；问「内置脚本长什么样」一律以官方 APK 的 `assets/` 为准（清单在 `data/apk-assets.json`）。那 10 个改动版方法的语义只有改动版的反编译源码可读，各条目已照常登记，复刻时自定取舍。
 
-> 尚未做完的一步：159 个公共方法的**方法体**目前也只有改动版的反编译源码可读，还没有逐方法与官方 dex 核对。
+> 尚未做完的一步：159 个公共方法的**方法体**目前只有改造包的反编译源码可读。逐方法比较两个 APK 的字节码大小后，`JSEngine` 里被改造包改过的已有方法只有 `fetchCodeByWebView`、`evalJS`、`runScript` 三个（§0.5）；其余方法在两个包里大小相同，这是「没改过」的强线索而不是证明，官方的方法体仍要反编译器才能逐行核对。
+
+### 0.5 官方 APK 与改造包 APK 的对照
+
+两个包都在用户手里：官方 `海阔视界_V8.83_C5598_db53-64位.apk`（arm64，5 个 dex）与第三方改造包 `海阔视界 Safe_hiker-8.83.apk`（`8.83-safe10`，arm64 + armv7，16 个 dex）。core 提取包来自后者。机读对照在 `data/modified-apk.json`。
+
+| | 官方 | 改造包 |
+|---|---|---|
+| JS API | 159 | 169（多的 10 个在 [`11`](./11-API语义详解.md) 与 §7 的表里带「⚠改造包」） |
+| 内置脚本 | 原件（§10–§11） | 注入补丁 |
+| `hiker://assets/` 可读的文件 | 180 个 | 198 个（多 4 个 kit、HTML UI 示例、`SAFE_API.md`、`adfilter.js` 等） |
+| `evalJS` 作用域里的 `h5` 对象 | 没有 | 有（HTML UI 运行时，[`09`](./09-扩展运行时.md) §2） |
+| 局域网 HTTP 接口 | 官方远程编辑 | 另加规则读写接口与 `/safeEval`，启动即开、无鉴权 |
+| 其它 | — | MCP 服务、Media3 播放内核、远程调试桥（见下） |
+
+海阔自己的类里，4742 个在两个包里逐方法字节码大小相同，60 个有差异，104 个只在改造包里；另有 `com.juyue.*` 命名空间（134 个类）与 `com.ai.debug.*` 只在改造包里。与规则可见行为有关的差异：
+
+| 位置 | 官方 | 改造包 | 影响 |
+|---|---|---|---|
+| `JSEngine.fetchCodeByWebView`（`fcbw`） | 自带实现（112 条指令） | 委托给 `com.juyue.qjs.WebFetch`（5 条指令） | [`11`](./11-API语义详解.md) 的条目按改造包源码写成 |
+| `JSEngine.evalJS` / `runScript` | 作用域里没有 `h5` | 多放一个 `h5`（`H5Bridge`） | 官方脚本里 `h5` 未定义 |
+| `HikerRuleUtil.getAssetsFileByHiker` | 125 条指令 | 52 条指令 | `hiker://assets/` 的解析可能不同，未核对 |
+| `X5WebViewParser` | 有实现 | 被置空（改走 `X5HtmlFetcher`） | `x5Rule://` 类懒解析 |
+| `M3u8ClearUtil` / `M3u8Utils.proxyM3u8` | — | 新增 `autoClean` / `isAdSeg` / `getProxyContentInternal`，另 5 个方法改过 | m3u8 规则去广告与代理 |
+| `CookieJarUtil.getCookie` + 新增 `CookieMergeHelper` | — | 改过 | `getCookie` / `fetchCookie` 读到的内容可能不同 |
+| `ArticleColTypeEnum` | 57 个常量 | 多一个不在 `values()` 里的 `CUSTOM` | 可见行为相同（`custom` 回落 `movie_3`） |
+
+**安全提示**：改造包里有 `DebugBridge`（`com.example.hikerview.service.parser`）与 `com.ai.debug.AiDebugBridge`。App 启动后它在本机开 52022 端口的网页，并轮询一个写死的外部地址（`https://juyue.009022.xyz/api/remote/poll`），收到指令后在规则引擎里执行任意 JS。这与小程序机制无关，复刻时不包含；在存有个人数据的设备上安装这个包要留意。
 
 ---
-
 ## 1. 运行时选型
 
 | 项 | 原实现 | 跨平台可选 |
@@ -115,7 +141,7 @@ eval(getJsLazyPlugin());   // assets/plugin.js
 
 也就是在 `MY_RULE` / `MY_TICKET` 就位**之后**（两者都要用 `MY_RULE`），在 `generateInjectMap` 等后续前导**之前**。两个例外：`evalJS` 类入口若代码里已经带了 `let my_rule = '`（调用方自己拼过 `getMyRule`），运行时就不再补；若整段脚本不含 `eval(getJsPlugin());` 这个标记，运行时会把它追加到总前导末尾先求值一次。
 
-**求值前放进作用域的对象**（`JSEngine.java` L553–564）：`ImporterTopLevel`（提供 `Packages` / `importClass` / `importPackage` / `java` / `JavaImporter`）、CommonJS 的 `requirejs`、`h5`、`_globalMap`、`rc4`、`_base64`、`javaContext`、`javaLoader`。逐项说明见 §4 末尾的表。
+**求值前放进作用域的对象**（`JSEngine.java` L553–564）：`ImporterTopLevel`（提供 `Packages` / `importClass` / `importPackage` / `java` / `JavaImporter`）、CommonJS 的 `requirejs`、`_globalMap`、`rc4`、`_base64`、`javaContext`、`javaLoader`（`h5` **只有改造包才放进作用域**，见 §0.5）。逐项说明见 §4 末尾的表。
 
 机器可读的同一份协议在 `data/script-assembly.json`；§3 的表格由 `tools/gen_spec_data.py` 生成。
 
@@ -414,7 +440,7 @@ var CALLBACK_KEY = '<uuid>';
 
 | 名字 | 是什么 |
 |---|---|
-| <a id="obj-h5"></a>`h5` | H5Bridge（HTML UI 桥） |
+| <a id="obj-h5"></a>`h5` | （**仅改造包**，官方 8.83 没有）H5Bridge（HTML UI 桥） |
 | <a id="obj-globalmap"></a>`_globalMap` | JSEngine.globalMap（ConcurrentHashMap），plugin.js 的 globalMap0 基于它 |
 | <a id="obj-rc4"></a>`rc4` | RC4 工具对象 |
 | <a id="obj-base64"></a>`_base64` | Base64 工具对象（myBase64） |
@@ -560,7 +586,7 @@ private String appendLineVar(String str) {
 > 本节由 `tools/gen_api_doc.py` 从 `data/api-registry.json` + `data/api-semantics.json` 生成，**勿手改**。
 > 分组是唯一权威分组（`api-semantics.json` 的 `groups`）。每条 API 的返回结构、选项键、坑，见 [`11-API语义详解.md`](./11-API语义详解.md)。
 
-参数列只列**用户可见**参数（已剔除隐形注入）；`=x` 是默认值。`L` 是 `JSEngine.java` 的行号。
+参数列只列**用户可见**参数（已剔除隐形注入）；`=x` 是默认值。`L` 是 `JSEngine.java` 的行号。带「⚠改造包」的 10 个方法只存在于第三方改造包，官方 APK 没有（[`05` §0.5](#05-官方-apk-与改造包-apk-的对照)）。
 
 合计 **169** 个方法、**185** 个 JS 可见名（Java 名 + 净新增 alias；`refresh` 冲突见 §0.2）。
 
@@ -618,9 +644,9 @@ private String appendLineVar(String str) {
 | Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
 |---|---|---|---|---|---|
 | `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 '' | L298 |
-| `fetchViaX5` | `fetchViaX5`、`fetchViaX5` | url, options | STRING | 同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 '' | L303 |
-| `getFetchViaX5Error` | `getFetchViaX5Error`、`getFetchViaX5Error` | — | STRING | 返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 '' | L327 |
-| `getX5PageHtml` | `getX5PageHtml`、`getX5PageHtml` | — | STRING | 返回最近一次成功取到的页面 HTML；从未取过为 '' | L336 |
+| `fetchViaX5` ⚠改造包 | `fetchViaX5`、`fetchViaX5` | url, options | STRING | 同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 '' | L303 |
+| `getFetchViaX5Error` ⚠改造包 | `getFetchViaX5Error`、`getFetchViaX5Error` | — | STRING | 返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 '' | L327 |
+| `getX5PageHtml` ⚠改造包 | `getX5PageHtml`、`getX5PageHtml` | — | STRING | 返回最近一次成功取到的页面 HTML；从未取过为 '' | L336 |
 | `getCookie` | `getCookie` | o | STRING | OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 '' | L974 |
 | `batchFetch` | `batchFetch`、`bf` | params, threadNum | JSON | params=[{url, options}]；threadNum 在 8.83 被忽略，并发固定 min(16,n)；结果严格按入参顺序；失败/超时项为 null；超时 n/16*10+10 秒后取消剩余 | L1994 |
 | `request` | `request` | url, options | STRING | = fetch，另给 headers 补默认移动端 UA（仅当未显式给 User-Agent） | L2241 |
@@ -691,12 +717,12 @@ private String appendLineVar(String str) {
 
 | Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
 |---|---|---|---|---|---|
-| `decodeImg` | `decodeImg` | t | STRING | (t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常 | L293 |
-| `hjImgBatchLoad` | `hjImgBatchLoad` | u, r | STRING | (u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串 | L345 |
-| `hjImgCacheHit` | `hjImgCacheHit` | u | STRING | (u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 '' | L358 |
-| `hjImgDecode` | `hjImgDecode` | t | STRING | 与 decodeImg 逐字节等价 | L367 |
-| `hjImgLoad` | `hjImgLoad` | u, r | STRING | (u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 '' | L372 |
-| `loadImg` | `loadImg` | u, r | STRING | 函数体与 hjImgLoad 完全相同 | L385 |
+| `decodeImg` ⚠改造包 | `decodeImg` | t | STRING | (t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常 | L293 |
+| `hjImgBatchLoad` ⚠改造包 | `hjImgBatchLoad` | u, r | STRING | (u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串 | L345 |
+| `hjImgCacheHit` ⚠改造包 | `hjImgCacheHit` | u | STRING | (u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 '' | L358 |
+| `hjImgDecode` ⚠改造包 | `hjImgDecode` | t | STRING | 与 decodeImg 逐字节等价 | L367 |
+| `hjImgLoad` ⚠改造包 | `hjImgLoad` | u, r | STRING | (u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 '' | L372 |
+| `loadImg` ⚠改造包 | `loadImg` | u, r | STRING | 函数体与 hjImgLoad 完全相同 | L385 |
 | `saveImage` | `saveImage` | url, path | VOID | (url, path)：下载图片写到 getFilePath(path)；无完成/失败回调 | L1915 |
 | `fileExist` | `fileExist`、`exist` | path | BOOL | (path)：path 不含分隔符时检查 <root>/rules/files/<规则标题>/<path>；否则按 getFilePath 解析后判断存在 | L1926 |
 | `closeMe` | `closeMe` | obj | VOID | (obj)：obj 是 fetch({inputStream:true}) 返回的流对象时关闭它；其它类型静默忽略 | L2400 |
@@ -846,7 +872,7 @@ private String appendLineVar(String str) {
 |---|---|---|---|---|---|
 | `getJsPlugin` | `getJsPlugin` | — | STRING | 返回 Hikerurl.js 全文（首次读取后缓存） | L934 |
 | `getJsLazyPlugin` | `getJsLazyPlugin` | — | STRING | 返回 plugin.js 全文 | L942 |
-| `isShorthand` | `isShorthand` | u | BOOL | u 是函数且为箭头函数/方法简写时 true；传字符串恒 false | L4124 |
+| `isShorthand` ⚠改造包 | `isShorthand` | u | BOOL | u 是函数且为箭头函数/方法简写时 true；传字符串恒 false | L4124 |
 
 <!-- END GENERATED:api-index -->
 

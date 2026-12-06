@@ -45,6 +45,10 @@ def problem(where, what):
     PROBLEMS.append("%s: %s" % (where, what))
 
 
+def bs_assets(d):
+    return d if isinstance(d, dict) else {}
+
+
 def load(name):
     return json.load(io.open(D("data", name), encoding="utf-8"))
 
@@ -195,6 +199,29 @@ def check_data():
         problem("data/official-apk.json", "官方可见名应为 %d，实际 %d" % (off["visibleNames"], len(vis)))
     STATS.append("官方 APK 对账：%d 个方法 / %d 条 alias / %d 个可见名；注册表多出 %d 个改动版方法" % (
         len(om), len(off["aliases"]), len(vis), len(extra)))
+
+    # --- provenance: registry vs the third-party modified APK (data/modified-apk.json) — must match exactly
+    mod = load("modified-apk.json")
+    mm = {m["javaName"]: m for m in mod["methods"]}
+    if set(mm) != set(by_java):
+        problem("data/modified-apk.json", "改造包的方法集应与注册表完全一致：差 %s" % sorted(set(mm) ^ set(by_java))[:6])
+    for jn, m in mm.items():
+        r = by_java.get(jn)
+        if r and ((r["alias"] or "") != (m["alias"] or "") or r["returnType"] != m["returnType"] or norm(r["params"]) != norm(m["params"])):
+            problem("data/modified-apk.json", "%s 的注解面与注册表不一致" % jn)
+    if sorted(set(mm) - set(om)) != off["notInOfficialApk"]:
+        problem("data/modified-apk.json", "改造包相对官方多出的方法应等于 official-apk.json 的 notInOfficialApk")
+    assets_m = mod["assets"]
+    names_m = {e["name"] for e in assets_m["entries"]}
+    if assets_m["count"] != len(assets_m["entries"]) or sorted(names_m - {e["name"] for e in load("apk-assets.json")["entries"]}) != assets_m["onlyInModified"]:
+        problem("data/modified-apk.json", "改造包 assets 的清单 / onlyInModified 与两份 manifest 对不上")
+    for fn, f in mod["builtinScripts"].items():
+        if f["sha256"] != {e["name"]: e for e in assets_m["entries"]}[fn]["sha256"]:
+            problem("data/modified-apk.json", "%s 的指纹与 assets 清单不一致" % fn)
+    if mod["classes"]["sameMethodSizeTables"] + len(mod["classes"]["changed"]) + len(mod["classes"]["onlyInOfficial"]) != mod["classes"]["officialHikerviewClasses"]:
+        problem("data/modified-apk.json", "类的计数对不上：相同 + 有差异 + 仅官方 应等于官方类数")
+    STATS.append("改造包 APK 对账：%d 个方法 / %d 个可见名（与注册表一致）；%d 个类逐方法大小与官方相同，%d 个有差异，%d 个仅改造包" % (
+        len(mm), mod["visibleNames"], mod["classes"]["sameMethodSizeTables"], len(mod["classes"]["changed"]), len(mod["classes"]["onlyInModified"])))
 
     # --- builtin scripts (official APK originals)
     bs = load("builtin-scripts.json")

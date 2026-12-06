@@ -50,6 +50,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | `$` 工具、`plugin.js` 提供了什么 | [`05`](./05-JS运行时与API规范.md) §10–§11 | `data/builtin-scripts.json` |
 | 内置脚本改写了哪些 API、加载期依赖什么 | [`05`](./05-JS运行时与API规范.md) §11.2–§11.3 | `data/builtin-scripts.json` |
 | 某条 API 是不是官方 APK 里的；core 提取包与原版的差异 | [`05`](./05-JS运行时与API规范.md) §0.4 | `data/official-apk.json` |
+| 改造包（Safe 8.83）比官方多了什么：API、内置脚本、asset、被改过的方法、新增的类 | [`05`](./05-JS运行时与API规范.md) §0.5 | `data/modified-apk.json` |
 | 官方 APK 的 `assets/` 里有哪些文件、各多大 | — | `data/apk-assets.json`（`hiker://assets/` 取数的全集） |
 | 条目地址 `download://`、长按菜单的「下载资源 / 批量下载」、下载记录页 | [`03`](./03-URL协议与路由规范.md) §10 | `data/records.json`（DownloadRecord） |
 | `fetch('hiker://…')` 这类伪地址取数时得到什么 | [`03`](./03-URL协议与路由规范.md) §2.1 的第二张表 | `data/records.json`（书签 / 下载 / 收藏 / 历史的字段） |
@@ -203,7 +204,7 @@ data/                                   ← 机读数据（文档表格的来源
 | Extra 子类 | 11 | [`02`](./02-数据契约.md) §4 |
 | col_type | 57 个常量（另有静态 `custom`）；`getColTypes()` 导出 55 个 | `data/col-types.json` |
 | JS API | **169** 个方法 → **185** 个 JS 可见名（168 个不重复 Java 名 + 16 个净新增 alias），分 14 组 | `data/api-registry.json`、`data/api-semantics.json` |
-| 注入全局变量 | 27 个名字（另有场景对象 `h5` / `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`） | `data/injected-globals.json` |
+| 注入全局变量 | 27 个名字（另有场景对象 `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`；`h5` 仅改造包有） | `data/injected-globals.json` |
 | 隐形注入键 | 7 类，共 68 处 | `data/api-registry.json` |
 | `$` 工具 | 8 个静态方法 + 10 个实例方法 | [`05`](./05-JS运行时与API规范.md) §10 |
 | `plugin.js` | 28 个导出（官方原件） | [`05`](./05-JS运行时与API规范.md) §11 |
@@ -269,6 +270,7 @@ data/                                   ← 机读数据（文档表格的来源
 | `injected-globals.json` | [`05`](./05-JS运行时与API规范.md) §4、§5 | `tools/gen_spec_data.py` |
 | `builtin-scripts.json` | [`05`](./05-JS运行时与API规范.md) §10、§11 的成员 / 导出表（以官方原件为准） | `tools/gen_spec_data.py` |
 | `official-apk.json` | （从官方 APK 的 dex 解析出来，不生成）[`05`](./05-JS运行时与API规范.md) §0.4 | `check_spec.py` 拿它与注册表对账 |
+| `modified-apk.json` | （从改造包 APK 的 dex 与 assets 解析出来，不生成）[`05`](./05-JS运行时与API规范.md) §0.5 | `check_spec.py` 拿它与注册表对账（应完全一致） |
 | `apk-assets.json` | （官方 APK 的 `assets/` 清单，不生成） | `check_spec.py` 拿它核对内置脚本指纹 |
 | `records.json` | （手写维护，不生成）[`03`](./03-URL协议与路由规范.md) §2.1 的 `hiker://bookmark` 等四行 | — |
 

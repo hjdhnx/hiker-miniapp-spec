@@ -2,7 +2,8 @@
 
 > **本文件整体由 `tools/gen_api_doc.py` 从 `data/api-semantics.json` 生成，勿手改。** 要修正某条语义，改那个 JSON 再重新生成。
 > 上游：[`05-JS运行时与API规范.md`](./05-JS运行时与API规范.md)（运行时、拼装协议、类型语义）。
-> 行号 `L<nnn>` 指 8.83 反编译产物 `JSEngine.java`。拿不准时回读那一行。
+> 行号 `L<nnn>` 指 **改造包 8.83-safe10** 反编译产物 `JSEngine.java`。拿不准时回读那一行。
+> 带「⚠改造包」的 10 个方法只存在于第三方改造包，官方 APK 没有（[`05`](./05-JS运行时与API规范.md) §0.5）。
 
 ## 怎么查
 
@@ -237,7 +238,7 @@
 
 ## G03 网络请求（17）
 
-[`fetchCodeByWebView`](#api-fetchCodeByWebView) [`fetchViaX5`](#api-fetchViaX5) [`getFetchViaX5Error`](#api-getFetchViaX5Error) [`getX5PageHtml`](#api-getX5PageHtml) [`getCookie`](#api-getCookie) [`batchFetch`](#api-batchFetch) [`request`](#api-request) [`fetchPC`](#api-fetchPC) [`post`](#api-post) [`postRequest`](#api-postRequest) [`postPC`](#api-postPC) [`fetch`](#api-fetch) [`fetchCookie`](#api-fetchCookie) [`executeWebRule`](#api-executeWebRule) [`getIP`](#api-getIP) [`startProxyServer`](#api-startProxyServer) [`ipping`](#api-ipping)
+[`fetchCodeByWebView`](#api-fetchCodeByWebView) [`fetchViaX5`](#api-fetchViaX5)⚠改造包 [`getFetchViaX5Error`](#api-getFetchViaX5Error)⚠改造包 [`getX5PageHtml`](#api-getX5PageHtml)⚠改造包 [`getCookie`](#api-getCookie) [`batchFetch`](#api-batchFetch) [`request`](#api-request) [`fetchPC`](#api-fetchPC) [`post`](#api-post) [`postRequest`](#api-postRequest) [`postPC`](#api-postPC) [`fetch`](#api-fetch) [`fetchCookie`](#api-fetchCookie) [`executeWebRule`](#api-executeWebRule) [`getIP`](#api-getIP) [`startProxyServer`](#api-startProxyServer) [`ipping`](#api-ipping)
 
 <a id="api-fetchCodeByWebView"></a>
 
@@ -264,9 +265,10 @@
 
 <a id="api-fetchViaX5"></a>
 
-### `fetchViaX5`（L303）
+### `fetchViaX5`（L303）　⚠改造包
 
 - 签名：`fetchViaX5(url, options)`　返回类型：STRING　alias：`fetchViaX5`
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 ''
 - 返回：STRING：页面 HTML；失败为 ''
 - 细节：
@@ -276,9 +278,10 @@
 
 <a id="api-getFetchViaX5Error"></a>
 
-### `getFetchViaX5Error`（L327）
+### `getFetchViaX5Error`（L327）　⚠改造包
 
 - 签名：`getFetchViaX5Error()`　返回类型：STRING　alias：`getFetchViaX5Error`
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 ''
 - 返回：STRING：最近一次取源的错误串；无错为 ''
 - 细节：
@@ -286,9 +289,10 @@
 
 <a id="api-getX5PageHtml"></a>
 
-### `getX5PageHtml`（L336）
+### `getX5PageHtml`（L336）　⚠改造包
 
 - 签名：`getX5PageHtml()`　返回类型：STRING　alias：`getX5PageHtml`
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：返回最近一次成功取到的页面 HTML；从未取过为 ''
 - 返回：STRING：最近一次成功取到的页面 HTML；从未取过为 ''
 - 细节：
@@ -817,13 +821,14 @@
 
 ## G07 文件（19）
 
-[`decodeImg`](#api-decodeImg) [`hjImgBatchLoad`](#api-hjImgBatchLoad) [`hjImgCacheHit`](#api-hjImgCacheHit) [`hjImgDecode`](#api-hjImgDecode) [`hjImgLoad`](#api-hjImgLoad) [`loadImg`](#api-loadImg) [`saveImage`](#api-saveImage) [`fileExist`](#api-fileExist) [`closeMe`](#api-closeMe) [`writeFile`](#api-writeFile) [`writeHexFile`](#api-writeHexFile) [`getPath`](#api-getPath) [`saveFile`](#api-saveFile) [`readFile`](#api-readFile) [`deleteFile`](#api-deleteFile) [`downloadFile`](#api-downloadFile) [`createQRCode`](#api-createQRCode) [`createQRCodeToFile`](#api-createQRCodeToFile) [`copyFiles`](#api-copyFiles)
+[`decodeImg`](#api-decodeImg)⚠改造包 [`hjImgBatchLoad`](#api-hjImgBatchLoad)⚠改造包 [`hjImgCacheHit`](#api-hjImgCacheHit)⚠改造包 [`hjImgDecode`](#api-hjImgDecode)⚠改造包 [`hjImgLoad`](#api-hjImgLoad)⚠改造包 [`loadImg`](#api-loadImg)⚠改造包 [`saveImage`](#api-saveImage) [`fileExist`](#api-fileExist) [`closeMe`](#api-closeMe) [`writeFile`](#api-writeFile) [`writeHexFile`](#api-writeHexFile) [`getPath`](#api-getPath) [`saveFile`](#api-saveFile) [`readFile`](#api-readFile) [`deleteFile`](#api-deleteFile) [`downloadFile`](#api-downloadFile) [`createQRCode`](#api-createQRCode) [`createQRCodeToFile`](#api-createQRCodeToFile) [`copyFiles`](#api-copyFiles)
 
 <a id="api-decodeImg"></a>
 
-### `decodeImg`（L293）
+### `decodeImg`（L293）　⚠改造包
 
 - 签名：`decodeImg(t)`　返回类型：STRING
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：(t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常
 - 返回：STRING：data:image/png|jpeg|gif|webp;base64,… 的 data URI；失败 ''
 - 细节：
@@ -832,9 +837,10 @@
 
 <a id="api-hjImgBatchLoad"></a>
 
-### `hjImgBatchLoad`（L345）
+### `hjImgBatchLoad`（L345）　⚠改造包
 
 - 签名：`hjImgBatchLoad(u, r)`　返回类型：STRING
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：(u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串
 - 返回：STRING：与输入同顺序的多行 file:// 路径；失败行保留原串
 - 细节：
@@ -843,9 +849,10 @@
 
 <a id="api-hjImgCacheHit"></a>
 
-### `hjImgCacheHit`（L358）
+### `hjImgCacheHit`（L358）　⚠改造包
 
 - 签名：`hjImgCacheHit(u)`　返回类型：STRING
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：(u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 ''
 - 返回：STRING：命中时为 file:// 路径，否则 ''
 - 细节：
@@ -853,9 +860,10 @@
 
 <a id="api-hjImgDecode"></a>
 
-### `hjImgDecode`（L367）
+### `hjImgDecode`（L367）　⚠改造包
 
 - 签名：`hjImgDecode(t)`　返回类型：STRING
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：与 decodeImg 逐字节等价
 - 返回：STRING：data URI 或 ''
 - 细节：
@@ -863,9 +871,10 @@
 
 <a id="api-hjImgLoad"></a>
 
-### `hjImgLoad`（L372）
+### `hjImgLoad`（L372）　⚠改造包
 
 - 签名：`hjImgLoad(u, r)`　返回类型：STRING
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：(u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 ''
 - 返回：STRING：file://<缓存路径>；写盘失败回退 data URI；失败 ''
 - 细节：
@@ -874,9 +883,10 @@
 
 <a id="api-loadImg"></a>
 
-### `loadImg`（L385）
+### `loadImg`（L385）　⚠改造包
 
 - 签名：`loadImg(u, r)`　返回类型：STRING
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：函数体与 hjImgLoad 完全相同
 - 返回：同 hjImgLoad
 - 细节：
@@ -2174,7 +2184,7 @@
 
 ## G14 JS 环境（3）
 
-[`getJsPlugin`](#api-getJsPlugin) [`getJsLazyPlugin`](#api-getJsLazyPlugin) [`isShorthand`](#api-isShorthand)
+[`getJsPlugin`](#api-getJsPlugin) [`getJsLazyPlugin`](#api-getJsLazyPlugin) [`isShorthand`](#api-isShorthand)⚠改造包
 
 <a id="api-getJsPlugin"></a>
 
@@ -2199,9 +2209,10 @@
 
 <a id="api-isShorthand"></a>
 
-### `isShorthand`（L4124）
+### `isShorthand`（L4124）　⚠改造包
 
 - 签名：`isShorthand(u)`　返回类型：BOOL
+- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
 - 语义：u 是函数且为箭头函数/方法简写时 true；传字符串恒 false
 - 返回：BOOL
 - 细节：

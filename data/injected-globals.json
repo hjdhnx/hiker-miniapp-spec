@@ -220,7 +220,7 @@
  "scopeObjects": {
   "_about": "evalJS 在求值前放进作用域的对象（JSEngine.java L553–564）；ImporterTopLevel 另提供 Packages / importClass / importPackage / java / JavaImporter。",
   "objects": {
-   "h5": "H5Bridge（HTML UI 桥）",
+   "h5": "（**仅改造包**，官方 8.83 没有）H5Bridge（HTML UI 桥）",
    "_globalMap": "JSEngine.globalMap（ConcurrentHashMap），plugin.js 的 globalMap0 基于它",
    "rc4": "RC4 工具对象",
    "_base64": "Base64 工具对象（myBase64）",
