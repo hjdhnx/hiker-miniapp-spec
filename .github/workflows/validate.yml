@@ -111,18 +111,23 @@ jobs:
 
       - name: 检查 markdown 相对链接
         run: |
+          # 必须关闭路径转义，否则中文文件名会被输出成 "docs/00-\350..."
+          git config --global core.quotepath false
           python -I - <<'PY'
           import re, subprocess, sys, pathlib
 
           # 只检查 git 跟踪的 md（避免扫描本地未入库素材）
           tracked = [t for t in subprocess.run(
-              ["git", "ls-files", "*.md"],
+              ["git", "-c", "core.quotepath=false", "ls-files", "-z", "*.md"],
               capture_output=True, text=True, encoding="utf-8"
-          ).stdout.split("\n") if t.strip()]
+          ).stdout.split("\0") if t.strip()]
 
           broken = []
           for t in tracked:
               f = pathlib.Path(t)
+              if not f.exists():
+                  broken.append("%s -> (file missing from worktree)" % t)
+                  continue
               txt = f.read_text(encoding="utf-8", errors="replace")
               for m in re.finditer(r"\[([^\]]*)\]\(([^)]+)\)", txt):
                   ref = m.group(2).split("#")[0].strip()
