@@ -538,7 +538,7 @@ detailDispatch(url, ctx) -> Action | CONTINUE:
 
 ### 10.2 列表长按菜单
 
-长按列表条目弹 `RuleMenuPopup`（`ArticleListFragment.java` L1918–1957），固定项：访问链接 / 网站根目录 / **下载资源** / **批量下载** / DLNA 连播 / DLNA 批量 / 调试数据 / 复制链接，再加上规则用 `extra.longClick` 追加的自定义项。
+长按列表条目弹 `RuleMenuPopup`（`ArticleListFragment.java` L1918–1957）。固定项：访问链接 / 网站首页 / **下载资源** / **批量下载** / 连续投屏 / 批量投屏 / 调试数据 / 复制链接，再加上规则用 `extra.longClick` 追加的自定义项（完整的三层结构见 [`04`](./04-渲染协议.md) §6.2）。
 
 | 菜单项 | 行为 |
 |---|---|
