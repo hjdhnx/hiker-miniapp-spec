@@ -1,0 +1,241 @@
+{
+ "_about": [
+  "脚本拼装协议：每段规则脚本执行前，运行时按固定顺序拼出的前导代码。顺序不可调换。",
+  "全部条目已对照 JSEngine.java L457–535、L550–570 逐行核实。",
+  "总前导（所有入口之前）：allFunctions（169 个 API 包装 + alias）→ `var MY_UA = JSON.parse(getUaObject()); var MOBILE_UA = MY_UA.mobileUa; var PC_UA = MY_UA.pcUa`。",
+  "`$` 工具与 plugin.js 不是在总前导里加载的：它们在 getMyRule 的末尾（MY_RULE 就位之后）由 `eval(getJsPlugin());eval(getJsLazyPlugin());` 加载。"
+ ],
+ "steps": {
+  "callbackKey": {
+   "call": "getMyCallbackKey(uuid)",
+   "js": "var CALLBACK_KEY = '<uuid>';"
+  },
+  "rule": {
+   "call": "getMyRule(rule)",
+   "js": "let my_rule = '<过滤后的规则 JSON>';\nconst MY_RULE = JSON.parse(my_rule);\nmy_rule = null;\n[const _displayName = '…';]\nconst MY_TICKET = '<UUID>';\neval(getJsPlugin());\neval(getJsLazyPlugin());"
+  },
+  "injectMap": {
+   "call": "generateInjectMap(map)",
+   "js": "var <KEY> = <值>;  // 数字输出字面量，其余加引号。KEY 由调用方放进 map：MY_PAGE、MY_KEYWORD、MY_CLASS_NAME/URL、MY_AREA_*、MY_YEAR_*、MY_SORT_*（仅对应 *_url 非空时）"
+  },
+  "params": {
+   "call": "generateMyParams(rule.params)",
+   "js": "var _my_params = '<params JSON>';\nvar MY_PARAMS = JSON.parse(_my_params);   // params 为空时直接 var MY_PARAMS = {};"
+  },
+  "url": {
+   "call": "getMyUrl(url)",
+   "js": "var MY_URL = '<url>';\nvar MY_HOME = '<scheme://根主域>';"
+  },
+  "type": {
+   "call": "getMyType('<type>')",
+   "js": "var MY_TYPE = '<type>';"
+  },
+  "input": {
+   "call": "getMyInput(input)",
+   "js": "var input = '<input>';"
+  }
+ },
+ "entries": [
+  {
+   "id": "ASM-HOME",
+   "name": "首页 find_rule",
+   "method": "parseHome",
+   "line": 490,
+   "myType": "home",
+   "steps": [
+    "rule",
+    "injectMap",
+    "params",
+    "type",
+    "callbackKey",
+    "url"
+   ],
+   "code": "find_rule 去掉 js: 前缀",
+   "notes": [
+    "脚本以一个换行符开头（\"\\n\" + …）",
+    "不直接注入 MY_PAGE / MY_KEYWORD —— 它们由调用方放进 injectMap"
+   ]
+  },
+  {
+   "id": "ASM-SEARCH",
+   "name": "搜索 searchFind",
+   "method": "parseSearchRes",
+   "line": 466,
+   "myType": "search",
+   "steps": [
+    "callbackKey",
+    "rule",
+    "injectMap",
+    "params",
+    "url",
+    "type"
+   ],
+   "code": "searchFind 去掉 js: 前缀",
+   "notes": [
+    "searchFind 不以 js: 开头时直接 showErr(title + '---搜索结果解析失败！请检查规则')",
+    "MY_KEYWORD、MY_PAGE 经 injectMap 注入"
+   ]
+  },
+  {
+   "id": "ASM-STR",
+   "name": "字符串解析",
+   "method": "parseStr",
+   "line": 478,
+   "myType": "string",
+   "steps": [
+    "callbackKey",
+    "type",
+    "rule"
+   ],
+   "code": "用户 JS",
+   "notes": []
+  },
+  {
+   "id": "ASM-PRE",
+   "name": "预处理 preRule",
+   "method": "parsePreRule(ArticleListRule)",
+   "line": 504,
+   "myType": "preHome",
+   "steps": [
+    "callbackKey",
+    "type",
+    "rule",
+    "params"
+   ],
+   "code": "preRule 原文（不带 js:）",
+   "notes": [
+    "不注入 MY_URL",
+    "z=true 时直接抛异常，z=false 时经 getReplaceJS 包 try/catch"
+   ]
+  },
+  {
+   "id": "ASM-LAST",
+   "name": "最近章节 last_chapter_rule",
+   "method": "parseLastChapterRule",
+   "line": 520,
+   "myType": "lastChapter",
+   "steps": [
+    "rule",
+    "params",
+    "injectMap",
+    "type",
+    "callbackKey",
+    "url"
+   ],
+   "code": "规则原文去掉 js:",
+   "notes": [
+    "MY_PARAMS 在 injectMap 之前（与首页顺序不同）"
+   ]
+  },
+  {
+   "id": "ASM-PRE-ENGINE",
+   "name": "搜索引擎预处理",
+   "method": "parsePreRule(SearchEngine)",
+   "line": 530,
+   "myType": "preEngine",
+   "steps": [
+    "callbackKey",
+    "type",
+    "rule"
+   ],
+   "code": "搜索引擎的 preRule",
+   "notes": []
+  },
+  {
+   "id": "ASM-EVAL",
+   "name": "通用 evalJS(code, input)",
+   "method": "evalJS(str, input, z)",
+   "line": 550,
+   "myType": "eval",
+   "steps": [
+    "input",
+    "rule",
+    "type",
+    "callbackKey"
+   ],
+   "code": "code（z=true 时先 decodeConflictStr）",
+   "notes": [
+    "代码里已含 `let my_rule = '` 时不再补 getMyRule(null)",
+    "input 为空串时对应 var input = ''",
+    "@rule / @lazyRule / 字段 .js: / showSelectOptions 的 js 回调都走这里"
+   ]
+  },
+  {
+   "id": "ASM-LAZY",
+   "name": "懒解析 @lazyRule",
+   "method": "evalLazyRule",
+   "line": 546,
+   "myType": "eval",
+   "steps": [
+    "input",
+    "rule",
+    "type",
+    "callbackKey"
+   ],
+   "code": "decodeConflictStr(懒解析代码)",
+   "notes": [
+    "= evalJS(getMyRule(obj) + decodeConflictStr(code), url, false)"
+   ]
+  },
+  {
+   "id": "ASM-PUBLISH",
+   "name": "发布",
+   "method": "parsePublishRule",
+   "line": 538,
+   "myType": "eval",
+   "steps": [
+    "input",
+    "rule",
+    "type",
+    "callbackKey"
+   ],
+   "code": "用户配置的发布 JS",
+   "notes": [
+    "MY_ACCOUNT / MY_PASSWORD 紧跟 MY_RULE 之后",
+    "= evalJS(getMyRule(c) + MY_ACCOUNT + MY_PASSWORD + 发布JS, '', false)"
+   ]
+  }
+ ],
+ "postProcessing": [
+  {
+   "name": "appendLineVar",
+   "source": "JSEngine.java L761",
+   "what": "统计开头连续以 const/var my_、const/var MY_、var input =、var CALLBACK_、eval(getJs、const _displayName 起始的行数 n，在最前面加 `const MY_PRE_LINE = n;`"
+  },
+  {
+   "name": "getReplaceJS",
+   "source": "JSEngine.java（runScript / evalJS 调用点 L552）",
+   "what": "把脚本里的 `b.length()` 换成 `b.length`（海阔自己的兼容补丁）；z=false 时整体包成 `try{…}catch(e){setError(e);}`，z=true 直接抛"
+  }
+ ],
+ "evalJsResult": {
+  "source": "JSEngine.java L570–582",
+  "what": [
+   "String 原样返回",
+   "Undefined 返回字符串 'undefined'",
+   "普通对象 / 数组返回 JSON 字符串",
+   "其它返回 toString()",
+   "异常被吞成 'error:' + 消息 字符串返回"
+  ]
+ },
+ "myRuleFilter": {
+  "source": "JSONPreFilter.getSimpleFilter",
+  "excluded": [
+   "associatedModelsMapForJoinTable",
+   "associatedModelsMapWithFK",
+   "associatedModelsMapWithoutFK",
+   "fieldsToSetToDefault",
+   "listToClearAssociatedFK",
+   "listToClearSelfFK",
+   "saved",
+   "order",
+   "id",
+   "gmtCreate",
+   "gmtModified",
+   "lastUseTime",
+   "displayName",
+   "storage"
+  ]
+ },
+ "allFunctionsHead": "海阔的 allFunctions 第一行是 `var ScriptAPI = java.lang.Class.forName('<JSEngine 类名>', true, javaLoader);`，之后每个方法一行 `var method_<名> = ScriptAPI.getMethod('<名>', [<参数类型>]);`。"
+}

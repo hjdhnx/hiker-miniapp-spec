@@ -1,0 +1,2862 @@
+{
+ "_about": [
+  "海阔 8.83 的 169 个 @JSAnnotation 方法的语义数据（人工整理，逐条对照 JSEngine.java 及其辅助类核实）。",
+  "api-registry.json 是机器提取的签名；本文件是人工整理的「它到底做什么」。两者由 tools/check_spec.py 交叉校验。",
+  "分组 groups 是唯一权威分组：任何文档、生成器、移植清单都必须从这里取，不得各自维护。",
+  "字段：summary 一句话语义；returns 返回值与失败值；notes 行为细节与坑；opts 参数对象里的键；deps 依赖的平台/第三方设施。",
+  "constants 是必须逐字一致的常量原文（UA、固定密钥、getColTypes 导出表）。",
+  "源码行号 line 指 hiker-8.83-original-core-java 的 JSEngine.java。"
+ ],
+ "source": {
+  "app": "海阔视界 8.83",
+  "file": "sources/com/example/hikerview/service/parser/JSEngine.java"
+ },
+ "groups": [
+  {
+   "id": "G01",
+   "name": "结果回传",
+   "count": 9
+  },
+  {
+   "id": "G02",
+   "name": "列表项操作",
+   "count": 7
+  },
+  {
+   "id": "G03",
+   "name": "网络请求",
+   "count": 17
+  },
+  {
+   "id": "G04",
+   "name": "URL 与参数",
+   "count": 5
+  },
+  {
+   "id": "G05",
+   "name": "DOM 解析",
+   "count": 9
+  },
+  {
+   "id": "G06",
+   "name": "存储变量",
+   "count": 15
+  },
+  {
+   "id": "G07",
+   "name": "文件",
+   "count": 19
+  },
+  {
+   "id": "G08",
+   "name": "UI 交互",
+   "count": 44
+  },
+  {
+   "id": "G09",
+   "name": "加密编码",
+   "count": 15
+  },
+  {
+   "id": "G10",
+   "name": "媒体",
+   "count": 7
+  },
+  {
+   "id": "G11",
+   "name": "模块加载",
+   "count": 9
+  },
+  {
+   "id": "G12",
+   "name": "系统集成",
+   "count": 5
+  },
+  {
+   "id": "G13",
+   "name": "文本与文档",
+   "count": 5
+  },
+  {
+   "id": "G14",
+   "name": "JS 环境",
+   "count": 3
+  }
+ ],
+ "constants": {
+  "uaMobile": "Mozilla/5.0 (Linux; Android 15; 2407FRK8EC Build/AP3A.240617.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/128.0.6613.127 Mobile Safari/537.36",
+  "uaPc": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "aesDefaultKey": "hk6666666109",
+  "colTypesExported": [
+   "text_1",
+   "text_2",
+   "text_3",
+   "text_4",
+   "text_5",
+   "text_center_1",
+   "movie_1",
+   "movie_2",
+   "movie_3",
+   "movie_1_left_pic",
+   "movie_1_vertical_pic",
+   "movie_1_vertical_pic_blur",
+   "movie_3_marquee",
+   "pic_1",
+   "pic_2",
+   "pic_3",
+   "pic_1_full",
+   "pic_1_center",
+   "pic_3_square",
+   "pic_1_card",
+   "pic_2_card",
+   "icon_1_search",
+   "icon_2",
+   "icon_2_round",
+   "icon_3_round_fill",
+   "icon_3_fill",
+   "icon_small_3",
+   "icon_4",
+   "icon_4_card",
+   "icon_small_4",
+   "icon_round_4",
+   "icon_round_small_4",
+   "icon_5",
+   "icon_5_no_crop",
+   "long_text",
+   "rich_text",
+   "avatar",
+   "text_icon",
+   "x5_webview_single",
+   "video",
+   "line",
+   "line_blank",
+   "blank_block",
+   "big_blank_block",
+   "flex_button",
+   "scroll_button",
+   "card_pic_2",
+   "card_pic_3",
+   "card_pic_3_center",
+   "card_pic_1",
+   "card_pic_2_2",
+   "card_pic_2_2_left",
+   "input",
+   "big_big_blank_block",
+   "icon_1_left_pic"
+  ]
+ },
+ "apis": {
+  "decodeImg": {
+   "group": "G07",
+   "jsName": "decodeImg",
+   "alias": "",
+   "line": 293,
+   "returnType": "STRING",
+   "summary": "(t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常",
+   "returns": "STRING：data:image/png|jpeg|gif|webp;base64,… 的 data URI；失败 ''",
+   "notes": [
+    "HjImgNative.decode：纯本地解码（Base64 + magic 字节校验），不联网，不是 OCR",
+    "t 非字符串抛「参数类型只能是字符串」"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "fetchCodeByWebView": {
+   "group": "G03",
+   "jsName": "fcbw",
+   "alias": "fcbw",
+   "line": 298,
+   "returnType": "STRING",
+   "summary": "阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 ''",
+   "returns": "STRING：渲染后的页面 HTML；失败为 ''",
+   "notes": [
+    "一行直通 WebFetch.fetch(url, options)：主线程系统 WebView 加载，调用线程 CountDownLatch 阻塞等渲染完成",
+    "禁止在主线程调用（返回 ''，error = main_thread）",
+    "LRU(30) 缓存 5 分钟（键 = url + '|' + options），命中时 error = cache_hit",
+    "并发用 ReentrantLock tryLock 20 秒，超时 error = queue_timeout（即并发调用会排队串行）"
+   ],
+   "opts": {
+    "timeout": "总死线，默认 15000ms",
+    "waitMs": "challenge 过后额外等待，默认 2500ms",
+    "checkJs": "默认 true，轮询判定页面是否仍在 CF 挑战",
+    "__diag": "true 时返回 'diag:...' 诊断串而非 HTML"
+   },
+   "deps": [
+    "WebFetch",
+    "android.webkit.WebView"
+   ]
+  },
+  "fetchViaX5": {
+   "group": "G03",
+   "jsName": "fetchViaX5",
+   "alias": "fetchViaX5",
+   "line": 303,
+   "returnType": "STRING",
+   "summary": "同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 ''",
+   "returns": "STRING：页面 HTML；失败为 ''",
+   "notes": [
+    "调 X5HtmlFetcher.fetch，内部即 WebFetch.fetch（名不副实，并不使用腾讯 X5 内核）",
+    "不抛错：把 getFetchViaX5Error() 的结果经 putVar2 写入 varMap['fetchViaX5_error']；自身异常时把异常消息写入该键并返回 ''",
+    "JS 侧用 getVar('fetchViaX5_error') 读取错误"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getFetchViaX5Error": {
+   "group": "G03",
+   "jsName": "getFetchViaX5Error",
+   "alias": "getFetchViaX5Error",
+   "line": 327,
+   "returnType": "STRING",
+   "summary": "返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 ''",
+   "returns": "STRING：最近一次取源的错误串；无错为 ''",
+   "notes": [
+    "返回 WebFetch.sLastError：main_thread / empty_url / timeout_or_empty / cache_hit 等"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getX5PageHtml": {
+   "group": "G03",
+   "jsName": "getX5PageHtml",
+   "alias": "getX5PageHtml",
+   "line": 336,
+   "returnType": "STRING",
+   "summary": "返回最近一次成功取到的页面 HTML；从未取过为 ''",
+   "returns": "STRING：最近一次成功取到的页面 HTML；从未取过为 ''",
+   "notes": [
+    "返回 WebFetch.sLastHtml"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hjImgBatchLoad": {
+   "group": "G07",
+   "jsName": "hjImgBatchLoad",
+   "alias": "",
+   "line": 345,
+   "returnType": "STRING",
+   "summary": "(u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串",
+   "returns": "STRING：与输入同顺序的多行 file:// 路径；失败行保留原串",
+   "notes": [
+    "u 为多行（\\n 分隔）图片地址；≤6 线程并发逐条 load 并落盘到 hiker://files/_cache",
+    "同步阻塞到全部完成"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hjImgCacheHit": {
+   "group": "G07",
+   "jsName": "hjImgCacheHit",
+   "alias": "",
+   "line": 358,
+   "returnType": "STRING",
+   "summary": "(u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 ''",
+   "returns": "STRING：命中时为 file:// 路径，否则 ''",
+   "notes": [
+    "只查 _cache/hjimg_<md5(u)>.jpg 是否存在且 length>0，不联网、不解码"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hjImgDecode": {
+   "group": "G07",
+   "jsName": "hjImgDecode",
+   "alias": "",
+   "line": 367,
+   "returnType": "STRING",
+   "summary": "与 decodeImg 逐字节等价",
+   "returns": "STRING：data URI 或 ''",
+   "notes": [
+    "与 decodeImg 逐字节等价"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hjImgLoad": {
+   "group": "G07",
+   "jsName": "hjImgLoad",
+   "alias": "",
+   "line": 372,
+   "returnType": "STRING",
+   "summary": "(u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 ''",
+   "returns": "STRING：file://<缓存路径>；写盘失败回退 data URI；失败 ''",
+   "notes": [
+    "先查缓存命中直接回路径；否则 HttpURLConnection 下载（UA 固定 'Mozilla/5.0 (Linux; Android 12) hiker-safe'，r 作 Referer，连接 4s / 读 8s）",
+    "decodeBytes：先按 JPEG / PNG / GIF / WEBP 的 magic 直接认图；否则按自定义 base64 变体解码（字符表映射、data:image 剥头、pad4 补齐、'+'/'*'/'#' 置换、双层 base64）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "loadImg": {
+   "group": "G07",
+   "jsName": "loadImg",
+   "alias": "",
+   "line": 385,
+   "returnType": "STRING",
+   "summary": "函数体与 hjImgLoad 完全相同",
+   "returns": "同 hjImgLoad",
+   "notes": [
+    "函数体与 hjImgLoad 完全相同"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getResCode": {
+   "group": "G01",
+   "jsName": "getCode",
+   "alias": "getCode",
+   "line": 914,
+   "returnType": "STRING",
+   "summary": "返回 resCodeMap[CALLBACK_KEY]（页面原始响应体）；键不存在返回 null；脚本结束后该键被移除",
+   "returns": "STRING：对应回调的页面原始响应体",
+   "notes": [
+    "resCodeMap 在 parseSearchRes / parseStr / parseHome / parseLastChapterRule 启动时以 UUID 为键放入响应体",
+    "键不存在时返回 null（不是空串）",
+    "脚本跑完后 runScript 会 remove 该键，延迟取会拿不到"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getUrl": {
+   "group": "G04",
+   "jsName": "getUrl",
+   "alias": "",
+   "line": 919,
+   "returnType": "STRING",
+   "summary": "原样返回注入的 MY_URL",
+   "returns": "STRING：注入的 MY_URL",
+   "notes": [
+    "把 urlKey 位注入的 MY_URL 原样返回；非字符串会 ClassCastException"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getParam": {
+   "group": "G04",
+   "jsName": "getParam",
+   "alias": "",
+   "line": 924,
+   "returnType": "STRING",
+   "summary": "(key, defaultValue, url=MY_URL)：只解析 URL 的 query；命中返回还原冲突字符后的值，否则返回 defaultValue",
+   "returns": "STRING：参数值；未命中时返回 defaultValue",
+   "notes": [
+    "HttpParser.getParamsByUrl(url) 只解析 URL 的 query 串，不处理 fragment 内的参数",
+    "命中时返回 decodeConflictStr 还原后的值",
+    "未命中且未传 defaultValue 时返回 Undefined"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getJsPlugin": {
+   "group": "G14",
+   "jsName": "getJsPlugin",
+   "alias": "",
+   "line": 934,
+   "returnType": "STRING",
+   "summary": "返回 Hikerurl.js 全文（首次读取后缓存）",
+   "returns": "STRING：assets 里 Hikerurl.js 的全文；读失败为空串",
+   "notes": [
+    "懒加载后缓存在实例字段 jsPlugin，运行期不重读",
+    "由 getMyRule / evalJS / runScript 里的 eval(getJsPlugin()) 注入每个脚本作用域"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getJsLazyPlugin": {
+   "group": "G14",
+   "jsName": "getJsLazyPlugin",
+   "alias": "",
+   "line": 942,
+   "returnType": "STRING",
+   "summary": "返回 plugin.js 全文",
+   "returns": "STRING：assets 里 plugin.js 的全文",
+   "notes": [
+    "同 getJsPlugin，asset 为 plugin.js"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getVar": {
+   "group": "G06",
+   "jsName": "getVar",
+   "alias": "",
+   "line": 950,
+   "returnType": "STRING",
+   "summary": "(key, defaultVal='')：读进程内 varMap；key 非字符串返回 defaultVal",
+   "returns": "STRING：值或 defaultVal（未传时 ''）",
+   "notes": [
+    "读 JSEngine 单例的内存 varMap（HashMap，L206）；无持久化、无过期",
+    "key 非字符串直接返回 defaultVal",
+    "Timber.d 会把值打进日志"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getCookie": {
+   "group": "G03",
+   "jsName": "getCookie",
+   "alias": "",
+   "line": 974,
+   "returnType": "STRING",
+   "summary": "OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 ''",
+   "returns": "STRING：'k1=v1; k2=v2' 形式；无 cookie 为 ''",
+   "notes": [
+    "CookieMergeHelper.getMergedCookie(url)：OkGo CookieJar、X5 CookieManager、android.webkit.CookieManager 三个来源按 name 合并去重（后者覆盖前者）"
+   ],
+   "opts": {},
+   "deps": [
+    "CookieJarUtil",
+    "CookieMergeHelper"
+   ]
+  },
+  "getMyVar": {
+   "group": "G06",
+   "jsName": "getMyVar",
+   "alias": "",
+   "line": 979,
+   "returnType": "STRING",
+   "summary": "(key, defaultVal)：key 拼成「<规则标题>@」+key 后走 getVar；key 非字符串返回 ''（不是 defaultVal）",
+   "returns": "STRING：值或 defaultVal；key 非字符串时 ''",
+   "notes": [
+    "key 拼成「<规则标题>@」+key 后走 getVar；规则标题由 MY_TICKET 经 ticketMap 反查",
+    "与 getVar 同一个 varMap，同样不持久",
+    "o 非字符串时返回 ''（不是 defaultVal）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "putMyVar": {
+   "group": "G06",
+   "jsName": "putMyVar",
+   "alias": "",
+   "line": 989,
+   "returnType": "VOID",
+   "summary": "(key, value)：写 varMap；值非字符串 JSON 化；进程内，不持久",
+   "returns": "无",
+   "notes": [
+    "putVar2('<规则标题>@'+key, value)；key 非字符串或为空时静默忽略；进程内，不持久"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "listMyVarKeys": {
+   "group": "G06",
+   "jsName": "listMyVarKeys",
+   "alias": "",
+   "line": 998,
+   "returnType": "JSON",
+   "summary": "varMap 中以「<规则标题>@」开头的键，去掉前缀后的 JSON 数组",
+   "returns": "JSON：去掉前缀后的键名数组",
+   "notes": [
+    "过滤 varMap.keySet() 中以「<规则标题>@」开头的键，取 split('@')[1]",
+    "键里含多个 @ 时只取第二段"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "clearMyVar": {
+   "group": "G06",
+   "jsName": "clearMyVar",
+   "alias": "",
+   "line": 1019,
+   "returnType": "VOID",
+   "summary": "移除 varMap 中「<规则标题>@」+key",
+   "returns": "无",
+   "notes": [
+    "varMap.remove('<规则标题>@'+key)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "putVar": {
+   "group": "G06",
+   "jsName": "putVar",
+   "alias": "",
+   "line": 1039,
+   "returnType": "VOID",
+   "summary": "(key, value) 或 ({key, value})：值非字符串自动 JSON 化；形态不符静默忽略",
+   "returns": "无",
+   "notes": [
+    "o2 非 null/undefined 且 o 是 String → putVar2(o, o2)",
+    "o 是 {key, value} 对象时按单参形态写入",
+    "其它形态静默丢弃"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "clearVar": {
+   "group": "G06",
+   "jsName": "clearVar",
+   "alias": "",
+   "line": 1054,
+   "returnType": "VOID",
+   "summary": "移除 key；非字符串忽略",
+   "returns": "无",
+   "notes": [
+    "varMap.remove(key)；非字符串忽略"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "showLoading": {
+   "group": "G08",
+   "jsName": "showLoading",
+   "alias": "",
+   "line": 1062,
+   "returnType": "VOID",
+   "summary": "(text)：200ms 节流；text 非字符串不显示",
+   "returns": "无",
+   "notes": [
+    "200ms 节流；仅当 o 为 String 时 post LoadingEvent(text, true)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hideLoading": {
+   "group": "G08",
+   "jsName": "hideLoading",
+   "alias": "",
+   "line": 1072,
+   "returnType": "VOID",
+   "summary": "无条件关闭加载框",
+   "returns": "无",
+   "notes": [
+    "无条件 post LoadingEvent(null, false)；任何规则都能全局关掉 loading"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "putVar2": {
+   "group": "G06",
+   "jsName": "putVar2",
+   "alias": "",
+   "line": 1077,
+   "returnType": "VOID",
+   "summary": "(key, value)：值非字符串自动 JSON 化；key 为空串直接返回",
+   "returns": "无",
+   "notes": [
+    "o1 必须是 String；o2 非字符串则 JSON 序列化；o1 为空串直接返回",
+    "varMap 是普通 HashMap，非并发安全"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "decodeStr": {
+   "group": "G09",
+   "jsName": "decodeStr",
+   "alias": "",
+   "line": 1093,
+   "returnType": "STRING",
+   "summary": "(o1, o2='UTF-8')：URL 解码；先把孤立 % 补成 %25、+ 换成 %2B（即不把 + 当空格）；charset 非法返回原串；参数非字符串返回 ''",
+   "returns": "STRING：URL 解码结果；参数非字符串返回 ''",
+   "notes": [
+    "HttpParser.decodeUrl：先把孤立的 % 补成 %25、+ 替换为 %2B，再 URLDecoder.decode(str, charset)",
+    "+ 不会被还原成空格",
+    "charset 非法时返回原串"
+   ],
+   "opts": {
+    "o1": "待解码串",
+    "o2": "字符集，默认 UTF-8"
+   },
+   "deps": []
+  },
+  "encodeStr": {
+   "group": "G09",
+   "jsName": "encodeStr",
+   "alias": "",
+   "line": 1109,
+   "returnType": "STRING",
+   "summary": "(o1, o2='UTF-8')：URL 编码；charset 为空/UTF-8/'*' 时原样返回（默认参数下是恒等），其它 charset 才编码（空格变 +）",
+   "returns": "STRING：URL 编码结果；参数非字符串返回 ''",
+   "notes": [
+    "HttpParser.encodeUrl：charset 为空、UTF-8（忽略大小写）或 '*' 时原样返回不编码",
+    "即默认参数下是恒等函数；想真编码须传其它 charset（如 GBK）",
+    "真编码时 URLEncoder 会把空格变成 +"
+   ],
+   "opts": {
+    "o1": "待编码串",
+    "o2": "字符集，默认 UTF-8"
+   },
+   "deps": []
+  },
+  "base64Decode": {
+   "group": "G09",
+   "jsName": "base64Decode",
+   "alias": "",
+   "line": 1125,
+   "returnType": "STRING",
+   "summary": "(s)：标准 base64 解码为字符串；非法 base64 抛异常；非字符串返回 ''",
+   "returns": "STRING：解码后的字符串；非 String 入参返回 ''",
+   "notes": [
+    "android.util.Base64.decode(str, 2)（NO_WRAP）后按平台默认字符集 new String",
+    "非法 base64 抛 IllegalArgumentException（未被吞）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "base64Encode": {
+   "group": "G09",
+   "jsName": "base64Encode",
+   "alias": "",
+   "line": 1134,
+   "returnType": "STRING",
+   "summary": "(s)：UTF-8 字节 → 不换行的标准 base64；非字符串返回 ''",
+   "returns": "STRING：不换行的标准 base64；非 String 入参返回 ''",
+   "notes": [
+    "str.getBytes() 后 Base64.encode(bytes, 2)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "aesDecode": {
+   "group": "G09",
+   "jsName": "aesDecode",
+   "alias": "",
+   "line": 1143,
+   "returnType": "STRING",
+   "summary": "(key, base64 密文)：AES/ECB/PKCS5Padding，key 右补 '0' 到 32 字节；解密失败返回 null；参数非字符串返回 ''",
+   "returns": "STRING：明文；解密失败返回 null；参数非字符串返回 ''",
+   "notes": [
+    "AesUtil.decrypt：AES/ECB/PKCS5Padding，无 IV",
+    "key 不足 32 字符时右侧补 '0' 到 32 字节（AES-256）；超 32 字节会抛异常 → 返回 null",
+    "输入 Base64（NO_WRAP），输出 UTF-8"
+   ],
+   "opts": {
+    "o1": "key（字符串）",
+    "o2": "base64 密文"
+   },
+   "deps": []
+  },
+  "getCryptoJS": {
+   "group": "G09",
+   "jsName": "getCryptoJS",
+   "alias": "",
+   "line": 1156,
+   "returnType": "STRING",
+   "summary": "返回 assets 里 aes.js（CryptoJS）的源码文本",
+   "returns": "STRING：assets 里 aes.js（CryptoJS）的源码文本；读失败为 ''",
+   "notes": [
+    "FilesInAppUtil.getAssetsString(context, 'aes.js')"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "aesEncode": {
+   "group": "G09",
+   "jsName": "aesEncode",
+   "alias": "",
+   "line": 1165,
+   "returnType": "STRING",
+   "summary": "(key, 明文)：同上算法，返回 base64 密文；失败返回 null；参数非字符串返回 ''",
+   "returns": "STRING：base64 密文；加密异常返回 null；参数非字符串返回 ''",
+   "notes": [
+    "AesUtil.encrypt：算法同 aesDecode；明文按 UTF-8 取字节，输出 Base64（NO_WRAP）",
+    "没有默认 key；固定密钥 hk6666666109 只用于 getPrivateJS / evalPrivateJS"
+   ],
+   "opts": {
+    "o1": "key（字符串）",
+    "o2": "明文"
+   },
+   "deps": []
+  },
+  "rsaEncrypt": {
+   "group": "G09",
+   "jsName": "rsaEncrypt",
+   "alias": "",
+   "line": 1182,
+   "returnType": "STRING",
+   "summary": "(data, key, options)：options={config, type, long, block}，默认 RSA/ECB/PKCS1Padding、type=1（公钥）；key 为裸 base64 DER（X509 公钥/PKCS8 私钥）；结果 base64；type 非法/异常返回 ''",
+   "returns": "STRING：base64 密文；type 非法 / 异常 / 参数非字符串返回 ''",
+   "notes": [
+    "密钥格式：裸 Base64 的 DER——公钥 X509EncodedKeySpec，私钥 PKCS8EncodedKeySpec；不支持 PEM 头尾",
+    "任何异常被捕获返回 null / ''"
+   ],
+   "opts": {
+    "config": "自定义 Cipher transformation，默认 RSA/ECB/PKCS1Padding",
+    "type": "1 = 用公钥（默认）；2 = 用私钥；其它直接返回空串",
+    "long": "1 = 整段一次 doFinal（默认）；非 1 = 分段循环",
+    "block": "分段时 true = 按模长动态计算（加密 modulusBytes-11、解密 modulusBytes），false = 固定 117/128（1024 位密钥）；默认 true"
+   },
+   "deps": []
+  },
+  "rsaDecrypt": {
+   "group": "G09",
+   "jsName": "rsaDecrypt",
+   "alias": "",
+   "line": 1291,
+   "returnType": "STRING",
+   "summary": "(base64 密文, key, options)：同上；type=2 私钥解密、type=1 公钥解密，其它返回 ''",
+   "returns": "STRING：明文；失败 ''",
+   "notes": [
+    "与 rsaEncrypt 对称"
+   ],
+   "opts": {
+    "config": "同 rsaEncrypt",
+    "type": "2 = 用私钥解密；1 = 用公钥解密；其它返回空串",
+    "long": "同 rsaEncrypt",
+    "block": "同 rsaEncrypt"
+   },
+   "deps": []
+  },
+  "refreshX5WebView": {
+   "group": "G08",
+   "jsName": "refreshX5WebView",
+   "alias": "",
+   "line": 1396,
+   "returnType": "VOID",
+   "summary": "(url)：通知当前页内嵌 WebView 跳到 url",
+   "returns": "无",
+   "notes": [
+    "post OnRefreshWebViewEvent(url)；非 String 会 ClassCastException"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "refreshVideoSource": {
+   "group": "G08",
+   "jsName": "refreshVideoSource",
+   "alias": "",
+   "line": 1401,
+   "returnType": "VOID",
+   "summary": "(url, headers)：通知播放器换源；headers 非对象时按空处理",
+   "returns": "无",
+   "notes": [
+    "headers 为 JSONObject 时逐键 getString 收进 HashMap；post OnRefreshVideoUrlEvent(url, map)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "refreshX5Desc": {
+   "group": "G08",
+   "jsName": "refreshX5Desc",
+   "alias": "",
+   "line": 1414,
+   "returnType": "VOID",
+   "summary": "(desc)：刷新内嵌网页的描述/高度区域",
+   "returns": "无",
+   "notes": [
+    "post OnRefreshX5HeightEvent(desc)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "refreshPage": {
+   "group": "G08",
+   "jsName": "refresh",
+   "alias": "refresh",
+   "line": 1419,
+   "returnType": "VOID",
+   "summary": "(scrollTop=true)：200ms 节流；参数只按布尔处理（非布尔一律 true），表示刷新后是否回顶",
+   "returns": "无",
+   "notes": [
+    "参数名叫 scrollTop，但只按 Boolean 处理（null / undefined / 非 Boolean 一律 true），表示刷新后是否回顶",
+    "200ms 节流后 post OnRefreshPageEvent(bool)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "toast": {
+   "group": "G08",
+   "jsName": "toast",
+   "alias": "",
+   "line": 1427,
+   "returnType": "VOID",
+   "summary": "(str)：200ms 节流；只接受字符串",
+   "returns": "无",
+   "notes": [
+    "canTouchUI 200ms 节流；UI 线程 ToastMgr.shortBottomCenter",
+    "str 强转 String，不做类型检查"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "back": {
+   "group": "G08",
+   "jsName": "back",
+   "alias": "",
+   "line": 1438,
+   "returnType": "VOID",
+   "summary": "(refreshPage=true)：关闭当前页；布尔表示返回时是否刷新上一页（非布尔一律 true）",
+   "returns": "无",
+   "notes": [
+    "post OnBackEvent(refreshPage 布尔, false)；非 Boolean 一律按 true"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "backToHome": {
+   "group": "G08",
+   "jsName": "backToHome",
+   "alias": "",
+   "line": 1444,
+   "returnType": "VOID",
+   "summary": "回到小程序首页",
+   "returns": "无",
+   "notes": [
+    "UI 线程执行 BackMainEvent.backToHomeNow(当前 Activity)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setStrResult": {
+   "group": "G01",
+   "jsName": "setStrResult",
+   "alias": "",
+   "line": 1453,
+   "returnType": "VOID",
+   "summary": "o 非 String → showErr(title+'---解析失败！请检查规则')；先移除回调再回调；回调内不能再 setResult",
+   "returns": "无",
+   "notes": [
+    "o 非 String → showErr(title + '---解析失败！请检查规则')",
+    "先 remove 回调再 onSuccess(null, str)；回调内不能再 setResult",
+    "onSuccess 抛异常同样 showErr"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "log": {
+   "group": "G08",
+   "jsName": "log",
+   "alias": "",
+   "line": 1475,
+   "returnType": "VOID",
+   "summary": "(o)：非字符串 JSON 化；格式「HH:mm:ss.SSS: [规则标题: ]内容」；仅调试日志开关开启时生效；保留最近 10000 条",
+   "returns": "无",
+   "notes": [
+    "仅当 traceLog（调试日志开关）开启时生效",
+    "格式 'HH:mm:ss.SSS: [title: ]内容'；非 String 转 JSON",
+    "追加进 logs 列表，超过 10000 条移除最早的"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setLastChapterResult": {
+   "group": "G01",
+   "jsName": "setLastChapterResult",
+   "alias": "",
+   "line": 1501,
+   "returnType": "VOID",
+   "summary": "实现为直接调 setStrResult，语义完全相同",
+   "returns": "",
+   "notes": [
+    "实现为直接调用 setStrResult，语义完全相同（用于「最近章节」场景）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setPreResult": {
+   "group": "G01",
+   "jsName": "setPreResult",
+   "alias": "",
+   "line": 1506,
+   "returnType": "VOID",
+   "summary": "仅 home 类有效（MY_TYPE 为 lastChapter/search 直接 return）；action=ARTICLE_LIST_PRE，不移除回调；之后必须再调一次正式 setResult",
+   "returns": "无",
+   "notes": [
+    "MY_TYPE 为 lastChapter 或 search 时直接 return（不允许预回调）",
+    "走 callbackHomeResult(…, z2=true)：callbackKey 记入 preCalled，action = ARTICLE_LIST_PRE，不移除回调",
+    "之后必须再调一次正式 setResult，否则回调留在 map 里",
+    "o 不是 JSONObject 时同样报「分类结果解析失败」"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setResult": {
+   "group": "G01",
+   "jsName": "setResult",
+   "alias": "",
+   "line": 1514,
+   "returnType": "VOID",
+   "summary": "按 MY_TYPE 分派：lastChapter→setStrResult；search→search 回调；其余→home 回调。裸数组自动包成 {data:[]}；只生效一次（回调后移除）；此前调过 setPreResult 则为追加语义（ARTICLE_LIST_AFTER）",
+   "returns": "无",
+   "notes": [
+    "按 MY_TYPE 三路分派：lastChapter → setLastChapterResult（即 setStrResult）；search → search 回调；其余 → home 回调",
+    "o 须是 JSONObject 且含 data 数组；裸 JSONArray 会被包成 {data:[…]} 后递归处理；纯字符串会报错",
+    "home 每项字段：title、img/pic/pic_url（三选一）、desc、content、url、extra、col_type→type",
+    "search 每项字段：title、url、desc（默认填规则标题/显示名）、descMore、content、img/pic/pic_url、extra、type 固定 video",
+    "一次性：home 路径成功或失败后 callbackMap.remove(key)（pre 路径除外）；search 路径末尾无条件 remove",
+    "此前调过 setPreResult：action = ARTICLE_LIST_AFTER（追加渲染），并消费 preCalled"
+   ],
+   "opts": {},
+   "deps": [
+    "callbackMap",
+    "preCalled",
+    "OnFindCallBack"
+   ]
+  },
+  "addListener": {
+   "group": "G08",
+   "jsName": "listen",
+   "alias": "listen",
+   "line": 1525,
+   "returnType": "VOID",
+   "summary": "(event, listener)：两个参数都必须是字符串；把（事件名, JS 代码串）登记到当前页面会话，可重复登记；不是全局事件总线",
+   "returns": "无",
+   "notes": [
+    "两个参数都必须是字符串；直接调当前回调的 onFindCallBack.onUpdate(event, listener)（不移除，可反复调用）",
+    "不是通用 EventBus：事件怎么触发取决于各页面对 onUpdate 的实现",
+    "callbackKey 无效（页面已消费回调）时静默丢弃"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setHomeResult": {
+   "group": "G01",
+   "jsName": "setHomeResult",
+   "alias": "",
+   "line": 1538,
+   "returnType": "VOID",
+   "summary": "MY_TYPE=='search' 走 search 回调，否则走 home 回调；其余同 setResult",
+   "returns": "",
+   "notes": [
+    "MY_TYPE=='search' 走 search 回调，否则走 home 回调；其余同 setResult"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setSearchResult": {
+   "group": "G01",
+   "jsName": "setSearchResult",
+   "alias": "",
+   "line": 1547,
+   "returnType": "VOID",
+   "summary": "MY_TYPE=='home' 走 home 回调，否则走 search 回调；其余同 setResult",
+   "returns": "",
+   "notes": [
+    "MY_TYPE=='home' 走 home 回调，否则走 search 回调；其余同 setResult"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "updateItem": {
+   "group": "G02",
+   "jsName": "updateItem",
+   "alias": "",
+   "line": 1556,
+   "returnType": "VOID",
+   "summary": "(id, o)：o 为对象 → 按 extra.id 更新；o 为字符串 → 只当锚点 id。接收方是当前已渲染页面，匹配不到则无效；o 类型不对抛「updateItem：格式有误，只支持json」",
+   "returns": "无",
+   "notes": [
+    "o 为 JSONObject → convertToArticleList；o 为 String → 作为锚点 id、新项置 null；其它类型抛 Exception('updateItem：格式有误，只支持json')",
+    "构造 ItemModifyEvent(list, UPDATE)：anchorId = 传入的 id，否则取新项的 extra.id；传了锚 id 且新项 extra 非空但无 id 时，把锚 id 注入 extra",
+    "接收方是当前已渲染页面（ArticleListFragment / SearchFragment 的 onItemModify），按 extra.id 匹配不到就无效"
+   ],
+   "opts": {},
+   "deps": [
+    "EventBus"
+   ]
+  },
+  "addItemAfter": {
+   "group": "G02",
+   "jsName": "addItemAfter",
+   "alias": "",
+   "line": 1584,
+   "returnType": "VOID",
+   "summary": "(id, o)：在锚点项之后插入；o 为单个对象或对象数组；id 非字符串抛「addItemAfter：格式有误，请传入ID字符串」",
+   "returns": "无",
+   "notes": [
+    "委托 addItem0(id, o, after=true)",
+    "id 非 String 抛 Exception('addItemAfter：格式有误，请传入ID字符串')",
+    "o 为单个 JSONObject 或 JSONArray；列表为空静默返回"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "addItemBefore": {
+   "group": "G02",
+   "jsName": "addItemBefore",
+   "alias": "",
+   "line": 1589,
+   "returnType": "VOID",
+   "summary": "同 addItemAfter，插在锚点项之前",
+   "returns": "无",
+   "notes": [
+    "同 addItemAfter，插在锚点项之前"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "deleteItem": {
+   "group": "G02",
+   "jsName": "deleteItem",
+   "alias": "",
+   "line": 1627,
+   "returnType": "VOID",
+   "summary": "o 为 id 字符串或 id 数组；类型不对抛异常",
+   "returns": "无",
+   "notes": [
+    "o 为 id 字符串或 id 数组；每个 id 构造只含 extra={id} 的 ArticleList 发 ItemModifyEvent(DELETE)",
+    "o 非 String/JSONArray 抛 Exception('deleteItem：格式有误，请传入ID字符串')"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "deleteItemByCls": {
+   "group": "G02",
+   "jsName": "deleteItemByCls",
+   "alias": "",
+   "line": 1658,
+   "returnType": "VOID",
+   "summary": "o 为 col_type 名；删除当前列表中该 cls 的全部项；非字符串抛异常",
+   "returns": "无",
+   "notes": [
+    "发 ItemModifyEvent(null, DELETE) 并 setCls(o)；UI 删除当前列表中该 col_type 的全部项",
+    "非 String 抛 Exception('deleteItemByCls：格式有误，请传入cls字符串')"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "_findItem": {
+   "group": "G02",
+   "jsName": "_findItem",
+   "alias": "",
+   "line": 1669,
+   "returnType": "JSON",
+   "summary": "o 为项 id；阻塞等当前页面回填匹配项（上限 3 秒）；返回该项的 JSON 字符串，找不到/超时为 'null'（JSON.parse 抛异常）",
+   "returns": "JSON：匹配项的 JSON 字符串；找不到/超时为 'null'",
+   "notes": [
+    "发 ItemFindEvent(id, CountDownLatch(1))，await 最多 3 秒等 UI 侧 ArticleListFragment.findItem 回填",
+    "这是「当前页已渲染列表项」的查找，不是 DOM 节点查找",
+    "UI 不在前台 / 无订阅者时必超时"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "_findItemsByCls": {
+   "group": "G02",
+   "jsName": "_findItemsByCls",
+   "alias": "",
+   "line": 1682,
+   "returnType": "JSON",
+   "summary": "o 为 cls 名；返回该 cls 全部项的 JSON 数组字符串；无匹配为 'null' 或空数组",
+   "returns": "JSON：该 cls 全部项的数组字符串；无匹配为 'null' 或空数组",
+   "notes": [
+    "发 ClsItemsFindEvent(cls, latch)，机制同 _findItem"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setError": {
+   "group": "G01",
+   "jsName": "error",
+   "alias": "error",
+   "line": 1834,
+   "returnType": "VOID",
+   "summary": "文案 = (title 非空 ? title : '') + '解析失败！'；行号用 MY_PRE_LINE 换算（lineNo - MY_PRE_LINE - 1，仅 sourceName 不含 eval 且差值为正时）；超 2000 字符截断；无回调时改为弹 toast",
+   "returns": "无",
+   "notes": [
+    "文案前缀 = (rule.title 非空 ? title : '') + '解析失败！'。8.83 的 JSEngine 没有「JS解析失败:」前缀（那属于 JsEngineBridge）",
+    "错误文本规范化：String 原样；RhinoException / JavaScriptException → 多行「来源 / 代码 / 行数 / 详情」；NativeError → 取 fileName / lineSource / lineNumber；Exception → getMessage",
+    "超过 2000 字符截断并加「...文本过长被截断」",
+    "行号换算 realLineNumber：sourceName 含 eval 或没有 MY_PRE_LINE 时原样，否则 lineNo - MY_PRE_LINE - 1（需 >0）",
+    "callbackMap 里有回调则 remove 后 showErr；没有则 post ToastEvent 弹 toast"
+   ],
+   "opts": {},
+   "deps": [
+    "evalKey（eval 场景注入的 Scriptable，用于读 MY_PRE_LINE）",
+    "EventBus"
+   ]
+  },
+  "copy": {
+   "group": "G08",
+   "jsName": "copy",
+   "alias": "",
+   "line": 1904,
+   "returnType": "VOID",
+   "summary": "(text)：200ms 节流；空串/'undefined' 忽略",
+   "returns": "无",
+   "notes": [
+    "200ms 节流；空串 / 'undefined'（忽略大小写）直接返回；post CopyEvent(str)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "saveImage": {
+   "group": "G07",
+   "jsName": "saveImage",
+   "alias": "",
+   "line": 1915,
+   "returnType": "VOID",
+   "summary": "(url, path)：下载图片写到 getFilePath(path)；无完成/失败回调",
+   "returns": "无",
+   "notes": [
+    "FileUtil.getFilePath(path) 解析真实路径，null 直接返回；ImgUtil.downloadImgByGlide 下载落盘；无完成 / 失败回调"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "fileExist": {
+   "group": "G07",
+   "jsName": "exist",
+   "alias": "exist",
+   "line": 1926,
+   "returnType": "BOOL",
+   "summary": "(path)：path 不含分隔符时检查 <root>/rules/files/<规则标题>/<path>；否则按 getFilePath 解析后判断存在",
+   "returns": "BOOL",
+   "notes": [
+    "path 为空 / undefined → false",
+    "规则标题非空且 path 不含分隔符 → 检查 <filesDir>/rules/files/<规则标题>/<path>",
+    "否则 FileUtil.getExistFilePath(path) != null"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "batchFetch": {
+   "group": "G03",
+   "jsName": "bf",
+   "alias": "bf",
+   "line": 1994,
+   "returnType": "JSON",
+   "summary": "params=[{url, options}]；threadNum 在 8.83 被忽略，并发固定 min(16,n)；结果严格按入参顺序；失败/超时项为 null；超时 n/16*10+10 秒后取消剩余",
+   "returns": "JSON：按入参顺序的数组字符串；失败 / 超时项为 null",
+   "notes": [
+    "params 须为 JSONArray，每项 {url, options}（options 原样透传给 fetch）",
+    "threadNum 形参在 8.83 完全被忽略；并发固定 min(size, 16)",
+    "url 为空的项、超时项、被 cancelByTag 取消的项为 null；fetch 内部异常通常为 ''",
+    "整组等待 size/16*10+10 秒，超时后取消剩余并 shutdown"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "syncExecute": {
+   "group": "G11",
+   "jsName": "syncExecute",
+   "alias": "",
+   "line": 2007,
+   "returnType": "OBJECT",
+   "summary": "({func, param})：同步执行 func(param) 并原样返回其结果；无超时；func 缺失抛异常",
+   "returns": "OBJECT：func 的返回值",
+   "notes": [
+    "task = {func: 函数, param: 值}（param 键特意不做深转换）",
+    "synchronized；在调用线程同步执行 func(param)；无超时、无独立线程",
+    "func 缺失会 NPE；异常原样抛回 JS"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "batchExecute": {
+   "group": "G11",
+   "jsName": "be",
+   "alias": "be",
+   "line": 2027,
+   "returnType": "VOID",
+   "summary": "tasks=[{func, param, id}], listener={func, param}, success=0：每任务结束调 listener(param, id, error, result)（成功失败都调）；listener 返回 'break' 或成功数达标则跳过剩余；阻塞到全部结束",
+   "returns": "无",
+   "notes": [
+    "并发线程池 min(size,16)；每个任务进入新的 Rhino Context 执行",
+    "每个任务结束时都回调一次监听函数（成功失败都调，靠 error 参数区分）",
+    "监听函数返回字符串 'break' 或成功数达到 success → 跳过剩余任务",
+    "主线程 await(size/16*30 + 30 秒)，之后 cancelByTag + shutdownNow"
+   ],
+   "opts": {
+    "tasks": "[{func: 函数, param: 可选, id: 可选}]（纯函数数组不行，必须包成对象）",
+    "listener0": "{func: 监听函数, param: 可选}；监听函数签名 listener(param, id, error, result)",
+    "success": "成功任务数阈值，默认 0；<=0 或 >size 时取 size"
+   },
+   "deps": []
+  },
+  "confirm": {
+   "group": "G08",
+   "jsName": "confirm",
+   "alias": "",
+   "line": 2161,
+   "returnType": "VOID",
+   "summary": "ev={title, content, confirm, cancel}：title/content 非空才弹；点确认/取消后分别执行对应 JS 代码串，返回值按 URL 打开（空/'hiker://empty' 不跳转）",
+   "returns": "无",
+   "notes": [
+    "title/content 非空才弹",
+    "点击按钮后在新线程 evalJS(getMyRule(rule) + 对应代码串)",
+    "返回值非空且不是 'undefined' / 'hiker://empty' 时当作 url 打开",
+    "回调回到 JS 的方式是「再 eval 一段 JS」，没有函数直调",
+    "200ms 节流"
+   ],
+   "opts": {
+    "title": "标题",
+    "content": "正文",
+    "confirm": "点确认后执行的 JS 代码串",
+    "cancel": "点取消后执行的 JS 代码串"
+   },
+   "deps": []
+  },
+  "showSelectOptions": {
+   "group": "G08",
+   "jsName": "showSelectOptions",
+   "alias": "",
+   "line": 2171,
+   "returnType": "VOID",
+   "summary": "ev={title, options, options2, js, col=3, selectedIndex, bottom}：弹选项列表；选中第 i 项后执行 getMyRule + MY_INDEX=i + ev.js（input=选中文本），返回值按 URL 打开",
+   "returns": "无",
+   "notes": [
+    "options[0] 是对象数组时把 options 移名为 options2；没有 options/options2 时不弹",
+    "选中第 i 项后 evalJS(getMyRule(rule) + MY_INDEX=i + js)，input = 选中项文本",
+    "返回值按 url 打开",
+    "200ms 节流"
+   ],
+   "opts": {
+    "title": "标题",
+    "options": "字符串列表",
+    "options2": "SelectOption 列表（优先）",
+    "js": "选中后执行的 JS 代码串",
+    "col": "列数，默认 3",
+    "selectedIndex": "默认 -1",
+    "bottom": "true 底部弹出，否则居中"
+   },
+   "deps": []
+  },
+  "request": {
+   "group": "G03",
+   "jsName": "request",
+   "alias": "",
+   "line": 2241,
+   "returnType": "STRING",
+   "summary": "= fetch，另给 headers 补默认移动端 UA（仅当未显式给 User-Agent）",
+   "returns": "响应体字符串",
+   "notes": [
+    "= fetch(url, generateRequestOptions(options, false), ruleKey)：仅当 headers 没有 User-Agent 时注入默认移动端 UA"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "fetchPC": {
+   "group": "G03",
+   "jsName": "fetchPC",
+   "alias": "",
+   "line": 2246,
+   "returnType": "STRING",
+   "summary": "= request，但注入 PC UA",
+   "returns": "响应体字符串",
+   "notes": [
+    "同 request，但注入 PC UA"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "cacheM3u8": {
+   "group": "G10",
+   "jsName": "cacheM3u8",
+   "alias": "",
+   "line": 2312,
+   "returnType": "STRING",
+   "summary": "(url, options, fileName='a')：非 m3u8 链接原样返回；抓取索引，含 #EXT 才写入 _cache/<fileName>（fileName 为空或 'a' 时用 md5(url).m3u8）；返回 'file://<路径>##<原 url>'；只缓存索引，不下载分片",
+   "returns": "STRING：'file://<本地路径>##<原 url>'；非 m3u8 / 抓取失败时原样返回 url",
+   "notes": [
+    "非 m3u8 链接原样返回",
+    "带 headers 同步抓取索引，内容含 #EXT 才写入 hiker://files/_cache/<fileName>",
+    "只缓存索引，不下载分片"
+   ],
+   "opts": {
+    "fileName": "默认 'a' 是哨兵值：为空或 'a' 时改用 md5(url).m3u8"
+   },
+   "deps": []
+  },
+  "fixM3u8": {
+   "group": "G10",
+   "jsName": "fixM3u8",
+   "alias": "",
+   "line": 2321,
+   "returnType": "STRING",
+   "summary": "(url, content)：纯文本处理，把分片行与 EXT-X-KEY/EXT-X-MAP 的 URI 补成绝对地址；url 非法抛异常",
+   "returns": "STRING：修正后的 m3u8 文本",
+   "notes": [
+    "按行处理：EXT-X-KEY / EXT-X-MAP 里的 URI=… 与相对路径分片行用 new URL(new URL(url), 行) 补成绝对地址",
+    "url 非法抛 MalformedURLException",
+    "纯文本处理，无网络请求"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "batchCacheM3u8": {
+   "group": "G10",
+   "jsName": "bcm",
+   "alias": "bcm",
+   "line": 2326,
+   "returnType": "JSON",
+   "summary": "params=[{url, options}]：并发 min(16,n) 逐项 cacheM3u8（fileName=md5(url)+下标）；超时 n/16*10+10 秒后取消剩余；返回 JSON 数组串，未完成为 null",
+   "returns": "JSON：每项为 cacheM3u8 同款结果；未完成为 null；params 非 JSONArray 时 '[]'",
+   "notes": [
+    "params 为 JSONArray，元素 {url, options}；线程池 min(n,16)",
+    "每项 fileName = md5(url) + 下标 + '.m3u8'",
+    "等待 n/16*10+10 秒后 cancelByTag 并 shutdownNow"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "post": {
+   "group": "G03",
+   "jsName": "post",
+   "alias": "",
+   "line": 2340,
+   "returnType": "STRING",
+   "summary": "post(url, options)：options.body 非 String 时对象转表单串/JSON；强制 method=POST；移动端 UA；与 postRequest 逐字相同",
+   "returns": "响应体字符串",
+   "notes": [
+    "post(url, options)：非 String 的 body 转换（JSONObject → 表单串，其它 → JSON）并强制 method=POST；移动端 UA",
+    "表单值里的 & 被换成全角 ＆＆，请求侧 decodeConflictStr 还原",
+    "三个形参没有 @Parameter，名字退化为位置参数"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "postRequest": {
+   "group": "G03",
+   "jsName": "postRequest",
+   "alias": "",
+   "line": 2345,
+   "returnType": "STRING",
+   "summary": "8.83 与 post 完全相同（返回响应体字符串）",
+   "returns": "响应体字符串",
+   "notes": [
+    "8.83 的方法体与 post 逐字相同"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "postPC": {
+   "group": "G03",
+   "jsName": "postPC",
+   "alias": "",
+   "line": 2350,
+   "returnType": "STRING",
+   "summary": "= post，但注入 PC UA",
+   "returns": "响应体字符串",
+   "notes": [
+    "同 post，但注入 PC UA"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "buildUrl": {
+   "group": "G04",
+   "jsName": "buildUrl",
+   "alias": "",
+   "line": 2355,
+   "returnType": "STRING",
+   "summary": "(baseUrl, params)：params 须为对象，拼成 k=v&k=v（值非字符串 JSON 化，值里的 & 换成全角 ＆＆）；不做 URL 编码；base 含 ? 用 & 连接",
+   "returns": "STRING：拼接后的 URL",
+   "notes": [
+    "params 须为对象：拼成 k=v&k=v，值为 String 原样，否则 JSON 序列化；值里的 & 换成全角 ＆＆",
+    "base 不含 ? 追加 ?，含则追加 &；base 为空时只返回参数串",
+    "完全不做 URL 编码；键顺序是 JSONObject 的 keySet 顺序",
+    "两个形参没有 @Parameter"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "fetch": {
+   "group": "G03",
+   "jsName": "fetch",
+   "alias": "",
+   "line": 2379,
+   "returnType": "STRING",
+   "summary": "fetch(url, options)：hiker:// 系地址先走本地处理（hiker://files、hiker://page、hiker://assets），否则发 HTTP 请求并返回响应体；选项见 opts；任何异常吞成空串 ''",
+   "returns": "响应体字符串；withHeaders / withStatusCode / onlyHeaders 为真时是 JSON 信封 {body, headers, url, statusCode, error}",
+   "notes": [
+    "不存在的选项键（全库检索确认）：ua、proxy、dns、chunk、cache、retry、binary、blockRules",
+    "UA 只能通过 headers['User-Agent'] 设置；规则的 proxy 字段是 URL 重写（旧串=>新串，按行多条），不是 HTTP 代理",
+    "默认：跟随重定向；超时 10000ms；重试 0 次",
+    "有 Content-Length 且超过 20MB 的 body 会报错",
+    "响应体以 InputStream 返回时对应的 okhttp Call 不会被自动 cancel"
+   ],
+   "opts": {
+    "headers / header": "请求头 Map（两个键名等价，headers 优先）。Content-Type 含 charset= 时作为响应解码字符集（兼容错拼 charst=）",
+    "method": "默认 GET；支持 POST / PUT / HEAD；HEAD 强制带响应头；带对象 body 且方法非 PUT/GET/HEAD 时自动改为 POST",
+    "body": "字符串原样；对象在 post 路径转表单串、在 fetch 路径转 JSON。不支持字节数组 / 文件",
+    "timeout": "毫秒；>0 时为本次请求单独设 read/write/connect 超时。默认全局 10000；重试次数固定 0",
+    "redirect": "默认 true 跟随；false 用不跟随重定向的 client",
+    "withHeaders": "true 时返回 JSON 信封",
+    "withStatusCode": "true 同样触发信封",
+    "onlyHeaders": "true 隐含信封，不读 body",
+    "toHex": "true 时 body 以十六进制字符串返回",
+    "inputStream": "true 时信封的 body 是 InputStream 对象（用完要 closeMe）"
+   },
+   "deps": [
+    "HttpHelper / OkGo / OkHttp",
+    "fetchByHiker"
+   ]
+  },
+  "closeMe": {
+   "group": "G07",
+   "jsName": "closeMe",
+   "alias": "",
+   "line": 2400,
+   "returnType": "VOID",
+   "summary": "(obj)：obj 是 fetch({inputStream:true}) 返回的流对象时关闭它；其它类型静默忽略",
+   "returns": "无",
+   "notes": [
+    "obj 是 fetch(url, {inputStream:true, withHeaders:true}) 返回的 InputStream；调用 close()",
+    "非 InputStream 静默忽略；不 close 会泄漏连接"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "fetchCookie": {
+   "group": "G03",
+   "jsName": "fetchCookie",
+   "alias": "",
+   "line": 2411,
+   "returnType": "STRING",
+   "summary": "headers 缺 Cookie 时填哨兵 #noCookie#；强制 withHeaders；返回响应头里 set-cookie 数组的 JSON 字符串；无 cookie 返回 ''",
+   "returns": "STRING：set-cookie 数组的 JSON 字符串；无 cookie 为 ''",
+   "notes": [
+    "headers 缺 Cookie 时强制填哨兵 #noCookie#（表示不带 cookie 但收集 set-cookie）",
+    "置 withHeaders=true 后 fetch；解析返回信封的 headers，取 set-cookie / set-Cookie / Set-Cookie 数组"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "executeWebRule": {
+   "group": "G03",
+   "jsName": "ewr",
+   "alias": "ewr",
+   "line": 2454,
+   "returnType": "STRING",
+   "summary": "(url, rule, options)：隐藏 WebView 加载 url，页面内轮询 eval(rule)（≤120 次）取非空结果；timeout 仅 1000–30000ms 生效否则 30s；超时/异常返回 ''",
+   "returns": "STRING：rule 在页面内的求值结果；超时 / 异常为 ''",
+   "notes": [
+    "rule 是在目标页面 WebView 内 eval 的 JS 代码（不是选择器）",
+    "结果经 fy_bridge_appd.finishParse(结果, mode, ticket) 回传；轮询 eval 直到非 null（最多 120 次）",
+    "用隐藏的系统 android.webkit.WebView，UI 线程加载，调用线程阻塞，结束 destroy"
+   ],
+   "opts": {
+    "timeout": "仅 1000–30000ms 生效，否则固定 30s"
+   },
+   "deps": []
+  },
+  "writeFile": {
+   "group": "G07",
+   "jsName": "writeFile",
+   "alias": "",
+   "line": 2539,
+   "returnType": "VOID",
+   "summary": "(filePath, content, mode=1)：明文写（覆盖）；黑名单扩展名 .zip/.db/.apk/.mp4/.png/.jpg 与 /backup/ 路径静默拦截",
+   "returns": "无",
+   "notes": [
+    "明文写（覆盖）；路径落在 rules/files 根目录或 rules/js 时被静默拦截",
+    "黑名单扩展名 .zip/.db/.apk/.mp4/.png/.jpg 与含 /backup/ 的路径禁写；所有拦截都是静默失败"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "writeHexFile": {
+   "group": "G07",
+   "jsName": "writeHexFile",
+   "alias": "",
+   "line": 2544,
+   "returnType": "VOID",
+   "summary": "(filePath, hexContent)：hex 转字节写二进制；hex 非法静默不写",
+   "returns": "无",
+   "notes": [
+    "路径在 filesDir 或 jsDir 内直接返回；否则 hex 转字节写二进制；hex 非法静默不写；没有扩展名黑名单"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getPath": {
+   "group": "G07",
+   "jsName": "getPath",
+   "alias": "",
+   "line": 2554,
+   "returnType": "STRING",
+   "summary": "hiker://files/x → 'file://<root>/x'；file://x → 'file://x'；其它原样拼 file://；不检查存在",
+   "returns": "STRING：'file://' + 解析后的路径",
+   "notes": [
+    "hiker://files/x → <root>/x（root = getExternalFilesDir(DIRECTORY_DOCUMENTS)）",
+    "file://x → x；其它字符串原样返回",
+    "不检查文件是否存在"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "saveFile": {
+   "group": "G07",
+   "jsName": "saveFile",
+   "alias": "",
+   "line": 2566,
+   "returnType": "VOID",
+   "summary": "(filePath, content, mode=1)：hiker://files/ 前缀或含分隔符 → 明文直写；纯文件名 → 写 <root>/rules/files/<规则标题>/<名>，mode==1 时 AES 加密（密钥存规则 storage 的 'i--' 键，首次自动生成）",
+   "returns": "无",
+   "notes": [
+    "hiker://files/ 前缀 → 明文直写映射路径",
+    "否则写到 <root>/rules/files/<规则标题>/<filePath 最后一段>",
+    "规则标题非空时 mode==1 走 AES 加密（密钥存规则 storage 的 i-- 键，首次写入时生成时间戳密钥），mode!=1 明文",
+    "扩展名黑名单在所有分支之前统一判断"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "readFile": {
+   "group": "G07",
+   "jsName": "readFile",
+   "alias": "",
+   "line": 2576,
+   "returnType": "STRING",
+   "summary": "(filePath, mode=1)：含分隔符 → 明文读；纯文件名 → 读规则目录同名文件，mode==1 时 AES 解密；不存在/黑名单返回 ''",
+   "returns": "STRING：文件内容；不存在 / 黑名单 / 解密失败为 ''",
+   "notes": [
+    "含分隔符 → 明文读（rules/files 根内或黑名单路径返回 ''）",
+    "纯文件名 → 读规则目录同名文件，mode==1 且密钥存在时 AES 解密；charset 自动探测，.js/.json 直接读"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "deleteFile": {
+   "group": "G07",
+   "jsName": "deleteFile",
+   "alias": "",
+   "line": 2585,
+   "returnType": "VOID",
+   "summary": "(filePath)：删 getFilePath(filePath)，并且总是再删规则目录下的同名文件（存在才删）",
+   "returns": "无",
+   "notes": [
+    "含分隔符时删 getFilePath(str)（存在才删），并且总是再删规则目录下的同名文件",
+    "没有黑名单保护，可删任意 file:// / 绝对路径文件"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setPageTitle": {
+   "group": "G08",
+   "jsName": "setPageTitle",
+   "alias": "",
+   "line": 2676,
+   "returnType": "VOID",
+   "summary": "(title)：广播 SetPageTitleEvent，所有前台页面更新标题；同脚本内 getPageTitle 立即可见",
+   "returns": "无",
+   "notes": [
+    "EventBus 广播 SetPageTitleEvent(title)：所有注册且在前台的页面都响应",
+    "FilmListActivity 另会更新 ViewHistory / ViewCollection 里的标题"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getPageTitle": {
+   "group": "G08",
+   "jsName": "getPageTitle",
+   "alias": "",
+   "line": 2681,
+   "returnType": "STRING",
+   "summary": "返回当前页标题；标题为 null 时返回字符串 'null'",
+   "returns": "STRING：当前前台 Activity 的标题；标题为 null 时返回字符串 'null'",
+   "notes": [
+    "读 ActivityManager 记录的当前前台 Activity；与 MY_TICKET 无关"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setPagePicUrl": {
+   "group": "G08",
+   "jsName": "setPagePicUrl",
+   "alias": "",
+   "line": 2686,
+   "returnType": "VOID",
+   "summary": "(picUrl)：广播 SetPagePicEvent，页面更新收藏/历史记录的封面",
+   "returns": "无",
+   "notes": [
+    "形参名叫 title，实为图片 URL；广播 SetPagePicEvent，页面更新 ViewHistory / ViewCollection 的 pic_url"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setLastChapterRule": {
+   "group": "G01",
+   "jsName": "setLastChapterRule",
+   "alias": "",
+   "line": 2691,
+   "returnType": "VOID",
+   "summary": "广播 SetPageLastChapterRuleEvent(rule)，由当前页面更新规则的 last_chapter_rule",
+   "returns": "无",
+   "notes": [
+    "EventBus 广播 SetPageLastChapterRuleEvent(rule)，由当前页面更新规则的 last_chapter_rule"
+   ],
+   "opts": {},
+   "deps": [
+    "EventBus"
+   ]
+  },
+  "setPageParams": {
+   "group": "G08",
+   "jsName": "setPageParams",
+   "alias": "",
+   "line": 2696,
+   "returnType": "VOID",
+   "summary": "(t)：对象则 JSON 化，否则 toString；广播 SetPageParamsEvent 更新当前页参数",
+   "returns": "无",
+   "notes": [
+    "对象则 toJSONString，否则 toString；广播 SetPageParamsEvent 更新当前页参数"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "parseDomForHtml": {
+   "group": "G05",
+   "jsName": "pdfh",
+   "alias": "pdfh",
+   "line": 2706,
+   "returnType": "STRING",
+   "summary": "(html, rule)：旧版 Jsoup 语法（&& 分段、:eq/:lt、Text.、urljoin、Attr 等末段指令），base 传空串（相对链接不补全）；入参非字符串返回 ''",
+   "returns": "STRING：规则命定的内容；无命中为空串",
+   "notes": [
+    "委托 CommonParser.parseDomForUrl(html, rule, '')：旧版规则引擎（Jsoup 实现）",
+    "两个参数都必须是 String，否则返回 ''",
+    "base 传空串：相对链接不补全"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "parseDomForArray": {
+   "group": "G05",
+   "jsName": "pdfa",
+   "alias": "pdfa",
+   "line": 2713,
+   "returnType": "JSON",
+   "summary": "(html, rule)：返回命中节点 outerHTML 字符串数组的 JSON 串；命中 0 个为 '[]'；入参非字符串返回 ''（此时 JSON.parse 抛异常，规则依赖该行为）",
+   "returns": "JSON：命中节点 outerHTML 字符串数组",
+   "notes": [
+    "CommonParser.parseDomForList：前 n-1 段逐段收敛 Element，末段 selectElements 取节点，各节点 outerHtml() 组 List",
+    "命中 0 个返回 '[]'；入参非 String 返回 ''（此时 JSON.parse('') 抛异常）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "parseDom": {
+   "group": "G05",
+   "jsName": "pd",
+   "alias": "pd",
+   "line": 2723,
+   "returnType": "STRING",
+   "summary": "(html, rule, url=MY_URL)：同 parseDomForHtml，但第三参参与相对链接补全",
+   "returns": "STRING",
+   "notes": [
+    "三参都为 String 时 CommonParser.parseDomForUrl(html, rule, url)；url 经 getFirstPageUrl 取首页地址、getBaseUrl 作 baseUrl",
+    "与 pdfh 唯一差别是第三参参与 URL 补全"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "_pdfh": {
+   "group": "G05",
+   "jsName": "_pdfh",
+   "alias": "",
+   "line": 2733,
+   "returnType": "STRING",
+   "summary": "(html, rule)：新版语法（&& 链、空格子级、:eq/负索引、-- 排除、非末段自动 :eq(0)）；无 base",
+   "returns": "STRING",
+   "notes": [
+    "委托 HtmlParser.parseDomForUrl(html, rule, '')：新版自研解析器（基于 Jsoup）",
+    "无 base，URL 不补全；HtmlParser 用静态 pdfh_doc 缓存上次解析的 Document"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "_pd": {
+   "group": "G05",
+   "jsName": "_pd",
+   "alias": "",
+   "line": 2740,
+   "returnType": "STRING",
+   "summary": "同 _pdfh，第三参须显式给出才补全 URL",
+   "returns": "STRING",
+   "notes": [
+    "HtmlParser.parseDomForUrl(html, rule, o3)；o3 必须显式给出才补全 URL"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "_pdfa": {
+   "group": "G05",
+   "jsName": "_pdfa",
+   "alias": "",
+   "line": 2751,
+   "returnType": "JSON",
+   "summary": "(html, rule)：新版语法的列表版，返回 outerHTML 数组 JSON 串；空命中 '[]'",
+   "returns": "JSON：outerHTML 数组",
+   "notes": [
+    "parseHikerToJq 把 && 链转空格分隔（非末段自动补 :eq(0)，末段不补），逐段 parseOneRule",
+    "静态 pdfa_html / pdfa_doc 缓存：同一 html 字符串复用上次 Document"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "_pdfl": {
+   "group": "G05",
+   "jsName": "_pdfl",
+   "alias": "",
+   "line": 2761,
+   "returnType": "JSON",
+   "summary": "(html, listRule, titleRule, urlRule, base)：每项输出「标题$链接」；空命中 '[]'",
+   "returns": "JSON：每项为「标题$链接」",
+   "notes": [
+    "o1/o2 必须是 String；对 o2 定位到的每个节点，求 parseDomForUrl(outer, o3, '').trim() + '$' + parseDomForUrl(outer, o4, o5)",
+    "o3/o4/o5 未做类型检查，传 undefined 会 ClassCastException",
+    "标题含 $ 会破坏下游切分"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "joinUrl": {
+   "group": "G04",
+   "jsName": "joinUrl",
+   "alias": "",
+   "line": 2774,
+   "returnType": "STRING",
+   "summary": "(base, rel)：标准相对解析；base 为空串返回 rel；base 非法（非 http 协议等）返回 base",
+   "returns": "STRING：绝对 URL",
+   "notes": [
+    "new URL(new URL(base), rel).toExternalForm()（标准相对解析）",
+    "base 为空串直接返回 rel；MalformedURLException（如 base 是 hiker:// 等非 http 协议）时返回 base"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getUaObject": {
+   "group": "G08",
+   "jsName": "getUaObject",
+   "alias": "",
+   "line": 2784,
+   "returnType": "STRING",
+   "summary": "返回 JSON 串 {mobileUa, pcUa}；mobileUa 可被用户设置覆盖，默认值原文见 constants",
+   "returns": "STRING：JSON 串 {mobileUa, pcUa}",
+   "notes": [
+    "mobileUa = SettingConfig.getMobileUA()：优先读用户设置 sysUa，缺省用 UAEnum.MOBILE 原文",
+    "pcUa = UAEnum.PC 原文",
+    "两个默认值原文见本文件 constants.uaMobile / constants.uaPc"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hasHomeSub": {
+   "group": "G08",
+   "jsName": "hasHomeSub",
+   "alias": "",
+   "line": 2792,
+   "returnType": "BOOL",
+   "summary": "(url)：订阅记录里存在 url 完全相同的条目则 true",
+   "returns": "BOOL",
+   "notes": [
+    "url 为非空 String 时逐条比较 SubscribeRecord.getUrl() 是否 equals；空 / 非 String → false；精确匹配，不忽略尾斜杠和大小写"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getHomeSub": {
+   "group": "G08",
+   "jsName": "getHomeSub",
+   "alias": "",
+   "line": 2813,
+   "returnType": "JSON",
+   "summary": "订阅记录数组 JSON（title/url 等）；无订阅为 '[]'",
+   "returns": "JSON：SubscribeRecord 数组；无订阅为 '[]'",
+   "notes": [
+    "LitePal BigTextDO 表 key=home_sub 的大文本"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getPastes": {
+   "group": "G08",
+   "jsName": "getPastes",
+   "alias": "",
+   "line": 2818,
+   "returnType": "JSON",
+   "summary": "返回当前可用的云剪贴板名称数组（运行时连通性探测决定）",
+   "returns": "JSON：可用云剪贴板名称数组",
+   "notes": [
+    "Importer 枚举（云剪贴板 1/2/3/4/5/6/7/9/10）中 canUseSync() 为真的名称",
+    "依赖运行时对各云剪贴板服务的连通性，结果不稳定"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "parsePaste": {
+   "group": "G08",
+   "jsName": "parsePaste",
+   "alias": "",
+   "line": 2823,
+   "returnType": "STRING",
+   "summary": "(url)：先切掉「小程序：」/「插件：」尾巴，再匹配导入器解析；返回规则文本或 'error:…'（找不到/地址为空）",
+   "returns": "STRING：规则文本或 'error:…'",
+   "notes": [
+    "先按「小程序：」「插件：」切掉尾巴，再遍历导入器找 canParse(url) 命中者执行 parseSync(url)",
+    "无命中 'error:找不到可解析的云剪贴板'；空入参 'error:云剪贴板地址不能为空'"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "sharePaste": {
+   "group": "G08",
+   "jsName": "sharePaste",
+   "alias": "",
+   "line": 2828,
+   "returnType": "STRING",
+   "summary": "(content, paste='')：paste 缺省取第一个可用云剪贴板；HTTP 上传，返回分享链接或 'error:…'",
+   "returns": "STRING：分享链接或 'error:…'",
+   "notes": [
+    "paste 为空 / 'null' / undefined 时取第一个可用导入器",
+    "paste 名必须与导入器枚举名完全一致，否则 'error:找不到对应的云剪贴板'"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getLastRules": {
+   "group": "G08",
+   "jsName": "getLastRules",
+   "alias": "",
+   "line": 2837,
+   "returnType": "JSON",
+   "summary": "(c=12)：按最近使用时间倒序的规则数组（不含内置首页规则），c≤0 不限条数；c 类型不对返回 '[]'",
+   "returns": "JSON：规则对象数组",
+   "notes": [
+    "LitePal 查 ArticleListRule：title != 内置首页规则名 and lastUseTime > 0，按 lastUseTime 降序；c>0 时 limit(c)",
+    "c 缺省 12（Integer/Double）；其它类型返回 '[]'；c≤0 不加 limit",
+    "经 getShareFilter 序列化"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getRuleCount": {
+   "group": "G08",
+   "jsName": "getRuleCount",
+   "alias": "",
+   "line": 2859,
+   "returnType": "STRING",
+   "summary": "规则总数的十进制字符串（不是数字）",
+   "returns": "STRING：规则总数的十进制字符串（不是数字）",
+   "notes": [
+    "LitePal.count(ArticleListRule.class)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getItem": {
+   "group": "G06",
+   "jsName": "getItem",
+   "alias": "",
+   "line": 2864,
+   "returnType": "STRING",
+   "summary": "(key, def)：读当前规则 storage（JSON 对象，持久）；key 不存在返回 def；规则记录不存在返回 ''（不是 def）；值只能是字符串",
+   "returns": "STRING：值或 def",
+   "notes": [
+    "按规则标题查 ArticleListRule，解析其 storage 列（JSON 对象串）",
+    "规则记录不存在时返回 ''（不是 def）；key 不存在才返回 def",
+    "值只能是字符串（对象要先 JSON.stringify）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "clearItem": {
+   "group": "G06",
+   "jsName": "clearItem",
+   "alias": "",
+   "line": 2882,
+   "returnType": "VOID",
+   "summary": "从当前规则 storage 移除 key；不存在静默成功",
+   "returns": "无",
+   "notes": [
+    "storage 为空直接 return；否则 remove(key) 回写并 save，post RuleModifiedEvent",
+    "storage 不是合法 JSON 时抛 fastjson 异常"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setItem": {
+   "group": "G06",
+   "jsName": "setItem",
+   "alias": "",
+   "line": 2900,
+   "returnType": "VOID",
+   "summary": "(key, v)：写当前规则 storage；整份 >1MB 或单值/键 >512KB 抛异常；规则不存在静默不写",
+   "returns": "无",
+   "notes": [
+    "整份 storage >1MB 抛「私有存储内容过大（1MB）…」；单值或 key >512KB 抛「内容过大（512K）…」",
+    "通过后 put 并 save，post RuleModifiedEvent；规则不存在时静默不写"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setPublicItem": {
+   "group": "G06",
+   "jsName": "setPublicItem",
+   "alias": "",
+   "line": 2905,
+   "returnType": "VOID",
+   "summary": "(key, v)：全局 JSON 文件整体读改写；无大小限制",
+   "returns": "无",
+   "notes": [
+    "读写 <root>/rules/_item00.json（全局共享，所有规则同一命名空间），synchronized 整体读改写；值仅字符串；无大小限制"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getPublicItem": {
+   "group": "G06",
+   "jsName": "getPublicItem",
+   "alias": "",
+   "line": 2921,
+   "returnType": "STRING",
+   "summary": "(key, def)：键不存在返回 def",
+   "returns": "STRING：值或默认值",
+   "notes": [
+    "读 _item00.json；键不存在 / 文件为空时返回默认值"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "clearPublicItem": {
+   "group": "G06",
+   "jsName": "clearPublicItem",
+   "alias": "",
+   "line": 2939,
+   "returnType": "VOID",
+   "summary": "移除 key；不存在静默成功",
+   "returns": "无",
+   "notes": [
+    "从 _item00.json 移除 key 并回写；键不存在静默成功"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getAppVersion": {
+   "group": "G08",
+   "jsName": "getAppVersion",
+   "alias": "",
+   "line": 2983,
+   "returnType": "Num",
+   "summary": "versionCode 整数（构建号，不是版本名换算）；失败 0",
+   "returns": "Num：versionCode（构建号整数）；失败 0",
+   "notes": [
+    "PackageManager.getPackageInfo(packageName, 0).versionCode；不是由版本名换算"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getColTypes": {
+   "group": "G08",
+   "jsName": "getColTypes",
+   "alias": "",
+   "line": 2994,
+   "returnType": "JSON",
+   "summary": "返回 55 个 col_type 名的数组（57 个常量剔除 header、footer，声明序；完整列表见 constants.colTypesExported）",
+   "returns": "JSON：55 个 col_type 名的数组（声明序）",
+   "notes": [
+    "ArticleColTypeEnum.getCodeArray()：全部枚举常量的 code 剔除 header、footer",
+    "不含静态字段 custom；完整列表见本文件 constants.colTypes"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "isLogin": {
+   "group": "G08",
+   "jsName": "isLogin",
+   "alias": "",
+   "line": 2999,
+   "returnType": "BOOL",
+   "summary": "恒返回 true（8.83 即如此，不做任何判断）",
+   "returns": "BOOL",
+   "notes": [
+    "直接 return Boolean.TRUE.toString()，不判断任何状态（8.83 的兼容桩）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "requireDownload": {
+   "group": "G11",
+   "jsName": "requireDownload",
+   "alias": "",
+   "line": 3004,
+   "returnType": "VOID",
+   "summary": "(u, p, headers)：目标已存在则跳过，否则等同 downloadFile",
+   "returns": "无",
+   "notes": [
+    "目标文件已存在则直接返回不下载；否则转调 downloadFile",
+    "只按存在性判断，不校验内容 / 版本"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "downloadFile": {
+   "group": "G07",
+   "jsName": "downloadFile",
+   "alias": "",
+   "line": 3012,
+   "returnType": "VOID",
+   "summary": "(u, p, headers)：同步下载到 getFilePath(p)；hiker://files/ 或 file:// 源直接本地复制；失败抛「下载文件失败：…」",
+   "returns": "无",
+   "notes": [
+    "同步 CodeUtil.downloadSync(u, getFilePath(p), headers)",
+    "u 以 hiker://files/ 或 file:// 开头时直接本地复制（同路径跳过）",
+    "失败抛 Exception('下载文件失败：' + 消息)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "loadJavaClass": {
+   "group": "G11",
+   "jsName": "loadJavaClass",
+   "alias": "",
+   "line": 3076,
+   "returnType": "OBJECT",
+   "summary": "(p, c, so)：p 必须是本地 dex/jar 路径（http 开头直接返回 null）；c 缺省为 p；首次需授权弹窗（≤1 分钟，结果持久化）；返回类实例（无零参构造则返回类对象）；拒绝/超时返回 null",
+   "returns": "OBJECT：类的实例（无零参构造 / 不可访问时返回类对象）；拒绝 / 超时 / p 为 http 时返回 null",
+   "notes": [
+    "规则标题为空抛「获取规则失败」",
+    "授权闸门 getAuth(ruleTitle, 'loadJavaClass')：DISAGREE → null；NONE → 弹 AuthBridgeEvent 并等待 ≤1 分钟",
+    "授权结果持久化在规则 storage 的 _auth 键（AES，密钥 hk6666666109）",
+    "DexClassLoader，按路径缓存已创建的 ClassLoader"
+   ],
+   "opts": {
+    "p": "本地 dex/jar 文件路径（http 开头直接返回 null，须先 downloadFile）",
+    "c": "类全名；为空（或 undefined 且 p 不以 .dex 结尾）时取 p",
+    "so": "可选 so 库名：把 so 目录挂到 ClassLoader 的 nativeLibraryDirectories"
+   },
+   "deps": [
+    "AuthBridgeEvent",
+    "DexClassLoader",
+    "EventBus"
+   ]
+  },
+  "findJavaClass": {
+   "group": "G11",
+   "jsName": "findJavaClass",
+   "alias": "",
+   "line": 3103,
+   "returnType": "OBJECT",
+   "summary": "参数与授权流程同 loadJavaClass（共用授权记录），但返回类对象本身，不实例化",
+   "returns": "OBJECT：类对象本身（不实例化）",
+   "notes": [
+    "参数与授权流程同 loadJavaClass（共用同一授权记录），只是 findOnly=true",
+    "c 为空 / undefined 时一律取 c = p"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "evalPrivateJS": {
+   "group": "G09",
+   "jsName": "evalPrivateJS",
+   "alias": "",
+   "line": 3168,
+   "returnType": "OBJECT",
+   "summary": "(c)：用固定密钥 hk6666666109 解密出 JS 源码并在调用方作用域求值，返回求值结果；解密失败得 undefined",
+   "returns": "OBJECT：源码的求值结果",
+   "notes": [
+    "AesUtil.decrypt(AES_DEFAULT_KEY, c) 得明文源码，再以 evalKey 在调用方作用域求值",
+    "解密失败 AesUtil 返回 null → 对 null 求值得 undefined，不报错",
+    "「私有」只是混淆：密钥硬编码在客户端"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hexToBytes": {
+   "group": "G09",
+   "jsName": "hexToBytes",
+   "alias": "",
+   "line": 3176,
+   "returnType": "OBJECT",
+   "summary": "(hex)：返回 JS Uint8Array；遇到非 hex 字符截断；奇数长度丢弃最后一字符",
+   "returns": "OBJECT：JS 的 Uint8Array",
+   "notes": [
+    "在 JS 侧求值一段内嵌源码（MAP_HEX 表，双字符循环）构造 Uint8Array，不是 Java byte[]",
+    "遇到非 hex 字符 break 后 slice 截断；奇数长度丢弃最后一个字符",
+    "依赖宿主 JS 环境提供 Uint8Array"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "hexToBase64": {
+   "group": "G09",
+   "jsName": "hexToBase64",
+   "alias": "",
+   "line": 3184,
+   "returnType": "STRING",
+   "summary": "(hex)：hex → 字节 → 标准 base64；奇数长度/非法字符抛异常",
+   "returns": "STRING：标准 base64",
+   "notes": [
+    "StringUtil.hexToBytes 后 MyBase64.encodeToString(bytes, 2)（不换行）",
+    "奇数长度 / 非法字符抛 NumberFormatException；空串有 NPE 风险"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "require": {
+   "group": "G11",
+   "jsName": "require",
+   "alias": "",
+   "line": 3193,
+   "returnType": "OBJECT",
+   "summary": "(c, options, v=0)：c 须为 http(s)、hiker://files/、hiker://page/<标题>、hiker://assets/ 或 file://（相对路径抛异常）；缓存 <root>/libs/md5(url).js，仅当缓存版本 < v 才重拉；响应体是 HTML/XML 时保留旧缓存；在调用方作用域求值并返回结果；失败抛「获取远程依赖失败：…」",
+   "returns": "OBJECT：依赖脚本在调用方作用域求值的结果",
+   "notes": [
+    "缓存 <root>/libs/md5(url).js + md5(url).json（版本记录）；仅当缓存版本 < v 才重拉；v=0 且已有缓存则永不更新",
+    "响应体以 <!DOCTYPE / <html / <?xml 开头或以 </html> / </rss> 结尾 → 视为非 JS，保留旧缓存不更新",
+    "gitee 仓库不可见 / 空 body 时静默保留旧缓存",
+    "登记到 <root>/rules/files/<规则标题>/require.json（>100 条时清 7 天未用的）",
+    "地址非 http/hiker/file → 抛「require地址必须为http地址：…」；拉取失败抛「获取远程依赖失败：…」",
+    "规则里的 proxy 字段可改写 require 地址（旧串=>新串，按行多条）"
+   ],
+   "opts": {
+    "c": "依赖地址：http(s)、hiker://files/、hiker://page/<标题>、hiker://assets/、file://；相对路径抛异常",
+    "options": "fetch 选项（headers/header、method、body、proxy 等），强制 withHeaders:true，只取 2xx 的 body",
+    "v": "最低版本号（缓存失效阈值），默认 0；不是「返回源码还是执行」的开关"
+   },
+   "deps": []
+  },
+  "deleteCache": {
+   "group": "G11",
+   "jsName": "deleteCache",
+   "alias": "",
+   "line": 3198,
+   "returnType": "VOID",
+   "summary": "(c='-1')：'-1' 清当前规则登记的全部依赖缓存；c 为 http 地址时删该地址缓存（先留 .bak）；非 http 抛异常",
+   "returns": "无",
+   "notes": [
+    "c 为 '-1'（默认）→ 清当前规则 require.json 登记的全部依赖缓存并删登记表",
+    "c 为具体 http 地址 → 删 <root>/libs/md5(c).js（先留 .bak）与 md5(c).json",
+    "c 非 http 且非 '-1' 抛异常"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "requireCache": {
+   "group": "G11",
+   "jsName": "rc",
+   "alias": "rc",
+   "line": 3208,
+   "returnType": "OBJECT",
+   "summary": "(c, h=24, options, v=0)：与 require 相同，另按 h 小时过期（非数字默认 24）；c 须 http 开头",
+   "returns": "OBJECT：依赖脚本的求值结果",
+   "notes": [
+    "与 require 同一套 require0 逻辑（useCache=true），另按 h 小时过期或版本更旧时重拉",
+    "用 isJsCode 检查内容不是 HTML/RSS",
+    "失败抛 Exception「获取远程依赖失败：…」"
+   ],
+   "opts": {
+    "c": "须 http 开头",
+    "h": "缓存时长（小时），非数字默认 24",
+    "options": "请求 headers 等",
+    "v": "最低版本号，默认 0"
+   },
+   "deps": []
+  },
+  "fetchCache": {
+   "group": "G11",
+   "jsName": "fc",
+   "alias": "fc",
+   "line": 3238,
+   "returnType": "STRING",
+   "summary": "(c, h, options, v)：与 requireCache 同一套下载与缓存逻辑，但直接返回依赖源码字符串（不执行）；失败抛「获取远程依赖失败：…」",
+   "returns": "STRING：依赖源码（不执行）",
+   "notes": [
+    "与 requireCache 完全同一套逻辑，只是 useCache=false：不执行回调，直接返回拉到的代码文本",
+    "仍会触发下载与缓存写盘"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getIP": {
+   "group": "G03",
+   "jsName": "getIP",
+   "alias": "",
+   "line": 3252,
+   "returnType": "STRING",
+   "summary": "本机局域网 IP（会话建立时刷新；可能为 '0.0.0.0'）",
+   "returns": "STRING：本机局域网 IP（可能是 '0.0.0.0'）",
+   "notes": [
+    "优先 WifiManager 的 ip int 转点分；失败时枚举网络接口；出错时弹 toast"
+   ],
+   "opts": {},
+   "deps": [
+    "WifiManager",
+    "LocalServerParser"
+   ]
+  },
+  "md5": {
+   "group": "G09",
+   "jsName": "md5",
+   "alias": "",
+   "line": 3369,
+   "returnType": "STRING",
+   "summary": "(s)：32 位小写 hex；参数非字符串抛异常",
+   "returns": "STRING：32 位小写 hex",
+   "notes": [
+    "参数必须是字符串，否则抛异常"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getPrivateJS": {
+   "group": "G09",
+   "jsName": "getPrivateJS",
+   "alias": "",
+   "line": 3374,
+   "returnType": "STRING",
+   "summary": "(c)：用固定密钥 hk6666666109 加密文本并返回（作者侧工具，与 evalPrivateJS 配对）",
+   "returns": "STRING：AES 加密后的源码",
+   "notes": [
+    "AesUtil.encrypt(AES_DEFAULT_KEY, str)；AES_DEFAULT_KEY = 'hk6666666109'（L194）",
+    "作者侧工具，与 evalPrivateJS 配对"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "xpath": {
+   "group": "G05",
+   "jsName": "xpath",
+   "alias": "",
+   "line": 3379,
+   "returnType": "OBJECT",
+   "summary": "(html, exp, type='string')：type 为 node/nodeset/number/boolean 时按对应类型返回，其余按字符串",
+   "returns": "OBJECT：按 type 为字符串 / 数字 / 布尔 / Node / NodeList",
+   "notes": [
+    "html 为字符串时用 HtmlCleaner + DomSerializer 转 W3C DOM，再用 javax.xml.xpath.XPathFactory 求值",
+    "type 不识别时静默按 string"
+   ],
+   "opts": {
+    "type": "node / nodeset / number / boolean（小写比较）；其它（含默认 string）按字符串"
+   },
+   "deps": [
+    "HtmlCleaner",
+    "DomSerializer",
+    "javax.xml.xpath"
+   ]
+  },
+  "xpathArray": {
+   "group": "G05",
+   "jsName": "xpa",
+   "alias": "xpa",
+   "line": 3400,
+   "returnType": "JSON",
+   "summary": "(html, exp)：NODESET 逐个取节点值组成数组；元素节点为 null（仅对属性/text() 表达式有意义）",
+   "returns": "JSON：每个节点的 getNodeValue() 组成的数组",
+   "notes": [
+    "同 xpath 建 DOM，按 NODESET 求值",
+    "元素节点的取值为 null（只对属性 / text() 类表达式有意义）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getHome": {
+   "group": "G04",
+   "jsName": "getHome",
+   "alias": "",
+   "line": 3414,
+   "returnType": "STRING",
+   "summary": "(url=MY_URL)：scheme + '://' + 可注册根主域（如 https://a.b.example.com → https://example.com）；url 与 MY_URL 都空返回 ''",
+   "returns": "STRING：scheme://可注册根主域",
+   "notes": [
+    "url 非空取 StringUtil.getHome(url)；否则用注入的 MY_URL；都空返回 ''",
+    "例：https://a.b.example.com → https://example.com"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "buildWebDav": {
+   "group": "G12",
+   "jsName": "buildWebDav",
+   "alias": "",
+   "line": 3426,
+   "returnType": "OBJECT",
+   "summary": "(url, user, pwd)：返回 holder 对象，方法 list()→文件列表 JSON、download(name, path)→bool、upload(name, filePath)、child(name)→holder、makeDir(name)→holder、delete(name)；全部同步阻塞",
+   "returns": "OBJECT：WebDavHolder",
+   "notes": [
+    "WebDavHolder.build(url, user, pwd)（自研 WebDavFile + HttpAuth，非 Sardine）",
+    "JS 可调方法：list() → 倒序文件列表 JSON（元素含 url / displayName / fileName / URLName / 下载直链 / modifyTime / isDirectory / time / timeText）",
+    "download(name, path) → boolean；upload(name, filePath)；child(name) → WebDavHolder；makeDir(name) → WebDavHolder；delete(name)",
+    "所有方法都是同步阻塞网络调用"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "cacheCode0": {
+   "group": "G06",
+   "jsName": "cacheCode0",
+   "alias": "",
+   "line": 3439,
+   "returnType": "VOID",
+   "summary": "code 非空时广播 CacheCode(code) 事件，缓存 JS 代码",
+   "returns": "无",
+   "notes": [
+    "code 非空时 EventBus 发 CacheCode(code)"
+   ],
+   "opts": {},
+   "deps": [
+    "EventBus"
+   ]
+  },
+  "getCpuAbi": {
+   "group": "G08",
+   "jsName": "getCpuAbi",
+   "alias": "",
+   "line": 3446,
+   "returnType": "STRING",
+   "summary": "当前进程 ABI，如 arm64-v8a",
+   "returns": "STRING：如 arm64-v8a",
+   "notes": [
+    "MoreSettingOfficer.getCpuAbi(app)"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getSearchMode": {
+   "group": "G08",
+   "jsName": "getSearchMode",
+   "alias": "",
+   "line": 3451,
+   "returnType": "Num",
+   "summary": "全局搜索模式 0/1（Num）",
+   "returns": "Num：0 或 1",
+   "notes": [
+    "读全局 SharedPreferences int smode（默认 0）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setSearchMode": {
+   "group": "G08",
+   "jsName": "setSearchMode",
+   "alias": "",
+   "line": 3456,
+   "returnType": "VOID",
+   "summary": "(mode=0)：只接受 0/1，其它一律存 0",
+   "returns": "无",
+   "notes": [
+    "mode 默认 0；仅接受 0/1，其它一律存 0"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "searchContains": {
+   "group": "G13",
+   "jsName": "searchContains",
+   "alias": "",
+   "line": 3468,
+   "returnType": "BOOL",
+   "summary": "(text, key, ignoreCase)：text 空 false；key 空 true；key 按空格切分，多词要求按顺序依次出现（有序子串）",
+   "returns": "BOOL",
+   "notes": [
+    "text 空 → false；key 空 → true；ignoreCase 时双方转小写",
+    "key 按空格切分，≥2 个词时要求按顺序依次出现（逐词 indexOf 并前移游标）；单词退化为 contains"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getEpubChapters": {
+   "group": "G13",
+   "jsName": "getEpubChapters",
+   "alias": "",
+   "line": 3474,
+   "returnType": "JSON",
+   "summary": "(path)：章节表，每项 {title, url, index, startFragmentId, endFragmentId, nextUrl}；按 path 缓存",
+   "returns": "JSON：BookChapter 数组，每项 {title, url, index, startFragmentId, endFragmentId, nextUrl}",
+   "notes": [
+    "EpubFile.getChapters：epublib 的 EpubReader.readEpubLazy 懒加载；路径变化时重建章节表",
+    "EpubFile 是全局单例缓存"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getEpubContent0": {
+   "group": "G13",
+   "jsName": "getEpubContent0",
+   "alias": "",
+   "line": 3479,
+   "returnType": "STRING",
+   "summary": "(path, url)：url 对应章节的 HTML（outerHtml）；与下一章首段重复时只返回上半部分；找不到返回 ''",
+   "returns": "STRING：章节 HTML（outerHtml）；找不到返回 ''",
+   "notes": [
+    "按 url 在章节表中定位",
+    "若正文文本长度 >10 且与下一章首段文本相同（跨章断点重复），只返回上半部分"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getEpubMetadata": {
+   "group": "G13",
+   "jsName": "getEpubMetadata",
+   "alias": "",
+   "line": 3485,
+   "returnType": "JSON",
+   "summary": "(path)：元数据 JSON（title/creator 等 dublin core 字段）；无元数据返回 'null'",
+   "returns": "JSON：Metadata（title / creator 等 dublin core 字段）；无元数据返回 'null'",
+   "notes": [
+    "清空 otherProperties 后序列化"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "registerDNS": {
+   "group": "G12",
+   "jsName": "registerDNS",
+   "alias": "",
+   "line": 3494,
+   "returnType": "VOID",
+   "summary": "options={域名: DoH 地址}（值须为字符串）；先授权弹窗（≤1 分钟），同意后登记；对 host 精确或后缀匹配的请求改用该 DoH 解析；只影响小程序自己的 HTTP 链路",
+   "returns": "无",
+   "notes": [
+    "规则名空抛「获取规则失败」",
+    "先查授权 getAuth(ruleTitle, 'registerDNS')：DISAGREE 直接返回；NONE 则弹 AuthBridgeEvent 等 ≤1 分钟",
+    "同意后把 {host: dohUrl} 放进静态 autoDomain Map；getDohUrl(url) 按 host 精确或后缀匹配",
+    "只影响使用 DoH builder 的请求链路，不是系统级 VPN"
+   ],
+   "opts": {
+    "options": "{域名: DoH 地址}（值为字符串才收）"
+   },
+   "deps": [
+    "AuthBridge",
+    "DohProvidersKt",
+    "EventBus"
+   ]
+  },
+  "justTestSign": {
+   "group": "G09",
+   "jsName": "justTestSign",
+   "alias": "",
+   "line": 3516,
+   "returnType": "STRING",
+   "summary": "(appId, devId, userId)：对「appId:devId:userId:0」做 SHA256withECDSA（密钥首次生成后持久保存）；返回 <r||s 128 位 hex> + '01##04' + 公钥 SPKI DER hex",
+   "returns": "STRING：<128 位 hex 的 r||s> + '01##04' + <公钥 SPKI 整体 DER hex>",
+   "notes": [
+    "待签串 appId:devId:userId:0（固定后缀 :0）",
+    "主路径 EcdsaSha256Kt.sign：AndroidKeyStore 别名 MY_ECDSA_KEY_PAIR 的 EC P-256 密钥，SHA256withECDSA",
+    "签名 DER 转 hex 后取尾部 128 个 hex 字符（即裸 r||s）",
+    "兜底路径用随机私钥（每次不同）"
+   ],
+   "opts": {},
+   "deps": [
+    "AndroidKeyStore",
+    "javax.crypto Signature",
+    "第三方 ecdsa 库"
+   ]
+  },
+  "registerTask": {
+   "group": "G08",
+   "jsName": "registerTask",
+   "alias": "",
+   "line": 3535,
+   "returnType": "VOID",
+   "summary": "(id, time=10000, js)：周期任务，每 time 毫秒执行一次（下限 500）；js 为代码串，以 input=id 执行；JS 抛异常则任务被移除；仅内存不持久",
+   "returns": "无",
+   "notes": [
+    "time 毫秒，默认 10000，下限 500；周期执行（单 Timer 每 500ms 轮询，距上次执行超过 time 就再跑）",
+    "js 是代码字符串，经 evalJS(js, id) 执行（input = 任务 id）",
+    "id 为空 / 'null' / undefined 时自动生成 UUID；按「当前 Activity hashCode」分桶",
+    "不持久化；JS 抛异常会把任务 removeById；Activity 退出可被 removeByActivity 清空"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "unRegisterTask": {
+   "group": "G08",
+   "jsName": "unRegisterTask",
+   "alias": "",
+   "line": 3559,
+   "returnType": "VOID",
+   "summary": "(id)：移除该 id 的任务",
+   "returns": "无",
+   "notes": [
+    "schedulePool.removeById(id)：遍历所有 activity 桶移除；timer 为 null 或无任务时忽略"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "startProxyServer": {
+   "group": "G03",
+   "jsName": "startProxyServer",
+   "alias": "",
+   "line": 3568,
+   "returnType": "STRING",
+   "summary": "js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启",
+   "returns": "STRING：http://<局域网IP或127.0.0.1>:<port>/proxy",
+   "notes": [
+    "js 是 JS 代码字符串，存入 RemoteServerManager.proxyJS",
+    "AndServer 端口 52020 起，冲突自增至 52025；启动等待 ≤30s；服务已在运行时不重启",
+    "每个 /proxy 请求：执行「var MY_PARAMS = JSON.parse('<query/表单参数 JSON>');」+ proxyJS，input = 请求 path（拿不到原始 headers）",
+    "返回值是 JSON 对象时按 ProxyResult{statusCode, headers, body} 响应（headers 逐条 setHeader；Location 为 file:// 时返回本地文件；body 为 InputStream/byte[] 时流式）；否则字符串直接作响应体，默认 Content-Type application/vnd.apple.mpegURL",
+    "取不到 IP 时返回畸形串 'null/proxy'；没有停服务的入口"
+   ],
+   "opts": {},
+   "deps": [
+    "RemoteServerManager",
+    "AndServer",
+    "DlanWebController"
+   ]
+  },
+  "ipping": {
+   "group": "G03",
+   "jsName": "ipping",
+   "alias": "",
+   "line": 3601,
+   "returnType": "BOOL",
+   "summary": "(ip, h=3000)：isReachable 语义，可达 true，异常 false",
+   "returns": "BOOL",
+   "notes": [
+    "InetAddress.getByName(ip).isReachable(h)；Android 上常退化为 TCP echo 尝试，对 ICMP 不准；异常 false"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getPrivacyPasswordLen": {
+   "group": "G08",
+   "jsName": "getPrivacyPasswordLen",
+   "alias": "",
+   "line": 3621,
+   "returnType": "Num",
+   "summary": "隐私密码长度；未设置返回 0",
+   "returns": "Num：隐私密码长度；未设置 0",
+   "notes": [
+    "读 PreferenceMgr 字符串 ppwd（明文存储）"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "checkPrivacyPassword": {
+   "group": "G08",
+   "jsName": "checkPrivacyPassword",
+   "alias": "",
+   "line": 3630,
+   "returnType": "BOOL",
+   "summary": "(p)：与设置的隐私密码比对；成功则置「隐私模式已解锁」并关闭标题为「秘密空间」的页面；p 等于生物识别占位串时恒 false",
+   "returns": "BOOL",
+   "notes": [
+    "p 等于 MoreSettingOfficer.BiometricPlaceholder（生物识别占位串）时恒 false",
+    "否则与 PreferenceMgr 的 ppwd 明文比对",
+    "成功则置 SettingConfig.privacyModeUnlocked=true，并在 UI 线程关闭标题为「秘密空间」的页面"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "addWebProxyRule": {
+   "group": "G12",
+   "jsName": "addWebProxyRule",
+   "alias": "",
+   "line": 3667,
+   "returnType": "VOID",
+   "summary": "c={name, match, replace, force, requestHeaders, responseHeaders}（name、match 必填）：同名替换并落盘；用于网页资源替换/改请求响应头/重定向",
+   "returns": "无",
+   "notes": [
+    "c 必须是 JSONObject，否则 RuntimeException「参数格式不对」",
+    "name 或 match 为空抛「name和match不能为空」",
+    "同名替换并落盘规则文件；生效点是 WebView 的 shouldInterceptRequest（资源替换 / 改头 / 重定向）"
+   ],
+   "opts": {
+    "name": "规则标识（必填）",
+    "match": "URL 匹配串（必填）",
+    "replace": "替换内容 / URL",
+    "force": "boolean",
+    "requestHeaders": "Map<String,String>，改请求头",
+    "responseHeaders": "List<BrowserProxyHeader>，改响应头"
+   },
+   "deps": []
+  },
+  "removeWebProxyRule": {
+   "group": "G12",
+   "jsName": "removeWebProxyRule",
+   "alias": "",
+   "line": 3680,
+   "returnType": "VOID",
+   "summary": "(name)：按名删除并落盘；无同名不报错",
+   "returns": "无",
+   "notes": [
+    "c 为规则 name；空串抛「参数不能为空」；删除并保存；无同名不报错"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "refreshWebProxyRule": {
+   "group": "G12",
+   "jsName": "refreshWebProxyRule",
+   "alias": "",
+   "line": 3689,
+   "returnType": "VOID",
+   "summary": "从磁盘重读规则文件覆盖内存规则",
+   "returns": "无",
+   "notes": [
+    "从磁盘规则文件重读 JSON 数组覆盖内存规则；文件损坏时静默失败"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "png2Ts": {
+   "group": "G10",
+   "jsName": "png2Ts",
+   "alias": "",
+   "line": 3694,
+   "returnType": "VOID",
+   "summary": "(c, headers)：c 为图片 URL 或本地路径；PNG 跳过 8 字节头、BMP 跳过 14 字节头，其余字节写成同名 .ts 并返回路径；非 PNG/BMP 原样返回；会先清空 _cache 目录",
+   "returns": "STRING：.ts 路径；非 PNG/BMP 原样返回（注解标 VOID，但 JS 实际拿得到返回值）",
+   "notes": [
+    "c 为 PNG/BMP 的 http URL 或本地路径；http 地址先下载到 _cache/md5(url).<ext>（无扩展名按 png）",
+    "按 MIME 判 PNG（跳过 8 字节文件头）或 BMP（跳过 14 字节头），把其余字节写成同名 .ts",
+    "会先清空整个 _cache 目录"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "refreshVideoUrl": {
+   "group": "G08",
+   "jsName": "refreshVideoUrl",
+   "alias": "",
+   "line": 3719,
+   "returnType": "VOID",
+   "summary": "(c, r=true)：通知播放页刷新播放数据/换源；无播放页时静默丢弃",
+   "returns": "无",
+   "notes": [
+    "c 为字符串或对象（转 JSON 字符串），r 为布尔默认 true；仅当 EventBus 有 PlayDataUpdateEvent 订阅者时 post"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "setPageReverse": {
+   "group": "G08",
+   "jsName": "refresh",
+   "alias": "refresh",
+   "line": 3735,
+   "returnType": "VOID",
+   "summary": "(reverse=true)：广播 OnReversePageEvent，列表页倒序显示；非布尔一律 true。它的 alias `refresh` 覆盖了 refreshPage 的同名 alias",
+   "returns": "无",
+   "notes": [
+    "post OnReversePageEvent(bool)，列表页倒序显示；默认 true",
+    "它的 alias refresh 覆盖了 refreshPage 的同名 alias"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "publishRule": {
+   "group": "G08",
+   "jsName": "publishRule",
+   "alias": "",
+   "line": 3741,
+   "returnType": "VOID",
+   "summary": "(c)：确认框 → 执行用户配置的「提交云仓库 JS」（注入 MY_RULE=c、MY_ACCOUNT、MY_PASSWORD）；返回串含 success/成功/完成 即成功并 toast",
+   "returns": "无",
+   "notes": [
+    "规则名空直接返回；UI 线程确认框「小程序X想要提交上传规则或口令到云仓库」",
+    "取用户配置的「提交云仓库 JS 规则」（PublishCodeEditActivity，BigTextDO PUBLISH_CODE_KEY）",
+    "后台 evalJS：MY_RULE=c 序列化、MY_ACCOUNT / MY_PASSWORD=发布账号、该 JS 自行 POST 到任意仓库",
+    "没有硬编码的上传接口 URL；返回串含 success / 成功 / 完成 即成功并 toast；未配置发布规则时弹引导"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "openAppIntent": {
+   "group": "G08",
+   "jsName": "openAppIntent",
+   "alias": "",
+   "line": 3760,
+   "returnType": "BOOL",
+   "summary": "(包名, 组件类名, param)：action 固定 VIEW；param.intentData→setData，其余 putExtra；先弹确认框（≤1 分钟）；未安装/异常/拒绝返回 false",
+   "returns": "BOOL：是否成功 startActivity",
+   "notes": [
+    "规则名空或 canTouchUI 1000ms 限流不过 → 'false'",
+    "UI 线程弹确认框（不可点外部取消），等待 ≤1 分钟",
+    "已安装时按 param 填充：intentData → setData(Uri)，其余按 Integer/Double/Boolean/String putExtra",
+    "flags 268468224；未安装 / 异常 / 用户拒绝均返回 false"
+   ],
+   "opts": {
+    "p": "包名",
+    "a": "组件类名（不是 action；action 固定 ACTION_VIEW）",
+    "param": "{intentData: Uri 字符串, …其余按类型 putExtra}"
+   },
+   "deps": []
+  },
+  "createQRCode": {
+   "group": "G07",
+   "jsName": "createQRCode",
+   "alias": "",
+   "line": 3831,
+   "returnType": "VOID",
+   "summary": "(text, direct=true)：true 且 text 非空 → 直接生成二维码弹窗展示；false 或 text 为空 → 先弹输入框再生成",
+   "returns": "无",
+   "notes": [
+    "text 为空时置 ''",
+    "第二个参数为 true（默认）且 text 非空 → 直接生成边长「屏幕短边 / 3 * 2」的二维码并弹窗展示",
+    "为 false 或 text 为空 → 先弹输入框（预填 text），确认后再生成",
+    "第二个参数是唯一写了 @Parameter 但没写名字的位置"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "createQRCodeToFile": {
+   "group": "G07",
+   "jsName": "createQRCodeToFile",
+   "alias": "",
+   "line": 3883,
+   "returnType": "STRING",
+   "summary": "(text)：生成二维码写临时目录 <时间戳>.jpeg，返回 'file://<路径>'；内容空/失败返回 'toast://…'",
+   "returns": "STRING：'file://<jpeg 绝对路径>'；内容空 / 失败为 'toast://…'",
+   "notes": [
+    "同步生成二维码 Bitmap，写到临时缓存目录 <currentTimeMillis>.jpeg"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "startQRScanPage": {
+   "group": "G08",
+   "jsName": "startQRScanPage",
+   "alias": "",
+   "line": 3908,
+   "returnType": "VOID",
+   "summary": "拉起扫码页；无相机权限 toast「没有相机权限！」；已在扫码页则直接返回；扫码结果不经本 API 返回",
+   "returns": "无",
+   "notes": [
+    "MyCaptureActivity 已在栈中时直接返回",
+    "UI 线程申请相机权限，授权后 startActivityForResult(MyCaptureActivity)",
+    "拒绝时 toast「没有相机权限！」",
+    "扫码结果靠 onActivityResult，JS 拿不到"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "toCorrectJSONString": {
+   "group": "G13",
+   "jsName": "toCorrectJSONString",
+   "alias": "",
+   "line": 3933,
+   "returnType": "STRING",
+   "summary": "(text)：容错解析对象文本后规范化输出；只接受对象（数组文本解析失败）；失败返回字面量 'null'",
+   "returns": "STRING：规范化后的 JSON 字符串；解析失败返回字面量 'null'",
+   "notes": [
+    "fastjson2 parseObject 后 toJSONString（规范化压缩输出）",
+    "只接受对象文本，数组文本会解析失败",
+    "undefined/null → null；空串 → ''"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "getCurrentActivity": {
+   "group": "G08",
+   "jsName": "getCurrentActivity",
+   "alias": "",
+   "line": 3949,
+   "returnType": "OBJECT",
+   "summary": "返回页面上下文对象：Android 上是通向真实 FlutterActivity 的反射代理，其余平台是同签名 shim；规则据此调 runOnUiThread/finish 等",
+   "returns": "OBJECT：Android Activity 对象",
+   "notes": [
+    "从 ActivityManager 栈顶向下找第一个非暂停的 FilmListActivity / RuleWindowActivity / MainActivity；全不中则 getCurrentActivity()",
+    "可移植性：规则若透过它访问海阔自己的类（com.example.hikerview.*），其它宿主无法提供"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "shareDirectory": {
+   "group": "G08",
+   "jsName": "shareDirectory",
+   "alias": "",
+   "line": 3966,
+   "returnType": "VOID",
+   "summary": "(dir, zipName='')：把目录一级文件打成 _cache/<目录名>.hk合集.zip 后系统分享",
+   "returns": "无",
+   "notes": [
+    "getFilePath(p) 须存在且为目录（否则 toast）",
+    "列出一级文件的绝对路径，打成 <root>/_cache/<目录名>.hk合集.zip（或 p2），先删同名旧包，再系统分享",
+    "只压一层文件"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "copyFiles": {
+   "group": "G07",
+   "jsName": "copyFiles",
+   "alias": "",
+   "line": 4017,
+   "returnType": "Num",
+   "summary": "(p, p2)：源 = MY_DIR 目录下的 p（不是绝对路径）；文件返回 1，目录递归复制返回条目数，失败 0；p2 以 / 结尾自动补源文件名",
+   "returns": "Num：文件固定 1；目录为复制条目数；失败 0",
+   "notes": [
+    "源 = new File(getFilePath(dirKey), p)：p 是相对 dirKey 基准目录的子路径，不能传绝对路径",
+    "p2 以 / 结尾时自动追加源文件名；目录递归复制"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "refreshReadData": {
+   "group": "G08",
+   "jsName": "refreshReadData",
+   "alias": "",
+   "line": 4053,
+   "returnType": "VOID",
+   "summary": "(p)：p 为 CommonReadPageData 结构对象，通知阅读页刷新正文；字段名不匹配抛异常",
+   "returns": "无",
+   "notes": [
+    "JSON.parseObject(json, CommonReadPageData.class) 后直接 post；字段名不匹配抛异常"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "proxyClearM3u8": {
+   "group": "G10",
+   "jsName": "proxyClearM3u8",
+   "alias": "",
+   "line": 4061,
+   "returnType": "STRING",
+   "summary": "(u, h, r)：h={headers|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 ''",
+   "returns": "STRING：'file://<m3u8 路径>##<原始 u>'；内容为空时原样返回 u；u 为 undefined 返回 ''",
+   "notes": [
+    "不起本地代理",
+    "递归解析嵌套 m3u8（?url= 形式，≤8 层），按 host 白名单 + 正则剔除广告分片，再 M3u8Enhancer.enhance",
+    "结果写入 hiker://files/_cache/md5(u).m3u8"
+   ],
+   "opts": {
+    "h": "{headers:{…}} 或 {header:{…}}，作请求头",
+    "r": "M3u8ClearAdRule 数组，每条 {name, hosts:[…], regex:[…]}；为空时自动加一条 name=auto 规则"
+   },
+   "deps": []
+  },
+  "isVideoOrMusic": {
+   "group": "G10",
+   "jsName": "isVideoOrMusic",
+   "alias": "",
+   "line": 4093,
+   "returnType": "BOOL",
+   "summary": "(u)：按 UrlDetector 规则表判定是否视频或音乐（见 notes 的 9 步顺序）",
+   "returns": "BOOL",
+   "notes": [
+    "判定顺序（UrlDetector）：",
+    "1. 含 isVideo=true 或 isMusic=true → true；含 ignoreVideo=true 或 #ignoreMusic=true# → false",
+    "2. x5Play:// 前缀、rtmp:// / rtsp://、含 video:// → true",
+    "3. 含 @rule= / @lazyRule= → false",
+    "4. 命中 .mp4.jp / .mp4.png / .avif → false",
+    "5. videoRules（默认 .*\\.mp4.*，!! 前缀取反，@domain= 限定域名）命中即定论",
+    "6. blockUrls（.php?url=http、/?url=http）→ false；安装包后缀 → false",
+    "7. 音乐后缀（.mp3 .wav .ogg .flac .m4a …）→ true",
+    "8. 视频后缀（.mp4 .m3u8 .flv .avi .3gp mpeg .wmv .mov rmvb .dat .mkv qqBFdownload mime=video%2F =video_mp4，区分大小写各列）→ true",
+    "9. 其余 false"
+   ],
+   "opts": {},
+   "deps": []
+  },
+  "initChaquopy": {
+   "group": "G10",
+   "jsName": "initChaquopy",
+   "alias": "",
+   "line": 4101,
+   "returnType": "VOID",
+   "summary": "(u)：把 u 指向的 apk 复制为 <root>/chaquopy.apk 并把其 assets 挂进宿主；8.83 只做这两步，不启动 Python；异常被吞",
+   "returns": "无",
+   "notes": [
+    "getFilePath(u)；若解析后不在应用根目录内、或路径含 /_cache/、_fileSelect_，先复制为 <root>/chaquopy.apk",
+    "然后反射 AssetManager.addAssetPath(String)（setAccessible）把该 apk 的 assets 挂进主应用 AssetManager",
+    "8.83 core 里没有任何 com.chaquo 引用：不初始化 Python 运行时",
+    "异常整体吞掉"
+   ],
+   "opts": {},
+   "deps": [
+    "AssetManager 反射"
+   ]
+  },
+  "isShorthand": {
+   "group": "G14",
+   "jsName": "isShorthand",
+   "alias": "",
+   "line": 4124,
+   "returnType": "BOOL",
+   "summary": "u 是函数且为箭头函数/方法简写时 true；传字符串恒 false",
+   "returns": "BOOL",
+   "notes": [
+    "u 是 org.mozilla.javascript.JSFunction 且 isShorthand()（箭头函数 / 方法简写）→ true；传字符串恒 false",
+    "Hikerurl.js 第 14、23 行在加载期调用它（给 Function.prototype.toString 打补丁）"
+   ],
+   "opts": {},
+   "deps": []
+  }
+ }
+}

@@ -1,0 +1,636 @@
+{
+ "_about": [
+  "57 个 col_type 常量（ArticleColTypeEnum.values()）的跨度三元组与分类。栅格总宽固定 60。",
+  "57 含 header / footer；getColTypes() 导出 55 个（剔除 header、footer）。",
+  "另有静态常量 custom（code 'custom'，itemType 58，span 60/60）：不在 values() 里，getColTypes 取不到，getByCode('custom') 回落 movie_3。",
+  "未知 / 非法 / 缺省 col_type 一律回落 movie_3（INV-10）；结果项 pic == '*' 时按 text_1 渲染（INV-11）。"
+ ],
+ "grid": {
+  "total": 60,
+  "default": "movie_3",
+  "defaultWhenPicIsStar": "text_1"
+ },
+ "categories": [
+  {
+   "id": "C1",
+   "name": "文本类",
+   "types": [
+    {
+     "code": "text_1",
+     "itemType": 5,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "主标题 + 可选副标题（上下两行）。支持颜色混排（中文引号标记，见 `02` §3.4）。**默认的无图样式**",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "text_2",
+     "itemType": 6,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 10,
+     "desc": "卡片式文本，2 列（横屏 4 列）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "text_3",
+     "itemType": 11,
+     "spanPortrait": 20,
+     "spanLand": 20,
+     "leftRight": 10,
+     "desc": "紧凑 3 列文本，常用于章节列表",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "text_4",
+     "itemType": 12,
+     "spanPortrait": 15,
+     "spanLand": 15,
+     "leftRight": 10,
+     "desc": "4 列文本",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "text_5",
+     "itemType": 44,
+     "spanPortrait": 12,
+     "spanLand": 12,
+     "leftRight": 5,
+     "desc": "5 列文本",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "text_center_1",
+     "itemType": 18,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "居中单行",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "long_text",
+     "itemType": 22,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "长文（可滚动），`extra.textSize` 默认 0 → 16.5sp",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "rich_text",
+     "itemType": 24,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "HTML 富文本，`textSize`/`lineSpacing`/`tc`",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "avatar",
+     "itemType": 28,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "圆形头像 + 标题 + 描述（一行）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "text_icon",
+     "itemType": 50,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "左文右图标",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "name": "影视类（图 + 文）",
+   "types": [
+    {
+     "code": "movie_1",
+     "itemType": 4,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "左图右文（一行）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "movie_2",
+     "itemType": 9,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 12,
+     "desc": "上图下文的 2 列卡",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "movie_3",
+     "itemType": 1,
+     "spanPortrait": 20,
+     "spanLand": 10,
+     "leftRight": 12,
+     "desc": "**默认。竖屏 3 列、横屏 6 列；上图下名 + 描述**",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "movie_1_left_pic",
+     "itemType": 20,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "左图右文，图在左（比例更宽）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "movie_1_vertical_pic",
+     "itemType": 21,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "竖图在右",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "movie_1_vertical_pic_blur",
+     "itemType": 45,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "竖图 + 背景高斯模糊；`extra.gradient`",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "movie_3_marquee",
+     "itemType": 27,
+     "spanPortrait": 20,
+     "spanLand": 10,
+     "leftRight": 12,
+     "desc": "跑马灯标题",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "name": "图片类",
+   "types": [
+    {
+     "code": "pic_1",
+     "itemType": 7,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "单张，自适应高",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "pic_1_full",
+     "itemType": 19,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "满屏宽，高按图片比例",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "pic_1_center",
+     "itemType": 51,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "居中，原始尺寸（验证码等）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "pic_1_card",
+     "itemType": 32,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "单张卡片（圆角）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "pic_2",
+     "itemType": 8,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 12,
+     "desc": "2 列网格",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "pic_2_card",
+     "itemType": 47,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 10,
+     "desc": "2 列卡片",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "pic_3",
+     "itemType": 10,
+     "spanPortrait": 20,
+     "spanLand": 20,
+     "leftRight": 3,
+     "desc": "3 列网格，窄边距",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "pic_3_square",
+     "itemType": 30,
+     "spanPortrait": 20,
+     "spanLand": 20,
+     "leftRight": 0,
+     "desc": "3 列正方",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "name": "图标类",
+   "types": [
+    {
+     "code": "icon_4",
+     "itemType": 13,
+     "spanPortrait": 15,
+     "spanLand": 10,
+     "leftRight": 10,
+     "desc": "4 列（横 6），上图标下文字",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_4_card",
+     "itemType": 36,
+     "spanPortrait": 15,
+     "spanLand": 10,
+     "leftRight": 10,
+     "desc": "4 列卡片",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_small_4",
+     "itemType": 14,
+     "spanPortrait": 15,
+     "spanLand": 10,
+     "leftRight": 10,
+     "desc": "4 列小图标",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_round_4",
+     "itemType": 15,
+     "spanPortrait": 15,
+     "spanLand": 10,
+     "leftRight": 10,
+     "desc": "4 列圆形",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_round_small_4",
+     "itemType": 16,
+     "spanPortrait": 15,
+     "spanLand": 10,
+     "leftRight": 10,
+     "desc": "4 列小圆",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_5",
+     "itemType": 49,
+     "spanPortrait": 12,
+     "spanLand": 12,
+     "leftRight": 10,
+     "desc": "5 列",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_5_no_crop",
+     "itemType": 58,
+     "spanPortrait": 12,
+     "spanLand": 12,
+     "leftRight": 10,
+     "desc": "5 列，不裁剪（`fitCenter`）。itemType 58 与静态常量 `custom` 共用（源码常量名 `maxNow`）；`getByItemType(58)` 只命中它",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_2",
+     "itemType": 17,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 10,
+     "desc": "2 列",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_2_round",
+     "itemType": 35,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 10,
+     "desc": "2 列圆",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_small_3",
+     "itemType": 25,
+     "spanPortrait": 20,
+     "spanLand": 20,
+     "leftRight": 10,
+     "desc": "3 列；≥4 项时换用**更密的布局**（临时 viewType `-3` → `item_icon_three_col_small2`），**span 不变仍是 3 列**",
+     "exportedByGetColTypes": true,
+     "grouping": "dense"
+    },
+    {
+     "code": "icon_3_fill",
+     "itemType": 55,
+     "spanPortrait": 20,
+     "spanLand": 20,
+     "leftRight": 10,
+     "desc": "3 列填充",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_3_round_fill",
+     "itemType": 53,
+     "spanPortrait": 20,
+     "spanLand": 20,
+     "leftRight": 10,
+     "desc": "3 列圆形填充",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_1_search",
+     "itemType": 33,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "搜索框样式",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "icon_1_left_pic",
+     "itemType": 57,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "左图右文（大图）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    }
+   ]
+  },
+  {
+   "id": "C5",
+   "name": "卡片类",
+   "types": [
+    {
+     "code": "card_pic_1",
+     "itemType": 42,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 15,
+     "desc": "单张卡片图",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "card_pic_2",
+     "itemType": 39,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 15,
+     "desc": "2 列卡片图",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "card_pic_3",
+     "itemType": 48,
+     "spanPortrait": 20,
+     "spanLand": 10,
+     "leftRight": 15,
+     "desc": "3 列卡片",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "card_pic_3_center",
+     "itemType": 52,
+     "spanPortrait": 20,
+     "spanLand": 10,
+     "leftRight": 15,
+     "desc": "3 列居中",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "card_pic_2_2",
+     "itemType": 40,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 15,
+     "desc": "**两个连续项聚合为一张大图（2×2 占位）**",
+     "exportedByGetColTypes": true,
+     "grouping": "pair"
+    },
+    {
+     "code": "card_pic_2_2_left",
+     "itemType": 41,
+     "spanPortrait": 30,
+     "spanLand": 15,
+     "leftRight": 15,
+     "desc": "同上，左对齐聚合",
+     "exportedByGetColTypes": true,
+     "grouping": "pair"
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "name": "交互/装饰",
+   "types": [
+    {
+     "code": "flex_button",
+     "itemType": 37,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 2,
+     "desc": "流式按钮组；连续 push 自动聚合为一行",
+     "exportedByGetColTypes": true,
+     "grouping": "row"
+    },
+    {
+     "code": "scroll_button",
+     "itemType": 38,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 2,
+     "desc": "横向滚动按钮组；连续 push 聚合；`extra.backgroundColor`",
+     "exportedByGetColTypes": true,
+     "grouping": "row"
+    },
+    {
+     "code": "input",
+     "itemType": 43,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 12,
+     "desc": "输入框；`extra` 见 InputExtra；`url` 是确定时执行的 JS",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "line",
+     "itemType": 23,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "分隔线；`extra.lineVisible`",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "line_blank",
+     "itemType": 26,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "空白分隔",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "blank_block",
+     "itemType": 29,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "空白块（固定高）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "big_blank_block",
+     "itemType": 31,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "大空白块",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "big_big_blank_block",
+     "itemType": 46,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "特大空白（列表 Footer 用）",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "header",
+     "itemType": 2,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "**分类表头**（横向 tab 组 + 展开按钮）",
+     "exportedByGetColTypes": false,
+     "grouping": "none"
+    },
+    {
+     "code": "footer",
+     "itemType": 3,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "加载更多",
+     "exportedByGetColTypes": false,
+     "grouping": "none"
+    }
+   ]
+  },
+  {
+   "id": "C7",
+   "name": "内嵌渲染",
+   "types": [
+    {
+     "code": "x5_webview_single",
+     "itemType": 34,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "内嵌 WebView；**一页只能一个**；`desc` 控高；`extra` 见 X5Extra",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    },
+    {
+     "code": "video",
+     "itemType": 56,
+     "spanPortrait": 60,
+     "spanLand": 60,
+     "leftRight": 0,
+     "desc": "内嵌 X5 播放器；只吃 `http(s)` 直链；与 `x5_webview_single` 互斥",
+     "exportedByGetColTypes": true,
+     "grouping": "none"
+    }
+   ]
+  }
+ ],
+ "custom": {
+  "code": "custom",
+  "itemType": 58,
+  "spanPortrait": 60,
+  "spanLand": 60,
+  "leftRight": 0,
+  "inValues": false,
+  "getByCodeFallsBackTo": "movie_3"
+ }
+}

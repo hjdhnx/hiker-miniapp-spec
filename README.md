@@ -3,8 +3,8 @@
 > **海阔视界「小程序」机制的逆向工程规格书** —— 从 APK 源码还原出的完整设计契约，目标是让任意开发者用任意语言、在任意平台上复刻这套机制，不再局限于 Android 生态。
 
 <p align="left">
-  <img alt="docs" src="https://img.shields.io/badge/docs-13%20files-blue">
-  <img alt="js api" src="https://img.shields.io/badge/JS%20API-169-brightgreen">
+  <img alt="docs" src="https://img.shields.io/badge/docs-12%20specs%20%2B%206%20data%20files-blue">
+  <img alt="js api" src="https://img.shields.io/badge/JS%20API-169%20methods%20%C2%B7%20185%20names-brightgreen">
   <img alt="col_type" src="https://img.shields.io/badge/col__type-57-orange">
   <img alt="invariants" src="https://img.shields.io/badge/invariants-17-red">
   <img alt="status" src="https://img.shields.io/badge/status-source--verified-success">
@@ -26,7 +26,8 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 
 所有复杂度（分类、搜索、二级、子页面、播放、阅读、下载、打包、订阅）都是这条管道的**参数化扩展**，没有第二个执行模型。
 
-本仓库把这条管道的**每一个分支点**都写成了可执行的规格：字段类型、分发顺序、栅格参数、API 签名、错误语义。
+本仓库把这条管道的**每一个分支点**都写成了可执行的规格：字段类型、分发顺序、栅格参数、API 签名与语义、错误语义。
+规格既是给人读的文档（`docs/`），也是给机器读的数据（`data/`）——文档里的成体系表格全部由数据生成，并有校验器保证两边一致。
 
 ---
 
@@ -34,7 +35,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 
 如果只看官方文档，你会得到「怎么写规则」。如果只读反编译源码，你会得到 3885 个 `.java` 却不知道从哪看起。
 
-本仓库提供的是**中间那层**：把 3885 个类收敛成 11 篇规格 + 1 套可执行校验器。
+本仓库提供的是**中间那层**：把 3885 个类收敛成 12 篇规格 + 6 份机读数据 + 2 套可执行校验器。
 
 三个最有价值的发现：
 
@@ -58,6 +59,20 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 
 ---
 
+## 怎么查
+
+完整的导航在 [`docs/README.md`](docs/README.md)。最常用的三条：
+
+| 我要… | 去哪 |
+|---|---|
+| 查某个 API 做什么 | [`docs/11-API语义详解.md`](docs/11-API语义详解.md)（按 Java 名找，锚点 `api-<Java 名>`）或 `data/api-semantics.json` |
+| 查规则字段 / col_type / URL 协议 / 选择器语法 | [`docs/README.md`](docs/README.md) 的「怎么查」表 |
+| 知道哪些地方容易做错 | [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11「常见误判清单」（32 条） |
+
+文档之间用一套稳定的 ID 互相引用：架构层 `A0–A5`、兼容等级 `CL0–CL5`、不变量 `INV-01…17`、API 分组 `G01–G14`、API 用 Java 名。定义见 [`docs/README.md`](docs/README.md)「ID 与术语」。
+
+---
+
 ## 项目结构
 
 ```
@@ -68,35 +83,43 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 ├── CONTRIBUTING.md
 ├── .gitignore
 │
-├── docs/                      ← 核心规格（11 篇 + 索引）
-│   ├── README.md              文档地图与阅读路线
-│   ├── 00-设计理念与总纲.md    七条理念 · 分层 · 时序 · 17 条不变量
-│   ├── 01-架构与运行时.md      6 层职责 · 线程模型 · 并发票据 · 缓存
+├── docs/                      ← 核心规格（12 篇 + 索引）
+│   ├── README.md              导航入口：怎么查 · ID 与术语 · 关键数字 · 机读数据
+│   ├── 00-设计理念与总纲.md    七条理念 · 架构分层 A0–A5 · 兼容等级 CL0–CL5 · 17 条不变量
+│   ├── 01-架构与运行时.md      组件职责 · 线程模型 · 并发票据 · 存储后端 · 缓存
 │   ├── 02-数据契约.md          Rule(42) / PageRule(7) / Item(7) / Extra(11)
 │   ├── 03-URL协议与路由规范.md  30+ scheme · 13 步分发 · 25 tag 白名单
 │   ├── 04-渲染协议.md          57 col_type 精确参数 · 60 栅格 · 跨平台映射
-│   ├── 05-JS运行时与API规范.md  169 API 全表 · 注入机制 · 类型转换语义
-│   ├── 06-解析器规范.md        选择器形式文法 · 求值伪代码 · fypage 算式
-│   ├── 07-分发与打包格式.md    口令 v1/v2 · .hk小程序.zip · 订阅
-│   ├── 08-复刻实施指南.md      技术选型矩阵 · M0-M8 里程碑 · 20 陷阱
+│   ├── 05-JS运行时与API规范.md  脚本拼装协议 · 注入变量 · 169 API 全表 · $ / plugin.js
+│   ├── 06-解析器规范.md        选择器形式文法 · 求值伪代码 · 两套选择器实现
+│   ├── 07-分发与打包格式.md    口令 v1/v2 · .hiker · zip 包 · 订阅 · 合集
+│   ├── 08-复刻实施指南.md      技术选型矩阵 · M0-M8 里程碑 · 陷阱 · 常见误判清单
 │   ├── 09-扩展运行时.md        Java 小程序（未启用）· HTML UI · Safe API
-│   └── 10-可复刻性自检.md      完备性检验 · 成熟度模型 · 审查清单
+│   ├── 10-可复刻性自检.md      完备性检验 · 成熟度模型 · 审查清单
+│   └── 11-API语义详解.md       169 个 API 逐条语义（生成物）
 │
 ├── prototypes/                ← 原型图与可交互演示
 │   ├── README.md              15 张 Mermaid / ASCII 图
 │   ├── wireframe.html         60 栅格渲染协议的可交互实现
 │   └── shots/                 Playwright 实拍截图
 │
-├── tools/                     ← 可执行工具
+├── data/                      ← 机读数据（文档表格的来源）
+│   ├── api-registry.json      169 条 API 的签名与参数注解（从源码机器提取）
+│   ├── api-semantics.json     169 条 API 的分组、语义、返回、坑、选项键
+│   ├── api-tables.md          API 表格视图（生成物）
+│   ├── invariants.json        17 条不变量
+│   ├── injected-globals.json  27 个注入变量 + 7 类隐形注入键
+│   ├── script-assembly.json   各入口的前导代码拼接顺序
+│   └── col-types.json         57 个 col_type（+ custom）
+│
+├── tools/                     ← 纯 Python 工具，无第三方依赖
 │   ├── check_invariants.py    规则结构性校验器（23 类检查，可入 CI）
 │   ├── parse_jsengine.py      从反编译 JSEngine.java 提取 API 注册表
-│   ├── corpus_api_usage.py    查真实规则包里 API / Java 互操作的实际用法（只读 zip 内文本，不解压落盘；支持口令格式的 .hiker）
-│   ├── gen_api_doc.py         注册表 → Markdown 表格
+│   ├── gen_api_doc.py         API 数据 → 文档表格
+│   ├── gen_spec_data.py       其它数据 → 文档表格
+│   ├── check_spec.py          本仓库一致性校验（数据 ↔ 生成物 ↔ 链接 ↔ 章节引用）
+│   ├── corpus_api_usage.py    查真实规则包里 API / Java 互操作的实际用法
 │   └── sample-*.json          正反例
-│
-├── data/                      ← 机读数据
-│   ├── api-registry.json      169 条 API 的完整元数据（含行号）
-│   └── api-tables.md          自动生成的表格视图
 │
 ├── research/                  ← 原始调研记录（保留过程）
 │   ├── apk-schema.md          APK 侧逆向细节
@@ -114,9 +137,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 
 ### 只读文档
 
-从 [`docs/00-设计理念与总纲.md`](docs/00-设计理念与总纲.md) 开始。它含一页纸结论与 17 条不变量，读完能判断这套机制是否适合你的场景。
-
-按角色的阅读路线见 [`docs/README.md`](docs/README.md)。
+从 [`docs/README.md`](docs/README.md)（导航）或 [`docs/00-设计理念与总纲.md`](docs/00-设计理念与总纲.md)（一页纸结论与 17 条不变量）开始。
 
 ### 校验你的规则
 
@@ -145,9 +166,15 @@ python -m http.server 8099 --directory prototypes
 - 横屏 `landSpanCount` 如何把 `movie_3` 从 3 列变 6 列
 - 连续 `scroll_button` 如何聚合为一行
 
-### 重新生成 API 表
+### 改数据、重新生成文档
 
-需要自备反编译产物（**不随仓库分发**，见 [`NOTICE.md`](NOTICE.md)）：
+```bash
+python -I tools/gen_api_doc.py      # API 数据 → 05 / 11 / api-tables.md
+python -I tools/gen_spec_data.py    # 不变量 / col_type / 拼装协议 / 注入变量 → 00 / 04 / 05
+python -I tools/check_spec.py       # 一致性校验，必须零问题
+```
+
+`data/api-registry.json` 是从反编译源码机器提取的，源码**不随仓库分发**（见 [`NOTICE.md`](NOTICE.md)）；需要重跑时：
 
 ```bash
 python -I tools/parse_jsengine.py /path/to/JSEngine.java -o data/api-registry.json
@@ -163,28 +190,31 @@ python -I tools/gen_api_doc.py
 | Rule 字段 | 42（41 实例字段 + pageList 计算属性；**实际导出 33 个**） |
 | PageRule / Item 字段 | 7 / 7 |
 | Extra 子类 | 11 |
-| col_type | 57（+ `custom`） |
-| JS API | **169**（168 个不重复名，`refresh` 别名冲突） |
-| 注入全局变量 | 27（+ 场景注入 `MY_ACCOUNT`/`MY_PASSWORD`/`MY_PATH`） |
+| col_type | 57（+ 静态 `custom`；`getColTypes()` 导出 55） |
+| JS API | **169** 个方法（168 个不重复 Java 名，`refresh` 别名冲突）→ **185** 个 JS 可见名，分 14 组 |
+| 注入全局变量 | 27（另有场景对象 `h5` / `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`） |
+| 隐形注入键 | 7 类，共 68 处 |
+| `$` 工具 / `plugin.js` | 8 + 10 个方法 / 33 个导出 |
 | URL scheme | 30+ |
 | `#tag#` 白名单 | 25 |
 | 路由分发步骤 | 13 |
 | 不变量 | 17 |
+| 架构层 / 兼容等级 | A0–A5 / CL0–CL5 |
 
 ---
 
 ## 兼容性等级
 
-复刻实现的验收标尺：
+复刻实现的验收标尺（定义只有这一套，详见 [`docs/00-设计理念与总纲.md`](docs/00-设计理念与总纲.md) §5）：
 
 | 等级 | 名称 | 门槛 |
 |---|---|---|
-| **L0** | 数据可读 | 200 条规则通过 `check_invariants.py` 不崩溃 |
-| **L1** | 列表可渲染 | 12 个 P0 col_type golden test 通过 |
-| **L2** | 选择器可解析 | 60 条选择器规则 ≥ 57 条出列表 |
-| **L3** | JS 可运行 | 60 条 JS 规则 ≥ 48 条出列表 |
-| **L4** | 全链路 | 20 条代表性规则完整流程通过 |
-| **L5** | 生态互通 | 与官方 App 双向导入成功 |
+| **CL0** | 数据可读 | 200 条规则通过 `check_invariants.py` 不崩溃 |
+| **CL1** | 列表可渲染 | 最小集 col_type golden test 通过 |
+| **CL2** | 选择器可解析 | 60 条选择器规则 ≥ 57 条出列表 |
+| **CL3** | JS 可运行 | 60 条 JS 规则 ≥ 48 条出列表 |
+| **CL4** | 全链路 | 20 条代表性规则完整流程通过 |
+| **CL5** | 生态互通 | 与官方 App 双向导入成功 |
 
 工作量估算与选型矩阵见 [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md)。
 
@@ -195,14 +225,15 @@ python -I tools/gen_api_doc.py
 | 能力 | 可移植性 | 说明 |
 |---|---|---|
 | 核心（Rule + JS + 列表） | ✅ 完全可移植 | 6 种平台映射方案已给出 |
-| 选择器解析 | ✅ 完全可移植 | 形式文法 + 伪代码齐备 |
+| 选择器解析 | ✅ 完全可移植 | 两套实现都有求值规则 |
 | URL 协议 | ✅ 完全可移植 | 13 步顺序 + 全部 scheme |
 | 打包 / 订阅 | ✅ 完全可移植 | 格式与清洗规则明确 |
-| HTML UI | ✅ 可移植 | 虚拟源 + CSP + postMessage |
-| Safe API | ✅ 可移植 | HTTP 契约完整 |
-| **Java 小程序** | ❌ **不可移植** | Android 无 `javax.tools.JavaCompiler`；且自身 3 条约束互相矛盾构成死锁，原包中无任何调用点 |
+| 169 个 JS API | ✅ 可移植 | 平台专有的几个在具备能力的平台上按源码实现，其余平台走原版的失败路径 |
+| HTML UI / Web 编辑 API | ✅ 可移植 | 契约完整 |
+| **Java 小程序**（运行时编译 Java 源码） | ❌ **不可移植** | Android 无 `javax.tools.JavaCompiler`；且自身 3 条约束互相矛盾构成死锁，原包中无任何调用点 |
+| **规则直接操作海阔 App 的界面** | ❌ **任何宿主都不可能** | 规则用 `JavaAdapter` 继承 Java 类、或引用海阔自己的类（`com.example.hikerview.*`）造原生 UI。这依赖海阔这个 App 本身，不是 API。用户提供的 12 条真实规则里有 2 条属于这一类；别的宿主应给出明确错误 |
 
-另有 7 项原实现本身不确定的内容（如 `interceptor` 语义无使用点、Android 布局 XML 未导出），已在 [`docs/10-可复刻性自检.md`](docs/10-可复刻性自检.md) §5 显式列出，合计影响 < 5% 真实规则。**核心机制没有不确定性。**
+最后一行是**可移植边界**，不是文档或实现的缺口。另有几项原实现本身不确定的内容，已在 [`docs/10-可复刻性自检.md`](docs/10-可复刻性自检.md) §5 显式列出，合计影响 < 5% 真实规则。**核心机制没有不确定性。**
 
 ---
 
@@ -215,6 +246,8 @@ python -I tools/gen_api_doc.py
 | 无标记 | 源码直证（含类名 + 行号） |
 | **推断** | 依据间接证据，已明确标注 |
 | **待验证** | 无法从静态代码确认，需真机复现 |
+
+169 个 API 的语义逐条对照过反编译源码（`data/api-semantics.json` 每条都带 `JSEngine.java` 的行号），核对过程中订正的 32 处「凭名字猜会写错」的地方列在 [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11。
 
 原始调研留有过程记录在 [`research/`](research/)，与本仓库的规格层互为交叉验证。
 
@@ -232,8 +265,7 @@ python -I tools/gen_api_doc.py
 
 ## CI 说明
 
-`.github/workflows/validate.yml` 定义 4 个检查：不变量自检、数据结构一致性、
-相对链接有效性、禁止提交专有物。
+`.github/workflows/validate.yml` 定义 5 个检查：不变量自检、数据表一致性、**规格一致性**（`check_spec.py`）、相对链接有效性、禁止提交专有物。
 
 **触发条件：仅打 tag（`v*` / `release-*`）或手动触发**，日常 push 不会运行。
 

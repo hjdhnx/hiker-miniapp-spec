@@ -45,7 +45,7 @@ if (isNotEmpty(alias)) {
 > | 直觉取向 | `refreshPage` | 只在新规则上使用，接受存量规则行为偏差 |
 >
 > 无论选哪个，**`refreshPage` 与 `setPageReverse` 两个明确名字都必须保留**。
-> §7.1 的「100% 兼容需绑 `setPageReverse`」是**兼容取向**下的结论，与本节不矛盾。
+> §12 附录 7.1 的「100% 兼容需绑 `setPageReverse`」是**兼容取向**下的结论，与本节不矛盾。
 
 ### 0.3 返回值类型分布（169 条实测）
 
@@ -76,119 +76,330 @@ if (isNotEmpty(alias)) {
 
 ## 2. 脚本拼装协议
 
-```
-1. allFunctions       ← 169 个 API 的 JS 包装（反射生成）
-2. var MY_UA = JSON.parse(getUaObject());
-   var MOBILE_UA = MY_UA.mobileUa;
-   var PC_UA = MY_UA.pcUa;
-3. eval(getJsPlugin());      ← assets/Hikerurl.js（$ 工具）
-4. eval(getJsLazyPlugin());  ← assets/plugin.js（console/config/http）
-5. 业务前导（按入口不同，见 §3）
-6. 用户脚本
+每段规则脚本执行前，运行时求值**两次**（`JSEngine.java` L565–570）：先是一段所有入口相同的**总前导**，再是**业务前导 + 用户脚本**。
+
+```js
+// ── 第一次求值：总前导（所有入口相同）──
+allFunctions                                  // 169 个 API 的 JS 包装 + alias（反射生成，见 §12 附录 7.1）
+var MY_UA = JSON.parse(getUaObject());
+var MOBILE_UA = MY_UA.mobileUa;
+var PC_UA = MY_UA.pcUa;
+
+// ── 第二次求值：业务前导 + 用户脚本（顺序随入口而异，见 §3）──
+const MY_PRE_LINE = <前导行数>;               // appendLineVar 统计后前置（见 §3.10）
+<业务前导>
+<用户脚本>
 ```
 
-**顺序不可调换**：`$` 工具需要 `MY_RULE`，`plugin.js` 需要 `MY_RULE` / `_displayName`。
+**`$` 工具与 `plugin.js` 什么时候加载**：它们不在总前导里，而是 `getMyRule(rule)` 的**最后两行**——
+
+```js
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());       // assets/Hikerurl.js（$ 工具）
+eval(getJsLazyPlugin());   // assets/plugin.js
+```
+
+也就是在 `MY_RULE` / `MY_TICKET` 就位**之后**（两者都要用 `MY_RULE`），在 `generateInjectMap` 等后续前导**之前**。两个例外：`evalJS` 类入口若代码里已经带了 `let my_rule = '`（调用方自己拼过 `getMyRule`），运行时就不再补；若整段脚本不含 `eval(getJsPlugin());` 这个标记，运行时会把它追加到总前导末尾先求值一次。
+
+**求值前放进作用域的对象**（`JSEngine.java` L553–564）：`ImporterTopLevel`（提供 `Packages` / `importClass` / `importPackage` / `java` / `JavaImporter`）、CommonJS 的 `requirejs`、`h5`、`_globalMap`、`rc4`、`_base64`、`javaContext`、`javaLoader`。逐项说明见 §4 末尾的表。
+
+机器可读的同一份协议在 `data/script-assembly.json`；本节与 §3 由 `tools/gen_spec_data.py` 生成。
 
 ## 3. 各入口的前导串
 
-### 3.1 首页 `find_rule`（`parseHome`）
+<!-- BEGIN GENERATED:assembly -->
+> 本节由 `tools/gen_spec_data.py` 从 `data/script-assembly.json` 生成，**勿手改**。
+> 每个入口列出前导代码的**拼接顺序**（自上而下）与对应用户脚本；行号是 `JSEngine.java` 里拼装语句的位置。
+
+#### 3.1 首页 find_rule（`parseHome`，L490）— `ASM-HOME`
 
 ```js
-getMyRule(rule)              // let my_rule='...'; const MY_RULE=JSON.parse(my_rule); my_rule=null;
-                             // + const MY_TICKET='uuid';
-                             // + eval(getJsPlugin()); eval(getJsLazyPlugin());
-generateInjectMap(map)       // var MY_PAGE = 1;
-generateMyParams(rule.params)// var _my_params='...'; var MY_PARAMS=JSON.parse(_my_params);
-getMyType('home')            // var MY_TYPE = 'home';
-getMyCallbackKey(uuid)       // var CALLBACK_KEY = 'uuid';
-getMyUrl(url)                // var MY_URL = '...'; var MY_HOME = '...';
-getMyJs(find_rule)           // 去掉 'js:' 前缀后的用户代码
+// ① getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ② generateInjectMap(map)
+var <KEY> = <值>;  // 数字输出字面量，其余加引号。KEY 由调用方放进 map：MY_PAGE、MY_KEYWORD、MY_CLASS_NAME/URL、MY_AREA_*、MY_YEAR_*、MY_SORT_*（仅对应 *_url 非空时）
+// ③ generateMyParams(rule.params)
+var _my_params = '<params JSON>';
+var MY_PARAMS = JSON.parse(_my_params);   // params 为空时直接 var MY_PARAMS = {};
+// ④ getMyType('<type>')
+var MY_TYPE = 'home';
+// ⑤ getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ⑥ getMyUrl(url)
+var MY_URL = '<url>';
+var MY_HOME = '<scheme://根主域>';
+// ⑦ 用户脚本：find_rule 去掉 js: 前缀
 ```
 
-### 3.2 搜索 `searchFind`（`parseSearchRes`）
+- `MY_TYPE` = `'home'`
+- 脚本以一个换行符开头（"\n" + …）
+- 不直接注入 MY_PAGE / MY_KEYWORD —— 它们由调用方放进 injectMap
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
+
+#### 3.2 搜索 searchFind（`parseSearchRes`，L466）— `ASM-SEARCH`
 
 ```js
-var CALLBACK_KEY = 'uuid';
-let my_rule = '...'; const MY_RULE = JSON.parse(my_rule); ...
-var MY_PAGE = 1; var MY_KEYWORD = '关键词';
-var MY_PARAMS = {...};
-var MY_URL = '...'; var MY_HOME = '...';
+// ① getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ② getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ③ generateInjectMap(map)
+var <KEY> = <值>;  // 数字输出字面量，其余加引号。KEY 由调用方放进 map：MY_PAGE、MY_KEYWORD、MY_CLASS_NAME/URL、MY_AREA_*、MY_YEAR_*、MY_SORT_*（仅对应 *_url 非空时）
+// ④ generateMyParams(rule.params)
+var _my_params = '<params JSON>';
+var MY_PARAMS = JSON.parse(_my_params);   // params 为空时直接 var MY_PARAMS = {};
+// ⑤ getMyUrl(url)
+var MY_URL = '<url>';
+var MY_HOME = '<scheme://根主域>';
+// ⑥ getMyType('<type>')
 var MY_TYPE = 'search';
-// 用户代码
+// ⑦ 用户脚本：searchFind 去掉 js: 前缀
 ```
 
-### 3.3 二级 `detail_find_rule`
+- `MY_TYPE` = `'search'`
+- searchFind 不以 js: 开头时直接 showErr(title + '---搜索结果解析失败！请检查规则')
+- MY_KEYWORD、MY_PAGE 经 injectMap 注入
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-与首页同构，`MY_TYPE` 由调用方传入（决定 `setResult` 走 home 还是 search 分支）。
-
-### 3.4 预处理 `preRule`（`parsePreRule`）
+#### 3.3 字符串解析（`parseStr`，L478）— `ASM-STR`
 
 ```js
-var CALLBACK_KEY = 'uuid';
-let my_rule = '...'; const MY_RULE = ...;
-var MY_PARAMS = {...};
+// ① getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ② getMyType('<type>')
+var MY_TYPE = 'string';
+// ③ getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ④ 用户脚本：用户 JS
+```
+
+- `MY_TYPE` = `'string'`
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
+
+#### 3.4 预处理 preRule（`parsePreRule(ArticleListRule)`，L504）— `ASM-PRE`
+
+```js
+// ① getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ② getMyType('<type>')
 var MY_TYPE = 'preHome';
-// preRule 原文（无 js: 前缀）
+// ③ getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ④ generateMyParams(rule.params)
+var _my_params = '<params JSON>';
+var MY_PARAMS = JSON.parse(_my_params);   // params 为空时直接 var MY_PARAMS = {};
+// ⑤ 用户脚本：preRule 原文（不带 js:）
 ```
 
-**注意**：`preRule` **不注入** `MY_URL`。
+- `MY_TYPE` = `'preHome'`
+- 不注入 MY_URL
+- z=true 时直接抛异常，z=false 时经 getReplaceJS 包 try/catch
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-### 3.5 懒解析 `@lazyRule`（`evalLazyRule`）
+#### 3.5 最近章节 last_chapter_rule（`parseLastChapterRule`，L520）— `ASM-LAST`
 
 ```js
-var input = '<原URL>';
-let my_rule = ...; const MY_RULE = ...;
-var MY_TYPE = 'eval';
-var CALLBACK_KEY = 'uuid';
-// 用户代码（decodeConflictStr 解码后执行）
+// ① getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ② generateMyParams(rule.params)
+var _my_params = '<params JSON>';
+var MY_PARAMS = JSON.parse(_my_params);   // params 为空时直接 var MY_PARAMS = {};
+// ③ generateInjectMap(map)
+var <KEY> = <值>;  // 数字输出字面量，其余加引号。KEY 由调用方放进 map：MY_PAGE、MY_KEYWORD、MY_CLASS_NAME/URL、MY_AREA_*、MY_YEAR_*、MY_SORT_*（仅对应 *_url 非空时）
+// ④ getMyType('<type>')
+var MY_TYPE = 'lastChapter';
+// ⑤ getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ⑥ getMyUrl(url)
+var MY_URL = '<url>';
+var MY_HOME = '<scheme://根主域>';
+// ⑦ 用户脚本：规则原文去掉 js:
 ```
 
-### 3.6 通用 `evalJS(code, input)`
+- `MY_TYPE` = `'lastChapter'`
+- MY_PARAMS 在 injectMap 之前（与首页顺序不同）
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
+
+#### 3.6 搜索引擎预处理（`parsePreRule(SearchEngine)`，L530）— `ASM-PRE-ENGINE`
 
 ```js
+// ① getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ② getMyType('<type>')
+var MY_TYPE = 'preEngine';
+// ③ getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ④ 用户脚本：搜索引擎的 preRule
+```
+
+- `MY_TYPE` = `'preEngine'`
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
+
+#### 3.7 通用 evalJS(code, input)（`evalJS(str, input, z)`，L550）— `ASM-EVAL`
+
+```js
+// ① getMyInput(input)
 var input = '<input>';
-const MY_RULE = ...;
+// ② getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ③ getMyType('<type>')
 var MY_TYPE = 'eval';
-// code
+// ④ getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ⑤ 用户脚本：code（z=true 时先 decodeConflictStr）
 ```
+
+- `MY_TYPE` = `'eval'`
+- 代码里已含 `let my_rule = '` 时不再补 getMyRule(null)
+- input 为空串时对应 var input = ''
+- @rule / @lazyRule / 字段 .js: / showSelectOptions 的 js 回调都走这里
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
+
+#### 3.8 懒解析 @lazyRule（`evalLazyRule`，L546）— `ASM-LAZY`
+
+```js
+// ① getMyInput(input)
+var input = '<input>';
+// ② getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ③ getMyType('<type>')
+var MY_TYPE = 'eval';
+// ④ getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ⑤ 用户脚本：decodeConflictStr(懒解析代码)
+```
+
+- `MY_TYPE` = `'eval'`
+- = evalJS(getMyRule(obj) + decodeConflictStr(code), url, false)
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
+
+#### 3.9 发布（`parsePublishRule`，L538）— `ASM-PUBLISH`
+
+```js
+// ① getMyInput(input)
+var input = '<input>';
+// ② getMyRule(rule)
+let my_rule = '<过滤后的规则 JSON>';
+const MY_RULE = JSON.parse(my_rule);
+my_rule = null;
+const MY_TICKET = '<UUID>';
+eval(getJsPlugin());
+eval(getJsLazyPlugin());
+// ③ getMyType('<type>')
+var MY_TYPE = 'eval';
+// ④ getMyCallbackKey(uuid)
+var CALLBACK_KEY = '<uuid>';
+// ⑤ 用户脚本：用户配置的发布 JS
+```
+
+- `MY_TYPE` = `'eval'`
+- MY_ACCOUNT / MY_PASSWORD 紧跟 MY_RULE 之后
+- = evalJS(getMyRule(c) + MY_ACCOUNT + MY_PASSWORD + 发布JS, '', false)
+- `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
+
+#### 3.10 收尾处理
+
+- **appendLineVar**（JSEngine.java L761）：统计开头连续以 const/var my_、const/var MY_、var input =、var CALLBACK_、eval(getJs、const _displayName 起始的行数 n，在最前面加 `const MY_PRE_LINE = n;`
+- **getReplaceJS**（JSEngine.java（runScript / evalJS 调用点 L552））：把脚本里的 `b.length()` 换成 `b.length`（海阔自己的兼容补丁）；z=false 时整体包成 `try{…}catch(e){setError(e);}`，z=true 直接抛
+- **`evalJS` 的返回值**（JSEngine.java L570–582）：String 原样返回；Undefined 返回字符串 'undefined'；普通对象 / 数组返回 JSON 字符串；其它返回 toString()；异常被吞成 'error:' + 消息 字符串返回
+- **`MY_RULE` 的过滤**（JSONPreFilter.getSimpleFilter）：不包含 `associatedModelsMapForJoinTable`、`associatedModelsMapWithFK`、`associatedModelsMapWithoutFK`、`fieldsToSetToDefault`、`listToClearAssociatedFK`、`listToClearSelfFK`、`saved`、`order`、`id`、`gmtCreate`、`gmtModified`、`lastUseTime`、`displayName`、`storage`。
+- **`allFunctions` 的开头**：海阔的 allFunctions 第一行是 `var ScriptAPI = java.lang.Class.forName('<JSEngine 类名>', true, javaLoader);`，之后每个方法一行 `var method_<名> = ScriptAPI.getMethod('<名>', [<参数类型>]);`。
+
+<!-- END GENERATED:assembly -->
 
 ---
 
 ## 4. 注入变量全表
 
+<!-- BEGIN GENERATED:injected-globals -->
+> 本表由 `tools/gen_spec_data.py` 从 `data/injected-globals.json` 生成，**勿手改**。共 **27** 个名字（成对的如 `MOBILE_UA` / `PC_UA` 各算一个）。
+
 | 变量 | 类型 | 注入时机 | 语义 |
 |---|---|---|---|
-| `MY_URL` | string | 首页/搜索/二级/懒解析 | 当前请求地址（替换词后的最终值） |
-| `MY_HOME` | string | 同 `MY_URL` | `scheme://domain` |
-| `MY_RULE` | object | 全部 | 当前 Rule（`getSimpleFilter` 过滤后） |
-| `my_rule` | string | 同上（随后置 null） | 原始 JSON 串 |
-| `MY_TICKET` | string | 全部 | 规则身份 UUID，存储命名空间用 |
-| `MY_PAGE` | int | 首页/搜索 | 当前页码 |
-| `MY_TYPE` | string | 全部 | `home`/`search`/`preHome`/`eval`/`string`/`lastChapter`/`preEngine` |
-| `MY_PARAMS` | object | 首页/搜索/二级/预处理 | 来自 `extra` 或 query 的参数 |
-| `MY_KEYWORD` | string | 搜索 | 关键词 |
-| `MY_CLASS_NAME` / `MY_CLASS_URL` | string | 首页（有 class_url） | 当前分类 |
-| `MY_AREA_NAME` / `MY_AREA_URL` | string | 首页（有 area_url） | 当前地区 |
-| `MY_YEAR_NAME` / `MY_YEAR_URL` | string | 首页（有 year_url） | 当前年代 |
-| `MY_SORT_NAME` / `MY_SORT_URL` | string | 首页（有 sort_url） | 当前排序 |
-| `MY_UA` | object | 全部 | `{mobileUa, pcUa}` |
-| `MOBILE_UA` / `PC_UA` | string | 全部 | UA 字符串 |
-| `MY_DIR` | string | 文件浏览 | 当前目录 |
-| `MY_NAME` | string | `plugin.js` | `"海阔视界"` |
-| `input` | any | 懒解析/字段 `.js:` | 上游值 |
-| `CALLBACK_KEY` | string | 有回调的入口 | 本次调用 UUID |
-| `MY_PRE_LINE` | int | 全部 | 前导代码行数 |
-| `MY_INDEX` | int | `select://` 回调 | 选中索引 |
-| `FROM_HISTORY` | bool | 首页 | 是否来自历史 |
+| `MY_URL` | string | 首页 / 搜索 / 二级 / 最近章节（懒解析等 evalJS 入口不注入） | 当前请求地址（替换词后的最终值） |
+| `MY_HOME` | string | 同 MY_URL | `scheme://可注册根主域`，随 MY_URL 一起注入（getMyUrl） |
+| `MY_RULE` | object | 全部 | 当前规则（经 getSimpleFilter 过滤：不含 LitePal 持久化字段、自增 id、displayName、storage、lastUseTime） |
+| `my_rule` | string | 随 MY_RULE，随后置 null | 规则的原始 JSON 串（`let my_rule='…'`，解析后 `my_rule = null`） |
+| `MY_TICKET` | string | 全部（规则标题非空时） | 规则身份 UUID，存储命名空间用；由 getMyRule 里的 generateTicket(title) 生成并复用 |
+| `MY_PAGE` | int | 首页 / 搜索（经 injectMap） | 当前页码 |
+| `MY_TYPE` | string | 全部 | home / search / preHome / eval / string / lastChapter / preEngine |
+| `MY_PARAMS` | object | 首页 / 搜索 / 二级 / 预处理 / 最近章节 | 来自 extra 或 query 的参数；空时 `{}` |
+| `MY_KEYWORD` | string | 搜索（经 injectMap） | 关键词 |
+| `MY_CLASS_NAME` | string | 首页（class_url 非空，经 injectMap） | 当前分类名 |
+| `MY_CLASS_URL` | string | 同上 | 当前分类的替换值 |
+| `MY_AREA_NAME` | string | 首页（area_url 非空，经 injectMap） | 当前地区名 |
+| `MY_AREA_URL` | string | 同上 | 当前地区的替换值 |
+| `MY_YEAR_NAME` | string | 首页（year_url 非空，经 injectMap） | 当前年代名 |
+| `MY_YEAR_URL` | string | 同上 | 当前年代的替换值 |
+| `MY_SORT_NAME` | string | 首页（sort_url 非空，经 injectMap） | 当前排序名 |
+| `MY_SORT_URL` | string | 同上 | 当前排序的替换值 |
+| `MY_UA` | object | 全部（allFunctions 尾部） | `{mobileUa, pcUa}`，即 getUaObject() 的解析结果 |
+| `MOBILE_UA` | string | 同上 | UA 字符串 = MY_UA.mobileUa |
+| `PC_UA` | string | 同上 | UA 字符串 = MY_UA.pcUa |
+| `MY_DIR` | string | 文件浏览 | 当前目录（copyFiles 的 dirKey 兜底来源） |
+| `MY_NAME` | string | plugin.js 求值后 | `'海阔视界'` |
+| `input` | any | evalJS 类入口（@rule / @lazyRule / 字段 .js: / 代理请求） | 上游值：懒解析的原始 URL、选中项文本、请求 path、任务 id…… |
+| `CALLBACK_KEY` | string | 有回调的入口 | 本次调用的 UUID（callbackMap / resCodeMap 的键） |
+| `MY_PRE_LINE` | int | 全部（appendLineVar） | 前导代码的行数，setError 用它换算真实行号 |
+| `MY_INDEX` | int | showSelectOptions 的回调 | 选中项下标 |
+| `FROM_HISTORY` | bool | 首页 | 是否来自历史记录 |
 
-### 4.1 不存在的变量（负清单）
+作用域里另有几个非 `MY_` 命名的对象（`evalJS` 求值前放入，evalJS 在求值前放进作用域的对象（JSEngine.java L553–564）；ImporterTopLevel 另提供 Packages / importClass / importPackage / java / JavaImporter。）：
 
-| 变量 | 状态 |
+| 名字 | 是什么 |
 |---|---|
-| `MY_CLASS` | ❌ 不存在（只有 `MY_CLASS_NAME` / `MY_CLASS_URL`） |
-| `HIKER_URL` | ❌ 不存在 |
-| `MY_SOURCE` | ❌ 不存在 |
-| `MY_PATH` | ⚠️ 仅文件导入场景 |
+| `h5` | H5Bridge（HTML UI 桥） |
+| `_globalMap` | JSEngine.globalMap（ConcurrentHashMap），plugin.js 的 globalMap0 基于它 |
+| `rc4` | RC4 工具对象 |
+| `_base64` | Base64 工具对象（myBase64） |
+| `javaContext` | JSEngine 实例本身 |
+| `javaLoader` | 应用 ClassLoader（供 Class.forName / loadClass） |
+
+**负清单**（不存在，别造）：`MY_CLASS` 不存在（只有 MY_CLASS_NAME / MY_CLASS_URL）；`HIKER_URL` 不存在；`MY_SOURCE` 不存在；`MY_PATH` 仅文件导入场景。
+
+<!-- END GENERATED:injected-globals -->
+
+---
 
 ## 5. 隐形参数注入机制
 
@@ -206,15 +417,22 @@ case "dirKey":       paramN = paramN || MY_DIR;
 
 这些参数**不需要 JS 传**。JS 函数签名里仍保留形参位置，但传 `undefined` 会被覆盖。
 
-| 注入类型 | 出现次数 |
-|---|---|
-| `ruleTitleKey` | 27 |
-| `ruleKey` | 17 |
-| `callbackKey` | 9 |
-| `evalKey` | 6 |
-| `urlKey` | 4 |
-| `typeKey` | 4 |
-| `dirKey` | 1 |
+<!-- BEGIN GENERATED:inject-keys -->
+> 本表由 `tools/gen_spec_data.py` 生成（键与注入目标来自 `data/injected-globals.json`，出现次数由 `api-registry.json` 统计），**勿手改**。
+
+| 注入键（`@Parameter` 的 value） | 注入目标 | 出现次数 | 生成的语句 |
+|---|---|---|---|
+| `ruleTitleKey` | `MY_TICKET` | 27 | `paramN = MY_TICKET;` |
+| `ruleKey` | `MY_RULE` | 17 | `paramN = MY_RULE;` |
+| `callbackKey` | `CALLBACK_KEY` | 9 | `paramN = CALLBACK_KEY;` |
+| `evalKey` | `eval` | 6 | `paramN = eval;` |
+| `urlKey` | `MY_URL` | 4 | `paramN = paramN || MY_URL;` |
+| `typeKey` | `MY_TYPE` | 4 | `paramN = MY_TYPE;` |
+| `dirKey` | `MY_DIR` | 1 | `paramN = paramN || MY_DIR;` |
+
+合计 **68** 处。「强制」的 5 个键无条件覆盖；`urlKey` / `dirKey` 用 `||` 兜底（调用方显式传了值就用传的）。
+
+<!-- END GENERATED:inject-keys -->
 
 > **复刻建议**：不要照搬显式参数。用上下文隐式传递（Dart Zone / Node AsyncLocalStorage / Rust task-local / Go context），对外签名只暴露用户可见参数。
 
@@ -304,7 +522,7 @@ private String appendLineVar(String str) {
 }
 ```
 
-`MY_PRE_LINE` = 前导代码的行数。`setError` 用它把 Rhino 报的「第 N 行」换算回**用户规则文件的真实行号**（`N - MY_PRE_LINE`）。
+`MY_PRE_LINE` = 前导代码的行数。`setError` 用它把 Rhino 报的「第 N 行」换算回**用户规则文件的真实行号**（`N - MY_PRE_LINE - 1`；仅当脚本来源名不含 `eval` 且差值为正时才换算）。
 
 > **复刻要求**：若实现了「脚本报错定位」，必须复刻这个偏移；否则所有错误行号都会偏移几十行，调试体验崩溃。
 
@@ -312,231 +530,299 @@ private String appendLineVar(String str) {
 
 ## 7. 169 个 API 全表
 
-> 参数列只列**用户可见**参数（已剔除隐形注入）。`*` 表示有默认值。
+<!-- BEGIN GENERATED:api-index -->
+> 本节由 `tools/gen_api_doc.py` 从 `data/api-registry.json` + `data/api-semantics.json` 生成，**勿手改**。
+> 分组是唯一权威分组（`api-semantics.json` 的 `groups`）。每条 API 的返回结构、选项键、坑，见 [`11-API语义详解.md`](./11-API语义详解.md)。
 
-### 7.1 结果回传（9）
+参数列只列**用户可见**参数（已剔除隐形注入）；`=x` 是默认值。`L` 是 `JSEngine.java` 的行号。
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `error` | setError | o | VOID | 1834 |
-| `getCode` | getResCode | — | STRING | 914 |
-| `setHomeResult` | — | o | VOID | 1538 |
-| `setLastChapterResult` | — | o | VOID | 1501 |
-| `setLastChapterRule` | — | rule | VOID | 2691 |
-| `setPreResult` | — | o | VOID | 1506 |
-| `setResult` | — | o | VOID | 1514 |
-| `setSearchResult` | — | o | VOID | 1547 |
-| `setStrResult` | — | o | VOID | 1453 |
+合计 **169** 个方法、**185** 个 JS 可见名（Java 名 + 净新增 alias；`refresh` 冲突见 §0.2）。
 
-### 7.2 网络请求（20）
+| 组 | 名称 | 数量 |
+|---|---|---|
+| G01 | [结果回传](#g01) | 9 |
+| G02 | [列表项操作](#g02) | 7 |
+| G03 | [网络请求](#g03) | 17 |
+| G04 | [URL 与参数](#g04) | 5 |
+| G05 | [DOM 解析](#g05) | 9 |
+| G06 | [存储变量](#g06) | 15 |
+| G07 | [文件](#g07) | 19 |
+| G08 | [UI 交互](#g08) | 44 |
+| G09 | [加密编码](#g09) | 15 |
+| G10 | [媒体](#g10) | 7 |
+| G11 | [模块加载](#g11) | 9 |
+| G12 | [系统集成](#g12) | 5 |
+| G13 | [文本与文档](#g13) | 5 |
+| G14 | [JS 环境](#g14) | 3 |
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `bf` | batchFetch | params, threadNum | JSON | 1994 |
-| `buildUrl` | — | arg0, arg1 | STRING | 2355 |
-| `ewr` | executeWebRule | url, rule, options | STRING | 2454 |
-| `fc` | fetchCache | c, h, options, v=0 | STRING | 3238 |
-| `fcbw` | fetchCodeByWebView | url, options | STRING | 298 |
-| `fetch` | — | url, options | STRING | 2379 |
-| `fetchCookie` | — | url, options | STRING | 2411 |
-| `fetchPC` | — | url, options | STRING | 2246 |
-| `fetchViaX5` | — | url, options | STRING | 303 |
-| `getFetchViaX5Error` | — | — | STRING | 327 |
-| `getIP` | — | — | STRING | 3252 |
-| `getX5PageHtml` | — | — | STRING | 336 |
-| `ipping` | — | ip, h=3000 | BOOL | 3601 |
-| `isShorthand` | — | u | BOOL | 4124 |
-| `joinUrl` | — | o1, o2 | STRING | 2774 |
-| `post` | — | arg0, arg1, arg2 | STRING | 2340 |
-| `postPC` | — | arg0, arg1, arg2 | STRING | 2350 |
-| `postRequest` | — | arg0, arg1, arg2 | STRING | 2345 |
-| `request` | — | url, options | STRING | 2241 |
-| `startProxyServer` | — | js | STRING | 3568 |
+<a id="g01"></a>
 
-### 7.3 DOM解析（11）
+### 7.1 结果回传（G01，9）
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `_findItem` | — | o | JSON | 1669 |
-| `_findItemsByCls` | — | o | JSON | 1682 |
-| `_pd` | — | o1, o2, o3 | STRING | 2740 |
-| `_pdfa` | — | o1, o2 | JSON | 2751 |
-| `_pdfh` | — | o1, o2 | STRING | 2733 |
-| `_pdfl` | — | o1, o2, o3, o4, o5 | JSON | 2761 |
-| `pd` | parseDom | o1, o2 | STRING | 2723 |
-| `pdfa` | parseDomForArray | o1, o2 | JSON | 2713 |
-| `pdfh` | parseDomForHtml | o1, o2 | STRING | 2706 |
-| `xpa` | xpathArray | html, exp | JSON | 3400 |
-| `xpath` | — | html, exp, type=string | OBJECT | 3379 |
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `getResCode` | `getResCode`、`getCode` | — | STRING | 返回 resCodeMap[CALLBACK_KEY]（页面原始响应体）；键不存在返回 null；脚本结束后该键被移除 | L914 |
+| `setStrResult` | `setStrResult` | o | VOID | o 非 String → showErr(title+'---解析失败！请检查规则')；先移除回调再回调；回调内不能再 setResult | L1453 |
+| `setLastChapterResult` | `setLastChapterResult` | o | VOID | 实现为直接调 setStrResult，语义完全相同 | L1501 |
+| `setPreResult` | `setPreResult` | o | VOID | 仅 home 类有效（MY_TYPE 为 lastChapter/search 直接 return）；action=ARTICLE_LIST_PRE，不移除回调；之后必须再调一次正式 setResult | L1506 |
+| `setResult` | `setResult` | o | VOID | 按 MY_TYPE 分派：lastChapter→setStrResult；search→search 回调；其余→home 回调。裸数组自动包成 {data:[]}；只生效一次（回调后移除）；此前调过 setPreResult 则为追加语义（ARTICLE_LIST_AFTER） | L1514 |
+| `setHomeResult` | `setHomeResult` | o | VOID | MY_TYPE=='search' 走 search 回调，否则走 home 回调；其余同 setResult | L1538 |
+| `setSearchResult` | `setSearchResult` | o | VOID | MY_TYPE=='home' 走 home 回调，否则走 search 回调；其余同 setResult | L1547 |
+| `setError` | `setError`、`error` | o | VOID | 文案 = (title 非空 ? title : '') + '解析失败！'；行号用 MY_PRE_LINE 换算（lineNo - MY_PRE_LINE - 1，仅 sourceName 不含 eval 且差值为正时）；超 2000 字符截断；无回调时改为弹 toast | L1834 |
+| `setLastChapterRule` | `setLastChapterRule` | rule | VOID | 广播 SetPageLastChapterRuleEvent(rule)，由当前页面更新规则的 last_chapter_rule | L2691 |
 
-### 7.4 存储变量（20）
+<a id="g02"></a>
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `addItemAfter` | — | id, o | VOID | 1584 |
-| `addItemBefore` | — | id, o | VOID | 1589 |
-| `cacheCode0` | — | code | VOID | 3439 |
-| `clearItem` | — | key | VOID | 2882 |
-| `clearMyVar` | — | o | VOID | 1019 |
-| `clearPublicItem` | — | key | VOID | 2939 |
-| `clearVar` | — | o | VOID | 1054 |
-| `deleteItem` | — | o | VOID | 1627 |
-| `deleteItemByCls` | — | o | VOID | 1658 |
-| `getItem` | — | key, def | STRING | 2864 |
-| `getMyVar` | — | o, defaultVal | STRING | 979 |
-| `getPublicItem` | — | key, v | STRING | 2921 |
-| `getVar` | — | o, defaultVal | STRING | 950 |
-| `listMyVarKeys` | — | — | JSON | 998 |
-| `putMyVar` | — | o, o2 | VOID | 989 |
-| `putVar` | — | o, o2 | VOID | 1039 |
-| `putVar2` | — | o1, o2 | VOID | 1077 |
-| `setItem` | — | key, v | VOID | 2900 |
-| `setPublicItem` | — | key, v | VOID | 2905 |
-| `updateItem` | — | id, o | VOID | 1556 |
+### 7.2 列表项操作（G02，7）
 
-### 7.5 文件（19）
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `updateItem` | `updateItem` | id, o | VOID | (id, o)：o 为对象 → 按 extra.id 更新；o 为字符串 → 只当锚点 id。接收方是当前已渲染页面，匹配不到则无效；o 类型不对抛「updateItem：格式有误，只支持json」 | L1556 |
+| `addItemAfter` | `addItemAfter` | id, o | VOID | (id, o)：在锚点项之后插入；o 为单个对象或对象数组；id 非字符串抛「addItemAfter：格式有误，请传入ID字符串」 | L1584 |
+| `addItemBefore` | `addItemBefore` | id, o | VOID | 同 addItemAfter，插在锚点项之前 | L1589 |
+| `deleteItem` | `deleteItem` | o | VOID | o 为 id 字符串或 id 数组；类型不对抛异常 | L1627 |
+| `deleteItemByCls` | `deleteItemByCls` | o | VOID | o 为 col_type 名；删除当前列表中该 cls 的全部项；非字符串抛异常 | L1658 |
+| `_findItem` | `_findItem` | o | JSON | o 为项 id；阻塞等当前页面回填匹配项（上限 3 秒）；返回该项的 JSON 字符串，找不到/超时为 'null'（JSON.parse 抛异常） | L1669 |
+| `_findItemsByCls` | `_findItemsByCls` | o | JSON | o 为 cls 名；返回该 cls 全部项的 JSON 数组字符串；无匹配为 'null' 或空数组 | L1682 |
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `closeMe` | — | obj | VOID | 2400 |
-| `copyFiles` | — | p, p2 | Num | 4017 |
-| `createQRCode` | — | text, arg1 | VOID | 3831 |
-| `createQRCodeToFile` | — | text | STRING | 3883 |
-| `decodeImg` | — | t | STRING | 293 |
-| `deleteFile` | — | filePath | VOID | 2585 |
-| `downloadFile` | — | u, p, headers | VOID | 3012 |
-| `exist` | fileExist | path | BOOL | 1926 |
-| `getPath` | — | filePath | STRING | 2554 |
-| `hjImgBatchLoad` | — | u, r | STRING | 345 |
-| `hjImgCacheHit` | — | u | STRING | 358 |
-| `hjImgDecode` | — | t | STRING | 367 |
-| `hjImgLoad` | — | u, r | STRING | 372 |
-| `loadImg` | — | u, r | STRING | 385 |
-| `readFile` | — | filePath, mode=1 | STRING | 2576 |
-| `saveFile` | — | filePath, content, mode=1 | VOID | 2566 |
-| `saveImage` | — | url, path | VOID | 1915 |
-| `writeFile` | — | filePath, content, mode=1 | VOID | 2539 |
-| `writeHexFile` | — | filePath, content | VOID | 2544 |
+<a id="g03"></a>
 
-### 7.6 UI交互（53）
+### 7.3 网络请求（G03，17）
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `back` | — | refreshPage | VOID | 1438 |
-| `backToHome` | — | — | VOID | 1444 |
-| `checkPrivacyPassword` | — | p | BOOL | 3630 |
-| `confirm` | — | ev | VOID | 2161 |
-| `copy` | — | o | VOID | 1904 |
-| `getAppVersion` | — | — | Num | 2983 |
-| `getColTypes` | — | — | JSON | 2994 |
-| `getCpuAbi` | — | — | STRING | 3446 |
-| `getCurrentActivity` | — | — | OBJECT | 3949 |
-| `getEpubChapters` | — | path | JSON | 3474 |
-| `getEpubContent0` | — | path, url | STRING | 3479 |
-| `getEpubMetadata` | — | path | JSON | 3485 |
-| `getHome` | — | url | STRING | 3414 |
-| `getHomeSub` | — | — | JSON | 2813 |
-| `getJsLazyPlugin` | — | — | STRING | 942 |
-| `getJsPlugin` | — | — | STRING | 934 |
-| `getLastRules` | — | c | JSON | 2837 |
-| `getPageTitle` | — | — | STRING | 2681 |
-| `getParam` | — | key, defaultValue | STRING | 924 |
-| `getPastes` | — | — | JSON | 2818 |
-| `getPrivacyPasswordLen` | — | — | Num | 3621 |
-| `getRuleCount` | — | — | STRING | 2859 |
-| `getSearchMode` | — | — | Num | 3451 |
-| `getUaObject` | — | — | STRING | 2784 |
-| `getUrl` | — | — | STRING | 919 |
-| `hasHomeSub` | — | url | BOOL | 2792 |
-| `hideLoading` | — | — | VOID | 1072 |
-| `isLogin` | — | — | BOOL | 2999 |
-| `listen` | addListener | event, listener | VOID | 1525 |
-| `log` | — | o | VOID | 1475 |
-| `openAppIntent` | — | p, a, param | BOOL | 3760 |
-| `parsePaste` | — | url | STRING | 2823 |
-| `publishRule` | — | c | VOID | 3741 |
-| `refresh` | refreshPage | scrollTop | VOID | 1419 |
-| `refresh` | setPageReverse | reverse | VOID | 3735 |
-| `refreshReadData` | — | p | VOID | 4053 |
-| `refreshVideoSource` | — | url, headers | VOID | 1401 |
-| `refreshVideoUrl` | — | c, r | VOID | 3719 |
-| `refreshX5Desc` | — | desc | VOID | 1414 |
-| `refreshX5WebView` | — | url | VOID | 1396 |
-| `registerTask` | — | id, time=10000, js | VOID | 3535 |
-| `searchContains` | — | text, key, ignoreCase | BOOL | 3468 |
-| `setPageParams` | — | t | VOID | 2696 |
-| `setPagePicUrl` | — | title | VOID | 2686 |
-| `setPageTitle` | — | title | VOID | 2676 |
-| `setSearchMode` | — | mode=0 | VOID | 3456 |
-| `shareDirectory` | — | p, p2 | VOID | 3966 |
-| `sharePaste` | — | content, paste | STRING | 2828 |
-| `showLoading` | — | o | VOID | 1062 |
-| `showSelectOptions` | — | ev | VOID | 2171 |
-| `startQRScanPage` | — | — | VOID | 3908 |
-| `toast` | — | str | VOID | 1427 |
-| `unRegisterTask` | — | id | VOID | 3559 |
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 '' | L298 |
+| `fetchViaX5` | `fetchViaX5`、`fetchViaX5` | url, options | STRING | 同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 '' | L303 |
+| `getFetchViaX5Error` | `getFetchViaX5Error`、`getFetchViaX5Error` | — | STRING | 返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 '' | L327 |
+| `getX5PageHtml` | `getX5PageHtml`、`getX5PageHtml` | — | STRING | 返回最近一次成功取到的页面 HTML；从未取过为 '' | L336 |
+| `getCookie` | `getCookie` | o | STRING | OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 '' | L974 |
+| `batchFetch` | `batchFetch`、`bf` | params, threadNum | JSON | params=[{url, options}]；threadNum 在 8.83 被忽略，并发固定 min(16,n)；结果严格按入参顺序；失败/超时项为 null；超时 n/16*10+10 秒后取消剩余 | L1994 |
+| `request` | `request` | url, options | STRING | = fetch，另给 headers 补默认移动端 UA（仅当未显式给 User-Agent） | L2241 |
+| `fetchPC` | `fetchPC` | url, options | STRING | = request，但注入 PC UA | L2246 |
+| `post` | `post` | arg0, arg1, arg2 | STRING | post(url, options)：options.body 非 String 时对象转表单串/JSON；强制 method=POST；移动端 UA；与 postRequest 逐字相同 | L2340 |
+| `postRequest` | `postRequest` | arg0, arg1, arg2 | STRING | 8.83 与 post 完全相同（返回响应体字符串） | L2345 |
+| `postPC` | `postPC` | arg0, arg1, arg2 | STRING | = post，但注入 PC UA | L2350 |
+| `fetch` | `fetch` | url, options | STRING | fetch(url, options)：hiker:// 系地址先走本地处理（hiker://files、hiker://page、hiker://assets），否则发 HTTP 请求并返回响应体；选项见 opts；任何异常吞成空串 '' | L2379 |
+| `fetchCookie` | `fetchCookie` | url, options | STRING | headers 缺 Cookie 时填哨兵 #noCookie#；强制 withHeaders；返回响应头里 set-cookie 数组的 JSON 字符串；无 cookie 返回 '' | L2411 |
+| `executeWebRule` | `executeWebRule`、`ewr` | url, rule, options | STRING | (url, rule, options)：隐藏 WebView 加载 url，页面内轮询 eval(rule)（≤120 次）取非空结果；timeout 仅 1000–30000ms 生效否则 30s；超时/异常返回 '' | L2454 |
+| `getIP` | `getIP` | — | STRING | 本机局域网 IP（会话建立时刷新；可能为 '0.0.0.0'） | L3252 |
+| `startProxyServer` | `startProxyServer` | js | STRING | js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启 | L3568 |
+| `ipping` | `ipping` | ip, h=3000 | BOOL | (ip, h=3000)：isReachable 语义，可达 true，异常 false | L3601 |
 
-### 7.7 加密编码（14）
+<a id="g04"></a>
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `aesDecode` | — | o1, o2 | STRING | 1143 |
-| `aesEncode` | — | o1, o2 | STRING | 1165 |
-| `base64Decode` | — | o1 | STRING | 1125 |
-| `base64Encode` | — | o1 | STRING | 1134 |
-| `decodeStr` | — | o1, o2=UTF-8 | STRING | 1093 |
-| `encodeStr` | — | o1, o2=UTF-8 | STRING | 1109 |
-| `getCryptoJS` | — | — | STRING | 1156 |
-| `hexToBase64` | — | c | STRING | 3184 |
-| `hexToBytes` | — | c | OBJECT | 3176 |
-| `justTestSign` | — | appId, devId, userId | STRING | 3516 |
-| `md5` | — | c | STRING | 3369 |
-| `rsaDecrypt` | — | encryptBase64Data, key, options | STRING | 1291 |
-| `rsaEncrypt` | — | data, key, options | STRING | 1182 |
-| `toCorrectJSONString` | — | text | STRING | 3933 |
+### 7.4 URL 与参数（G04，5）
 
-### 7.8 媒体（7）
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `getUrl` | `getUrl` | — | STRING | 原样返回注入的 MY_URL | L919 |
+| `getParam` | `getParam` | key, defaultValue | STRING | (key, defaultValue, url=MY_URL)：只解析 URL 的 query；命中返回还原冲突字符后的值，否则返回 defaultValue | L924 |
+| `buildUrl` | `buildUrl` | arg0, arg1 | STRING | (baseUrl, params)：params 须为对象，拼成 k=v&k=v（值非字符串 JSON 化，值里的 & 换成全角 ＆＆）；不做 URL 编码；base 含 ? 用 & 连接 | L2355 |
+| `joinUrl` | `joinUrl` | o1, o2 | STRING | (base, rel)：标准相对解析；base 为空串返回 rel；base 非法（非 http 协议等）返回 base | L2774 |
+| `getHome` | `getHome` | url | STRING | (url=MY_URL)：scheme + '://' + 可注册根主域（如 https://a.b.example.com → https://example.com）；url 与 MY_URL 都空返回 '' | L3414 |
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `bcm` | batchCacheM3u8 | params | JSON | 2326 |
-| `cacheM3u8` | — | url, options, fileName=a | STRING | 2312 |
-| `fixM3u8` | — | url, content | STRING | 2321 |
-| `initChaquopy` | — | u | VOID | 4101 |
-| `isVideoOrMusic` | — | u | BOOL | 4093 |
-| `png2Ts` | — | c, headers | VOID | 3694 |
-| `proxyClearM3u8` | — | u, h, r | STRING | 4061 |
+<a id="g05"></a>
 
-### 7.9 模块加载（9）
+### 7.5 DOM 解析（G05，9）
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `be` | batchExecute | tasks, listener0, success=0 | VOID | 2027 |
-| `evalPrivateJS` | — | c | OBJECT | 3168 |
-| `findJavaClass` | — | p, c, so | OBJECT | 3103 |
-| `getPrivateJS` | — | c | STRING | 3374 |
-| `loadJavaClass` | — | p, c, so | OBJECT | 3076 |
-| `rc` | requireCache | c, h, options, v=0 | OBJECT | 3208 |
-| `require` | — | c, options, v=0 | OBJECT | 3193 |
-| `requireDownload` | — | u, p, headers | VOID | 3004 |
-| `syncExecute` | — | task | OBJECT | 2007 |
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `parseDomForHtml` | `parseDomForHtml`、`pdfh` | o1, o2 | STRING | (html, rule)：旧版 Jsoup 语法（&& 分段、:eq/:lt、Text.、urljoin、Attr 等末段指令），base 传空串（相对链接不补全）；入参非字符串返回 '' | L2706 |
+| `parseDomForArray` | `parseDomForArray`、`pdfa` | o1, o2 | JSON | (html, rule)：返回命中节点 outerHTML 字符串数组的 JSON 串；命中 0 个为 '[]'；入参非字符串返回 ''（此时 JSON.parse 抛异常，规则依赖该行为） | L2713 |
+| `parseDom` | `parseDom`、`pd` | o1, o2 | STRING | (html, rule, url=MY_URL)：同 parseDomForHtml，但第三参参与相对链接补全 | L2723 |
+| `_pdfh` | `_pdfh` | o1, o2 | STRING | (html, rule)：新版语法（&& 链、空格子级、:eq/负索引、-- 排除、非末段自动 :eq(0)）；无 base | L2733 |
+| `_pd` | `_pd` | o1, o2, o3 | STRING | 同 _pdfh，第三参须显式给出才补全 URL | L2740 |
+| `_pdfa` | `_pdfa` | o1, o2 | JSON | (html, rule)：新版语法的列表版，返回 outerHTML 数组 JSON 串；空命中 '[]' | L2751 |
+| `_pdfl` | `_pdfl` | o1, o2, o3, o4, o5 | JSON | (html, listRule, titleRule, urlRule, base)：每项输出「标题$链接」；空命中 '[]' | L2761 |
+| `xpath` | `xpath` | html, exp, type=string | OBJECT | (html, exp, type='string')：type 为 node/nodeset/number/boolean 时按对应类型返回，其余按字符串 | L3379 |
+| `xpathArray` | `xpathArray`、`xpa` | html, exp | JSON | (html, exp)：NODESET 逐个取节点值组成数组；元素节点为 null（仅对属性/text() 表达式有意义） | L3400 |
 
-### 7.10 系统集成（5）
+<a id="g06"></a>
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `addWebProxyRule` | — | c | VOID | 3667 |
-| `buildWebDav` | — | url, user, pwd | OBJECT | 3426 |
-| `refreshWebProxyRule` | — | — | VOID | 3689 |
-| `registerDNS` | — | options | VOID | 3494 |
-| `removeWebProxyRule` | — | c | VOID | 3680 |
+### 7.6 存储变量（G06，15）
 
-### 7.11 其他（2）
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `getVar` | `getVar` | o, defaultVal | STRING | (key, defaultVal='')：读进程内 varMap；key 非字符串返回 defaultVal | L950 |
+| `getMyVar` | `getMyVar` | o, defaultVal | STRING | (key, defaultVal)：key 拼成「<规则标题>@」+key 后走 getVar；key 非字符串返回 ''（不是 defaultVal） | L979 |
+| `putMyVar` | `putMyVar` | o, o2 | VOID | (key, value)：写 varMap；值非字符串 JSON 化；进程内，不持久 | L989 |
+| `listMyVarKeys` | `listMyVarKeys` | — | JSON | varMap 中以「<规则标题>@」开头的键，去掉前缀后的 JSON 数组 | L998 |
+| `clearMyVar` | `clearMyVar` | o | VOID | 移除 varMap 中「<规则标题>@」+key | L1019 |
+| `putVar` | `putVar` | o, o2 | VOID | (key, value) 或 ({key, value})：值非字符串自动 JSON 化；形态不符静默忽略 | L1039 |
+| `clearVar` | `clearVar` | o | VOID | 移除 key；非字符串忽略 | L1054 |
+| `putVar2` | `putVar2` | o1, o2 | VOID | (key, value)：值非字符串自动 JSON 化；key 为空串直接返回 | L1077 |
+| `getItem` | `getItem` | key, def | STRING | (key, def)：读当前规则 storage（JSON 对象，持久）；key 不存在返回 def；规则记录不存在返回 ''（不是 def）；值只能是字符串 | L2864 |
+| `clearItem` | `clearItem` | key | VOID | 从当前规则 storage 移除 key；不存在静默成功 | L2882 |
+| `setItem` | `setItem` | key, v | VOID | (key, v)：写当前规则 storage；整份 >1MB 或单值/键 >512KB 抛异常；规则不存在静默不写 | L2900 |
+| `setPublicItem` | `setPublicItem` | key, v | VOID | (key, v)：全局 JSON 文件整体读改写；无大小限制 | L2905 |
+| `getPublicItem` | `getPublicItem` | key, v | STRING | (key, def)：键不存在返回 def | L2921 |
+| `clearPublicItem` | `clearPublicItem` | key | VOID | 移除 key；不存在静默成功 | L2939 |
+| `cacheCode0` | `cacheCode0` | code | VOID | code 非空时广播 CacheCode(code) 事件，缓存 JS 代码 | L3439 |
 
-| JS 名 | Java 方法 | 可见参数 | 返回 | 行号 |
-|---|---|---|---|---|
-| `deleteCache` | — | c=-1 | VOID | 3198 |
-| `getCookie` | — | o | STRING | 974 |
+<a id="g07"></a>
+
+### 7.7 文件（G07，19）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `decodeImg` | `decodeImg` | t | STRING | (t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常 | L293 |
+| `hjImgBatchLoad` | `hjImgBatchLoad` | u, r | STRING | (u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串 | L345 |
+| `hjImgCacheHit` | `hjImgCacheHit` | u | STRING | (u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 '' | L358 |
+| `hjImgDecode` | `hjImgDecode` | t | STRING | 与 decodeImg 逐字节等价 | L367 |
+| `hjImgLoad` | `hjImgLoad` | u, r | STRING | (u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 '' | L372 |
+| `loadImg` | `loadImg` | u, r | STRING | 函数体与 hjImgLoad 完全相同 | L385 |
+| `saveImage` | `saveImage` | url, path | VOID | (url, path)：下载图片写到 getFilePath(path)；无完成/失败回调 | L1915 |
+| `fileExist` | `fileExist`、`exist` | path | BOOL | (path)：path 不含分隔符时检查 <root>/rules/files/<规则标题>/<path>；否则按 getFilePath 解析后判断存在 | L1926 |
+| `closeMe` | `closeMe` | obj | VOID | (obj)：obj 是 fetch({inputStream:true}) 返回的流对象时关闭它；其它类型静默忽略 | L2400 |
+| `writeFile` | `writeFile` | filePath, content, mode=1 | VOID | (filePath, content, mode=1)：明文写（覆盖）；黑名单扩展名 .zip/.db/.apk/.mp4/.png/.jpg 与 /backup/ 路径静默拦截 | L2539 |
+| `writeHexFile` | `writeHexFile` | filePath, content | VOID | (filePath, hexContent)：hex 转字节写二进制；hex 非法静默不写 | L2544 |
+| `getPath` | `getPath` | filePath | STRING | hiker://files/x → 'file://<root>/x'；file://x → 'file://x'；其它原样拼 file://；不检查存在 | L2554 |
+| `saveFile` | `saveFile` | filePath, content, mode=1 | VOID | (filePath, content, mode=1)：hiker://files/ 前缀或含分隔符 → 明文直写；纯文件名 → 写 <root>/rules/files/<规则标题>/<名>，mode==1 时 AES 加密（密钥存规则 storage 的 'i--' 键，首次自动生成） | L2566 |
+| `readFile` | `readFile` | filePath, mode=1 | STRING | (filePath, mode=1)：含分隔符 → 明文读；纯文件名 → 读规则目录同名文件，mode==1 时 AES 解密；不存在/黑名单返回 '' | L2576 |
+| `deleteFile` | `deleteFile` | filePath | VOID | (filePath)：删 getFilePath(filePath)，并且总是再删规则目录下的同名文件（存在才删） | L2585 |
+| `downloadFile` | `downloadFile` | u, p, headers | VOID | (u, p, headers)：同步下载到 getFilePath(p)；hiker://files/ 或 file:// 源直接本地复制；失败抛「下载文件失败：…」 | L3012 |
+| `createQRCode` | `createQRCode` | text, arg1 | VOID | (text, direct=true)：true 且 text 非空 → 直接生成二维码弹窗展示；false 或 text 为空 → 先弹输入框再生成 | L3831 |
+| `createQRCodeToFile` | `createQRCodeToFile` | text | STRING | (text)：生成二维码写临时目录 <时间戳>.jpeg，返回 'file://<路径>'；内容空/失败返回 'toast://…' | L3883 |
+| `copyFiles` | `copyFiles` | p, p2 | Num | (p, p2)：源 = MY_DIR 目录下的 p（不是绝对路径）；文件返回 1，目录递归复制返回条目数，失败 0；p2 以 / 结尾自动补源文件名 | L4017 |
+
+<a id="g08"></a>
+
+### 7.8 UI 交互（G08，44）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `showLoading` | `showLoading` | o | VOID | (text)：200ms 节流；text 非字符串不显示 | L1062 |
+| `hideLoading` | `hideLoading` | — | VOID | 无条件关闭加载框 | L1072 |
+| `refreshX5WebView` | `refreshX5WebView` | url | VOID | (url)：通知当前页内嵌 WebView 跳到 url | L1396 |
+| `refreshVideoSource` | `refreshVideoSource` | url, headers | VOID | (url, headers)：通知播放器换源；headers 非对象时按空处理 | L1401 |
+| `refreshX5Desc` | `refreshX5Desc` | desc | VOID | (desc)：刷新内嵌网页的描述/高度区域 | L1414 |
+| `refreshPage` | `refreshPage`、`refresh` | scrollTop | VOID | (scrollTop=true)：200ms 节流；参数只按布尔处理（非布尔一律 true），表示刷新后是否回顶 | L1419 |
+| `toast` | `toast` | str | VOID | (str)：200ms 节流；只接受字符串 | L1427 |
+| `back` | `back` | refreshPage | VOID | (refreshPage=true)：关闭当前页；布尔表示返回时是否刷新上一页（非布尔一律 true） | L1438 |
+| `backToHome` | `backToHome` | — | VOID | 回到小程序首页 | L1444 |
+| `log` | `log` | o | VOID | (o)：非字符串 JSON 化；格式「HH:mm:ss.SSS: [规则标题: ]内容」；仅调试日志开关开启时生效；保留最近 10000 条 | L1475 |
+| `addListener` | `addListener`、`listen` | event, listener | VOID | (event, listener)：两个参数都必须是字符串；把（事件名, JS 代码串）登记到当前页面会话，可重复登记；不是全局事件总线 | L1525 |
+| `copy` | `copy` | o | VOID | (text)：200ms 节流；空串/'undefined' 忽略 | L1904 |
+| `confirm` | `confirm` | ev | VOID | ev={title, content, confirm, cancel}：title/content 非空才弹；点确认/取消后分别执行对应 JS 代码串，返回值按 URL 打开（空/'hiker://empty' 不跳转） | L2161 |
+| `showSelectOptions` | `showSelectOptions` | ev | VOID | ev={title, options, options2, js, col=3, selectedIndex, bottom}：弹选项列表；选中第 i 项后执行 getMyRule + MY_INDEX=i + ev.js（input=选中文本），返回值按 URL 打开 | L2171 |
+| `setPageTitle` | `setPageTitle` | title | VOID | (title)：广播 SetPageTitleEvent，所有前台页面更新标题；同脚本内 getPageTitle 立即可见 | L2676 |
+| `getPageTitle` | `getPageTitle` | — | STRING | 返回当前页标题；标题为 null 时返回字符串 'null' | L2681 |
+| `setPagePicUrl` | `setPagePicUrl` | title | VOID | (picUrl)：广播 SetPagePicEvent，页面更新收藏/历史记录的封面 | L2686 |
+| `setPageParams` | `setPageParams` | t | VOID | (t)：对象则 JSON 化，否则 toString；广播 SetPageParamsEvent 更新当前页参数 | L2696 |
+| `getUaObject` | `getUaObject` | — | STRING | 返回 JSON 串 {mobileUa, pcUa}；mobileUa 可被用户设置覆盖，默认值原文见 constants | L2784 |
+| `hasHomeSub` | `hasHomeSub` | url | BOOL | (url)：订阅记录里存在 url 完全相同的条目则 true | L2792 |
+| `getHomeSub` | `getHomeSub` | — | JSON | 订阅记录数组 JSON（title/url 等）；无订阅为 '[]' | L2813 |
+| `getPastes` | `getPastes` | — | JSON | 返回当前可用的云剪贴板名称数组（运行时连通性探测决定） | L2818 |
+| `parsePaste` | `parsePaste` | url | STRING | (url)：先切掉「小程序：」/「插件：」尾巴，再匹配导入器解析；返回规则文本或 'error:…'（找不到/地址为空） | L2823 |
+| `sharePaste` | `sharePaste` | content, paste | STRING | (content, paste='')：paste 缺省取第一个可用云剪贴板；HTTP 上传，返回分享链接或 'error:…' | L2828 |
+| `getLastRules` | `getLastRules` | c | JSON | (c=12)：按最近使用时间倒序的规则数组（不含内置首页规则），c≤0 不限条数；c 类型不对返回 '[]' | L2837 |
+| `getRuleCount` | `getRuleCount` | — | STRING | 规则总数的十进制字符串（不是数字） | L2859 |
+| `getAppVersion` | `getAppVersion` | — | Num | versionCode 整数（构建号，不是版本名换算）；失败 0 | L2983 |
+| `getColTypes` | `getColTypes` | — | JSON | 返回 55 个 col_type 名的数组（57 个常量剔除 header、footer，声明序；完整列表见 constants.colTypesExported） | L2994 |
+| `isLogin` | `isLogin` | — | BOOL | 恒返回 true（8.83 即如此，不做任何判断） | L2999 |
+| `getCpuAbi` | `getCpuAbi` | — | STRING | 当前进程 ABI，如 arm64-v8a | L3446 |
+| `getSearchMode` | `getSearchMode` | — | Num | 全局搜索模式 0/1（Num） | L3451 |
+| `setSearchMode` | `setSearchMode` | mode=0 | VOID | (mode=0)：只接受 0/1，其它一律存 0 | L3456 |
+| `registerTask` | `registerTask` | id, time=10000, js | VOID | (id, time=10000, js)：周期任务，每 time 毫秒执行一次（下限 500）；js 为代码串，以 input=id 执行；JS 抛异常则任务被移除；仅内存不持久 | L3535 |
+| `unRegisterTask` | `unRegisterTask` | id | VOID | (id)：移除该 id 的任务 | L3559 |
+| `getPrivacyPasswordLen` | `getPrivacyPasswordLen` | — | Num | 隐私密码长度；未设置返回 0 | L3621 |
+| `checkPrivacyPassword` | `checkPrivacyPassword` | p | BOOL | (p)：与设置的隐私密码比对；成功则置「隐私模式已解锁」并关闭标题为「秘密空间」的页面；p 等于生物识别占位串时恒 false | L3630 |
+| `refreshVideoUrl` | `refreshVideoUrl` | c, r | VOID | (c, r=true)：通知播放页刷新播放数据/换源；无播放页时静默丢弃 | L3719 |
+| `setPageReverse` | `setPageReverse`、`refresh` | reverse | VOID | (reverse=true)：广播 OnReversePageEvent，列表页倒序显示；非布尔一律 true。它的 alias `refresh` 覆盖了 refreshPage 的同名 alias | L3735 |
+| `publishRule` | `publishRule` | c | VOID | (c)：确认框 → 执行用户配置的「提交云仓库 JS」（注入 MY_RULE=c、MY_ACCOUNT、MY_PASSWORD）；返回串含 success/成功/完成 即成功并 toast | L3741 |
+| `openAppIntent` | `openAppIntent` | p, a, param | BOOL | (包名, 组件类名, param)：action 固定 VIEW；param.intentData→setData，其余 putExtra；先弹确认框（≤1 分钟）；未安装/异常/拒绝返回 false | L3760 |
+| `startQRScanPage` | `startQRScanPage` | — | VOID | 拉起扫码页；无相机权限 toast「没有相机权限！」；已在扫码页则直接返回；扫码结果不经本 API 返回 | L3908 |
+| `getCurrentActivity` | `getCurrentActivity` | — | OBJECT | 返回页面上下文对象：Android 上是通向真实 FlutterActivity 的反射代理，其余平台是同签名 shim；规则据此调 runOnUiThread/finish 等 | L3949 |
+| `shareDirectory` | `shareDirectory` | p, p2 | VOID | (dir, zipName='')：把目录一级文件打成 _cache/<目录名>.hk合集.zip 后系统分享 | L3966 |
+| `refreshReadData` | `refreshReadData` | p | VOID | (p)：p 为 CommonReadPageData 结构对象，通知阅读页刷新正文；字段名不匹配抛异常 | L4053 |
+
+<a id="g09"></a>
+
+### 7.9 加密编码（G09，15）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `decodeStr` | `decodeStr` | o1, o2=UTF-8 | STRING | (o1, o2='UTF-8')：URL 解码；先把孤立 % 补成 %25、+ 换成 %2B（即不把 + 当空格）；charset 非法返回原串；参数非字符串返回 '' | L1093 |
+| `encodeStr` | `encodeStr` | o1, o2=UTF-8 | STRING | (o1, o2='UTF-8')：URL 编码；charset 为空/UTF-8/'*' 时原样返回（默认参数下是恒等），其它 charset 才编码（空格变 +） | L1109 |
+| `base64Decode` | `base64Decode` | o1 | STRING | (s)：标准 base64 解码为字符串；非法 base64 抛异常；非字符串返回 '' | L1125 |
+| `base64Encode` | `base64Encode` | o1 | STRING | (s)：UTF-8 字节 → 不换行的标准 base64；非字符串返回 '' | L1134 |
+| `aesDecode` | `aesDecode` | o1, o2 | STRING | (key, base64 密文)：AES/ECB/PKCS5Padding，key 右补 '0' 到 32 字节；解密失败返回 null；参数非字符串返回 '' | L1143 |
+| `getCryptoJS` | `getCryptoJS` | — | STRING | 返回 assets 里 aes.js（CryptoJS）的源码文本 | L1156 |
+| `aesEncode` | `aesEncode` | o1, o2 | STRING | (key, 明文)：同上算法，返回 base64 密文；失败返回 null；参数非字符串返回 '' | L1165 |
+| `rsaEncrypt` | `rsaEncrypt` | data, key, options | STRING | (data, key, options)：options={config, type, long, block}，默认 RSA/ECB/PKCS1Padding、type=1（公钥）；key 为裸 base64 DER（X509 公钥/PKCS8 私钥）；结果 base64；type 非法/异常返回 '' | L1182 |
+| `rsaDecrypt` | `rsaDecrypt` | encryptBase64Data, key, options | STRING | (base64 密文, key, options)：同上；type=2 私钥解密、type=1 公钥解密，其它返回 '' | L1291 |
+| `evalPrivateJS` | `evalPrivateJS` | c | OBJECT | (c)：用固定密钥 hk6666666109 解密出 JS 源码并在调用方作用域求值，返回求值结果；解密失败得 undefined | L3168 |
+| `hexToBytes` | `hexToBytes` | c | OBJECT | (hex)：返回 JS Uint8Array；遇到非 hex 字符截断；奇数长度丢弃最后一字符 | L3176 |
+| `hexToBase64` | `hexToBase64` | c | STRING | (hex)：hex → 字节 → 标准 base64；奇数长度/非法字符抛异常 | L3184 |
+| `md5` | `md5` | c | STRING | (s)：32 位小写 hex；参数非字符串抛异常 | L3369 |
+| `getPrivateJS` | `getPrivateJS` | c | STRING | (c)：用固定密钥 hk6666666109 加密文本并返回（作者侧工具，与 evalPrivateJS 配对） | L3374 |
+| `justTestSign` | `justTestSign` | appId, devId, userId | STRING | (appId, devId, userId)：对「appId:devId:userId:0」做 SHA256withECDSA（密钥首次生成后持久保存）；返回 <r\|\|s 128 位 hex> + '01##04' + 公钥 SPKI DER hex | L3516 |
+
+<a id="g10"></a>
+
+### 7.10 媒体（G10，7）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `cacheM3u8` | `cacheM3u8` | url, options, fileName=a | STRING | (url, options, fileName='a')：非 m3u8 链接原样返回；抓取索引，含 #EXT 才写入 _cache/<fileName>（fileName 为空或 'a' 时用 md5(url).m3u8）；返回 'file://<路径>##<原 url>'；只缓存索引，不下载分片 | L2312 |
+| `fixM3u8` | `fixM3u8` | url, content | STRING | (url, content)：纯文本处理，把分片行与 EXT-X-KEY/EXT-X-MAP 的 URI 补成绝对地址；url 非法抛异常 | L2321 |
+| `batchCacheM3u8` | `batchCacheM3u8`、`bcm` | params | JSON | params=[{url, options}]：并发 min(16,n) 逐项 cacheM3u8（fileName=md5(url)+下标）；超时 n/16*10+10 秒后取消剩余；返回 JSON 数组串，未完成为 null | L2326 |
+| `png2Ts` | `png2Ts` | c, headers | VOID | (c, headers)：c 为图片 URL 或本地路径；PNG 跳过 8 字节头、BMP 跳过 14 字节头，其余字节写成同名 .ts 并返回路径；非 PNG/BMP 原样返回；会先清空 _cache 目录 | L3694 |
+| `proxyClearM3u8` | `proxyClearM3u8` | u, h, r | STRING | (u, h, r)：h={headers\|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 '' | L4061 |
+| `isVideoOrMusic` | `isVideoOrMusic` | u | BOOL | (u)：按 UrlDetector 规则表判定是否视频或音乐（见 notes 的 9 步顺序） | L4093 |
+| `initChaquopy` | `initChaquopy` | u | VOID | (u)：把 u 指向的 apk 复制为 <root>/chaquopy.apk 并把其 assets 挂进宿主；8.83 只做这两步，不启动 Python；异常被吞 | L4101 |
+
+<a id="g11"></a>
+
+### 7.11 模块加载（G11，9）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `syncExecute` | `syncExecute` | task | OBJECT | ({func, param})：同步执行 func(param) 并原样返回其结果；无超时；func 缺失抛异常 | L2007 |
+| `batchExecute` | `batchExecute`、`be` | tasks, listener0, success=0 | VOID | tasks=[{func, param, id}], listener={func, param}, success=0：每任务结束调 listener(param, id, error, result)（成功失败都调）；listener 返回 'break' 或成功数达标则跳过剩余；阻塞到全部结束 | L2027 |
+| `requireDownload` | `requireDownload` | u, p, headers | VOID | (u, p, headers)：目标已存在则跳过，否则等同 downloadFile | L3004 |
+| `loadJavaClass` | `loadJavaClass` | p, c, so | OBJECT | (p, c, so)：p 必须是本地 dex/jar 路径（http 开头直接返回 null）；c 缺省为 p；首次需授权弹窗（≤1 分钟，结果持久化）；返回类实例（无零参构造则返回类对象）；拒绝/超时返回 null | L3076 |
+| `findJavaClass` | `findJavaClass` | p, c, so | OBJECT | 参数与授权流程同 loadJavaClass（共用授权记录），但返回类对象本身，不实例化 | L3103 |
+| `require` | `require` | c, options, v=0 | OBJECT | (c, options, v=0)：c 须为 http(s)、hiker://files/、hiker://page/<标题>、hiker://assets/ 或 file://（相对路径抛异常）；缓存 <root>/libs/md5(url).js，仅当缓存版本 < v 才重拉；响应体是 HTML/XML 时保留旧缓存；在调用方作用域求值并返回结果；失败抛「获取远程依赖失败：…」 | L3193 |
+| `deleteCache` | `deleteCache` | c=-1 | VOID | (c='-1')：'-1' 清当前规则登记的全部依赖缓存；c 为 http 地址时删该地址缓存（先留 .bak）；非 http 抛异常 | L3198 |
+| `requireCache` | `requireCache`、`rc` | c, h, options, v=0 | OBJECT | (c, h=24, options, v=0)：与 require 相同，另按 h 小时过期（非数字默认 24）；c 须 http 开头 | L3208 |
+| `fetchCache` | `fetchCache`、`fc` | c, h, options, v=0 | STRING | (c, h, options, v)：与 requireCache 同一套下载与缓存逻辑，但直接返回依赖源码字符串（不执行）；失败抛「获取远程依赖失败：…」 | L3238 |
+
+<a id="g12"></a>
+
+### 7.12 系统集成（G12，5）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `buildWebDav` | `buildWebDav` | url, user, pwd | OBJECT | (url, user, pwd)：返回 holder 对象，方法 list()→文件列表 JSON、download(name, path)→bool、upload(name, filePath)、child(name)→holder、makeDir(name)→holder、delete(name)；全部同步阻塞 | L3426 |
+| `registerDNS` | `registerDNS` | options | VOID | options={域名: DoH 地址}（值须为字符串）；先授权弹窗（≤1 分钟），同意后登记；对 host 精确或后缀匹配的请求改用该 DoH 解析；只影响小程序自己的 HTTP 链路 | L3494 |
+| `addWebProxyRule` | `addWebProxyRule` | c | VOID | c={name, match, replace, force, requestHeaders, responseHeaders}（name、match 必填）：同名替换并落盘；用于网页资源替换/改请求响应头/重定向 | L3667 |
+| `removeWebProxyRule` | `removeWebProxyRule` | c | VOID | (name)：按名删除并落盘；无同名不报错 | L3680 |
+| `refreshWebProxyRule` | `refreshWebProxyRule` | — | VOID | 从磁盘重读规则文件覆盖内存规则 | L3689 |
+
+<a id="g13"></a>
+
+### 7.13 文本与文档（G13，5）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `searchContains` | `searchContains` | text, key, ignoreCase | BOOL | (text, key, ignoreCase)：text 空 false；key 空 true；key 按空格切分，多词要求按顺序依次出现（有序子串） | L3468 |
+| `getEpubChapters` | `getEpubChapters` | path | JSON | (path)：章节表，每项 {title, url, index, startFragmentId, endFragmentId, nextUrl}；按 path 缓存 | L3474 |
+| `getEpubContent0` | `getEpubContent0` | path, url | STRING | (path, url)：url 对应章节的 HTML（outerHtml）；与下一章首段重复时只返回上半部分；找不到返回 '' | L3479 |
+| `getEpubMetadata` | `getEpubMetadata` | path | JSON | (path)：元数据 JSON（title/creator 等 dublin core 字段）；无元数据返回 'null' | L3485 |
+| `toCorrectJSONString` | `toCorrectJSONString` | text | STRING | (text)：容错解析对象文本后规范化输出；只接受对象（数组文本解析失败）；失败返回字面量 'null' | L3933 |
+
+<a id="g14"></a>
+
+### 7.14 JS 环境（G14，3）
+
+| Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
+|---|---|---|---|---|---|
+| `getJsPlugin` | `getJsPlugin` | — | STRING | 返回 Hikerurl.js 全文（首次读取后缓存） | L934 |
+| `getJsLazyPlugin` | `getJsLazyPlugin` | — | STRING | 返回 plugin.js 全文 | L942 |
+| `isShorthand` | `isShorthand` | u | BOOL | u 是函数且为箭头函数/方法简写时 true；传字符串恒 false | L4124 |
+
+<!-- END GENERATED:api-index -->
 
 ---
 
@@ -554,90 +840,137 @@ private String appendLineVar(String str) {
 | `String` 方法 `fontcolor` | 颜色混排 | 宿主 String 原型注入 |
 | `requirejs` (CommonJS) | 模块加载 | 实现简易 CommonJS（见 §9） |
 
-## 9. CommonJS 模块系统（`requirejs`）
+## 9. 两条模块加载链路：`requirejs`（CommonJS）与 `require`（Java API）
+
+JS 里有两个名字很像、语义完全不同的东西，必须分开实现：
+
+| | `requirejs(name)` | `require(url, options, v)` |
+|---|---|---|
+| 是什么 | Rhino 的 CommonJS 加载器（`initRequire`） | `@JSAnnotation` API（[`11`](./11-API语义详解.md#api-require)） |
+| 执行方式 | 模块作用域，`module.exports` / `exports` | 把拉到的源码在**调用方作用域**求值，返回求值结果 |
+| 缓存 | `StrongCachingModuleScriptProvider`，首次加载后**全局生效** | `<root>/libs/md5(url).js` + `md5(url).json`；仅当缓存版本 `< v` 才重拉 |
+| 远程 URL | 由 `UrlModuleSourceProvider` 下载 | 由 `fetch` 链路下载，并登记到该规则的 `require.json` |
+
+**`plugin.js` 把两者接了起来**（`plugin.js` L376–391；求值 `plugin.js` 之后才生效）：
 
 ```js
-// 读取 <root>/libs/<name>.js
-let {test} = requirejs('http://x/t.js');   // 远程（先下载再加载）
-require('hiker://page/getHeaders')            // 子页面当模块
+requirejs('名字')        // 以 http 开头 → 模块名取 md5(url)，并先用 fetchCache(url, -1) 预取，再交给原生 requirejs
+require('名字')          // 参数不含 '://' → 转给 requirejs(名字)：按模块名找 <root>/libs/
+require('http://…')      // 含 '://' → 走 Java 的 require（在调用方作用域求值）
+require('hiker://page/x')// 同上：把该子页面的规则当源码求值
 ```
 
-**语义**：
-- 模块根目录 = `<root>/libs/`
-- 首次加载后进入 `StrongCachingModuleScriptProvider` 缓存，**全局生效**
-- 远程 URL 由 `UrlModuleSourceProvider` 负责下载
-- `module.exports` / `exports` 标准 CommonJS
+所以规则里常见的 `require('某库名')` 找的是 `<root>/libs/某库名.js` 这个 CommonJS 模块；`$.require(path, importParam)`（见 §10）则是 `$` 工具在它之上再包的一层（`Module` 类，`$.exports`）。
 
-> 复刻实现可用任意 JS 引擎自带的模块系统，但必须支持「URL 作为模块名」。
+> 复刻要求：两条链路都要有。只有 ES Module 的引擎需要自己写 CommonJS 加载器，并支持「URL / 路径作模块名」。
 
 ## 10. `$` 工具（assets/Hikerurl.js）
 
-每次脚本执行都会 `eval(getJsPlugin())`，注入全局 `$`：
+`getMyRule(rule)` 的末尾 `eval(getJsPlugin())` 注入全局 `$`。`Hikerurl.js` 共 721 行，对外面如下（从源码逐项数出）：
 
-| API | 作用 |
+| 部分 | 成员 | 行 |
+|---|---|---|
+| `$` 静态方法（8） | `toString` `require` `importRequire` `type` `dateFormat` `stringify` `log` `extend` | L238–353 |
+| `$.fn` 实例方法（10） | `b64` `rule` `lazyRule` `x5Rule` `input` `confirm` `x5Lazy` `webLazy` `select` `image` | L452–508 |
+| `$` 静态属性 | `hiker` `exports` `inputParam` | L366 |
+| 模块系统 | `Module` 类 + `require(modulePath, importParam, headers, time)`、`getScript`、`isJsCode`、`goPreRule` | L56–235、L406 |
+| `Function.prototype.toString` 补丁 | 让 `$().rule(fn)` 能拿到箭头函数源码；**加载期就调用 API `isShorthand`** | L8–30 |
+| JS 增强补丁 | `Array.prototype` 的 `includes / find / findIndex / flat / flatMap / at`；`String.prototype` 的 `padEnd / trimStart / trimEnd / at`；`Promise.prototype.finally`；`structuredClone`；`__qjsEnh` | L528–664 |
+| 图片 / 加密桥 | `__imgProxy` `__imgProxySpec` `__imgProxyReady` `__fetchBytes` `__toDataUri` `__crypt` `__cryptReady`（Java 类 `com.juyue.qjs.ImgProxy` / `Crypto` 不在 8.83 core 里，走的是回退分支） | L666–715 |
+
+实例方法的输出格式（`$.fn`，L452–508；`(…)(…)` 表示 `(函数源码)(参数…)`，参数用 `$.stringify` 序列化）：
+
+| 写法 | 结果 |
 |---|---|
-| `$.toString(fn, ...args)` | 函数 → 立即执行字符串
-| `$.stringify(obj)` | 对象/函数 → 字符串 |
-| `$.require(path, importParam)` | 取模块 `$.exports`（闭包隔离） |
-| `$.type(x)` / `$.dateFormat(d, fmt)` / `$.log(...)` | 类型 / 日期 / 日志 |
-| `$.hiker` / `$.exports` | 顶层作用域访问 / 模块导出 |
-| `$(url).rule(fn, args)` | 生成 `url@rule=js:(...)()` |
-| `$(url).lazyRule(fn, args)` | 生成 `url@lazyRule=.js:(...)()` |
-| `$(url).x5Rule(fn)` / `.webLazy()` / `.x5LazyRule()` / `.b64()` | 生成对应 scheme 链接 |
-| `$(default, hint).input(fn)` / `$(hint).confirm(fn)` / `$.select()` | 弹窗 |
+| `$(url).rule(fn, ...args)` | `url@rule=js:(…)(…)`；构造时给了第二个参数就用它代替 `js:` 段 |
+| `$(url).lazyRule(fn, ...args)` | `url@lazyRule=` + 第二个构造参数 + `.js:(…)(…)` |
+| `$(url).x5Rule(fn, ...args)` | `x5WebView://javascript:var input=<url 的 JSON>;(…)(…)`（`url` 为空串时没有前缀） |
+| `$(url).x5Lazy(fn, ...args)` / `.webLazy(...)` | `x5Rule://<url>@(…)(…)` / `webRule://<url>@(…)(…)` |
+| `$(value, hint).input(fn, ...args)` | `input://` + `{"value":…,"hint":…,"js":"…"}` |
+| `$(text).confirm(fn, ...args)` | `confirm://<text>.js:(…)(…)` |
+| `$(options, col, title, selectedIndex).select(fn, ...args)` | `select://` + `{"title":…,"selectedIndex":…,"options":[…],"col":n,"js":"…"}` |
+| `$(url, headers).image(fn, ...args)` | `<url>` +（`@headers={…}`）+ `@js=$.hiker.MY_TITLE = <规则标题>;(…)(…)` |
+| `$(url).b64(quote)` | 切换「把 js 段包成 base64」，返回自身供链式调用 |
 
-> 真实规则里 `$()` 使用率极高（38 条样本中 100% 出现）。**不复刻 `$` 等于大部分规则不可用。**
+**Java 互操作点只有 4 处**（换宿主时只需要补这几处的等价物）：L57 / L147 `com.example.hikerview.ui.rules.service.require.RequireUtils.generateRequireMap`（`$.require` 的依赖登记，**加载期即执行**）；L283 `java.text.SimpleDateFormat`（`$.dateFormat`）；L321 / L326 `java.util.Date` 与 `java.lang.String.format`（`$.log`）；L668–675 `loadCls(...)`。
+
+> 用户提供的 12 条真实规则里，`$.require` 出现 121 次、`$().lazyRule` 73 次、`$.toString` 34 次、`$.exports` 22 次。**`$` 工具应当原样内置**，不要重写「精简版」——没写进文档的细节正是规则依赖的行为。
 
 ## 11. `plugin.js`（运行时增强）
 
-`eval(getJsLazyPlugin())` 注入：
+`getMyRule(rule)` 的末尾 `eval(getJsLazyPlugin())` 注入。本仓库核对的 `plugin.js` 是 **`8.83-safe10` 变体**（文末 `__HIKER_SAFE_BUILD__ = '8.83-safe10'`），共 893 行，导出 **33 个**全局（按 `windows.X = …` 逐项数出）：
 
-| 扩展 | 内容 |
+```
+MY_NAME  __HIKER_ENGINE__  __HIKER_SAFE_BOOTSTRAPPED__  __HIKER_SAFE_BUILD__
+initConfig  config  config0  console  http  safeApi  captcha  window0  storage0  globalMap0
+convertBase64Image  findItem  findItemsByCls  addListener  confirm  cacheCode
+requirejs  require  getEpubContent  findReachableIP
+clearM3u8Ad  clearM3u8AdLazy  convertM3u8WithPngProxy  cacheM3u8WithPngProxy
+isPageReversed  getRule  getReadContentData  loadReadContentPage  isFromHistoryPage
+```
+
+几组要知道的细节：
+
+| 导出 | 说明 |
 |---|---|
-| `MY_NAME` | `"海阔视界"` |
-| `console.log/info/error/debug/warn` | 映射到 `log` |
-| `config` / `initConfig(obj)` | 基于 `getMyVar("initConfig")` 的持久配置对象 |
+| `MY_NAME` | `'海阔视界'`（规则会拿它判断宿主） |
+| `console.log/info/warn/error/debug` | 映射到 `log` |
+| `config` / `initConfig(obj)` / `config0` | `initConfig(obj)`：读 `getMyVar('initConfig')` 里的配置，用 `obj` 覆盖后写回并赋给 `config`；`config` 是懒加载 getter，`config0` 是它的缓存。**注意它落在内存变量里，不持久**（[`01`](./01-架构与运行时.md) §3.3） |
 | `http` | 链式请求：`http.fetch(url,{}).headers({}).success(cb).error(cb).start()` |
 | `MY_RULE.title` 覆盖 | 若 `_displayName` 存在，`MY_RULE.title` 改为显示名，原值存 `MY_RULE._title` |
+| `findItem` / `findItemsByCls` | 对 Java API `_findItem` / `_findItemsByCls` 的 **JS 包装**（无下划线的版本只在这里出现） |
+| `requirejs` / `require` | 对两条模块加载链路的包装，见 §9 |
+| `cacheCode(fn)` | 传函数时用 `$.toString` 转成源码再交给 `cacheCode0` |
+| `getEpubContent(path, c)` | `getEpubContent0` 的包装：去掉 div、段落转 `<br>`、图片地址追加 `?pid=` |
+| `window0` | **只有 `btoa` / `atob`** 两个方法：浏览器 `window` 的 base64 能力的纯 JS 模拟（L168–308） |
+| `storage0` | 存储类 API 的**对象版**封装：值自动 JSON 序列化 / 反序列化。覆盖 `getItem/setItem`、`getPublicItem/setPublicItem`、`getVar/putVar/hasVar/clearVar`、`getMyVar/putMyVar/hasMyVar/clearMyVar`（L310–568）。后端仍是各自原来的后端 |
+| `globalMap0` | `getVar/putVar/hasVar/clearVar`、`getMyVar/putMyVar/hasMyVar/clearMyVar`，建在作用域里的 Java `_globalMap`（`HashMap`）之上：进程级共享（L569 起） |
+| `__HIKER_ENGINE__` 等 | 自描述标记（`'rhino+java-power'`）；规则若据此走 Java 互操作路径，在别的宿主上会失败 |
+
+**Java 互操作点（3 处）**：L241–247（`java.io.File`、`JavaImporter`、`Packages`、`java.lang.System.currentTimeMillis()`，在 `convertBase64Image` 里）；L530–534（`instanceof java.lang.String / Double / Boolean`，在 `get0` 里）；`_globalMap`（Java `HashMap`，由运行时放进作用域）。
 
 
 ---
 
 ## 12. 深度附录（自动生成细节）
 
-> 以下内容由 `tools/parse_jsengine.py` 自动解析 JSEngine.java 生成，与 §7 主表互为校验。主表已逐条核对行号（169/169 一致）。
+> 本节的表格由 `tools/gen_api_doc.py` 从 `data/api-registry.json` + `data/api-semantics.json` 生成（标记块内勿手改），
+> 与 §7 同源。§7 的分组与附录的分组是同一份（`api-semantics.json` 的 `groups`）。
 
-#### 5.3 隐形注入参数使用频次
+<!-- BEGIN GENERATED:stats -->
+#### 隐形注入参数使用频次
 
-| 注入键 | 注入目标 | 使用次数 |
-|---|---|---|
-| `ruleTitleKey` | `MY_TICKET` | 27 |
-| `ruleKey` | `MY_RULE` | 17 |
-| `callbackKey` | `CALLBACK_KEY` | 9 |
-| `evalKey` | `eval` | 6 |
-| `urlKey` | `MY_URL` | 4 |
-| `typeKey` | `MY_TYPE` | 4 |
-| `dirKey` | `MY_DIR` | 1 |
-
-#### 5.4 带默认值的参数
-
-| JS 名 | 参数 | 默认值 | 生成语句 |
+| 注入键 | 注入目标 | 出现次数 | 强制覆盖？ |
 |---|---|---|---|
-| `decodeStr` | `o2` | `"UTF-8"` | `paramN = paramN \|\| "UTF-8"` |
-| `encodeStr` | `o2` | `"UTF-8"` | `paramN = paramN \|\| "UTF-8"` |
-| `be` | `success` | `0` | `paramN = paramN != null ? paramN : 0` |
-| `cacheM3u8` | `fileName` | `"a"` | `paramN = paramN \|\| "a"` |
-| `writeFile` | `mode` | `1` | `paramN = paramN != null ? paramN : 1` |
-| `saveFile` | `mode` | `1` | `paramN = paramN != null ? paramN : 1` |
-| `readFile` | `mode` | `1` | `paramN = paramN != null ? paramN : 1` |
-| `require` | `v` | `0` | `paramN = paramN != null ? paramN : 0` |
-| `deleteCache` | `c` | `"-1"` | `paramN = paramN \|\| "-1"` |
-| `rc` | `v` | `0` | `paramN = paramN != null ? paramN : 0` |
-| `fc` | `v` | `0` | `paramN = paramN != null ? paramN : 0` |
-| `xpath` | `type` | `"string"` | `paramN = paramN \|\| "string"` |
-| `setSearchMode` | `mode` | `0` | `paramN = paramN != null ? paramN : 0` |
-| `registerTask` | `time` | `10000` | `paramN = paramN != null ? paramN : 10000` |
-| `ipping` | `h` | `3000` | `paramN = paramN != null ? paramN : 3000` |
+| `ruleTitleKey` | MY_TICKET | 27 | 是 |
+| `ruleKey` | MY_RULE | 17 | 是 |
+| `callbackKey` | CALLBACK_KEY | 9 | 是 |
+| `evalKey` | eval | 6 | 是 |
+| `urlKey` | MY_URL（`paramN || MY_URL` 兜底） | 4 | 否（`||` 兜底） |
+| `typeKey` | MY_TYPE | 4 | 是 |
+| `dirKey` | MY_DIR（`paramN || MY_DIR` 兜底） | 1 | 否（`||` 兜底） |
+
+#### 带默认值的参数
+
+| API | 参数 | 默认值 | 生成的语句 |
+|---|---|---|---|
+| `decodeStr` | `o2` | `UTF-8` | `param1 = param1 \|\| "UTF-8"` |
+| `encodeStr` | `o2` | `UTF-8` | `param1 = param1 \|\| "UTF-8"` |
+| `batchExecute` | `success` | `0` | `param2 = param2 != null ? param2 : 0` |
+| `cacheM3u8` | `fileName` | `a` | `param2 = param2 \|\| "a"` |
+| `writeFile` | `mode` | `1` | `param2 = param2 != null ? param2 : 1` |
+| `saveFile` | `mode` | `1` | `param2 = param2 != null ? param2 : 1` |
+| `readFile` | `mode` | `1` | `param1 = param1 != null ? param1 : 1` |
+| `require` | `v` | `0` | `param2 = param2 != null ? param2 : 0` |
+| `deleteCache` | `c` | `-1` | `param0 = param0 \|\| "-1"` |
+| `requireCache` | `v` | `0` | `param3 = param3 != null ? param3 : 0` |
+| `fetchCache` | `v` | `0` | `param3 = param3 != null ? param3 : 0` |
+| `xpath` | `type` | `string` | `param2 = param2 \|\| "string"` |
+| `setSearchMode` | `mode` | `0` | `param0 = param0 != null ? param0 : 0` |
+| `registerTask` | `time` | `10000` | `param1 = param1 != null ? param1 : 10000` |
+| `ipping` | `h` | `3000` | `param1 = param1 != null ? param1 : 3000` |
+
+<!-- END GENERATED:stats -->
 
 > 注意上面这批参数里，`success`/`mode`/`v`/`c`/`filePath` 等若同时是注入位，默认值不会生效（注入语句先执行）。实际发生叠加的只有 `success`（`be`，配合 `ruleKey` 注入，`success` 本身不是注入键，所以正常生效）。
 
@@ -670,7 +1003,7 @@ require('hiker://page/getHeaders')            // 子页面当模块
 | `requireCache` | `rc` |  |
 | `fetchCache` | `fc` |  |
 | `xpathArray` | `xpa` |  |
-| `setPageReverse` | `refresh` | **与 `setPageReverse` 冲突** |
+| `setPageReverse` | `refresh` | **与 `refreshPage` 冲突** |
 
 ---
 
@@ -724,7 +1057,7 @@ var refresh = setPageReverse;   // 后者覆盖前者
 
 #### 7.4 无同名不同签名的 JS 表面重载
 
-除 `refresh` 冲突外，168 个 JS 名互不重复（169 个 Java 名去重后 169 个，加上 16 个净新增 alias 名共 185 个可见名，其中 `refresh` 撞名导致 1 个丢失）——这套 API 刻意避开了「一个名字多种行为」的设计。需要多态时采用**新名字 + 后缀**策略（如 `setResult` / `setHomeResult` / `setSearchResult` / `setPreResult` / `setLastChapterResult`，以及 `pd` / `_pd` / `pdfh` / `_pdfh` 的「带下划线 = 底层版」约定）。
+除 `refresh` 冲突外，168 个 JS 名互不重复（169 个方法对应 169 个互不相同的 Java 名；`refresh` 这个 alias 被声明两次、后者生效，所以 alias 净新增 16 个名字；169 + 16 = 185 个可见名）——这套 API 刻意避开了「一个名字多种行为」的设计。需要多态时采用**新名字 + 后缀**策略（如 `setResult` / `setHomeResult` / `setSearchResult` / `setPreResult` / `setLastChapterResult`，以及 `pd` / `_pd` / `pdfh` / `_pdfh` 的「带下划线 = 底层版」约定）。
 
 ---
 
@@ -741,355 +1074,380 @@ var refresh = setPageReverse;   // 后者覆盖前者
 
 ---
 
-#### 附录 A：全量注册表（按源码行号顺序，机读友好）
+<!-- BEGIN GENERATED:registry-by-line -->
+#### 附录 A：全量注册表（按源码行号）
 
-列含义：`#` 序号、`JS 名`、`Java 名`、`Ret`（ReturnType）、`参数(位置顺序, ↑=注入)`、`JS 实参`（去掉强制注入后的个数）、`组`、`行`。
+列含义：`#` 序号、Java 名、JS 可见名、返回类型、可见参数（已剔除隐形注入）、组、行。
 
-| # | JS 名 | Java 名 | Ret | 参数 | 位置 | JS 实参 | 必传 | 组 | 行 |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | `decodeImg` | `decodeImg` | STRING | `t` | 1 | 1 | 1 | 媒体 | 293 |
-| 2 | `fcbw` | `fetchCodeByWebView` | STRING | `url, options` | 2 | 2 | 2 | 网络请求 | 298 |
-| 3 | `fetchViaX5` | `fetchViaX5` | STRING | `url, options` | 2 | 2 | 2 | 网络请求 | 303 |
-| 4 | `getFetchViaX5Error` | `getFetchViaX5Error` | STRING | `—` | 0 | 0 | 0 | 网络请求 | 327 |
-| 5 | `getX5PageHtml` | `getX5PageHtml` | STRING | `—` | 0 | 0 | 0 | 网络请求 | 336 |
-| 6 | `hjImgBatchLoad` | `hjImgBatchLoad` | STRING | `u, r` | 2 | 2 | 2 | 文件 | 345 |
-| 7 | `hjImgCacheHit` | `hjImgCacheHit` | STRING | `u` | 1 | 1 | 1 | 文件 | 358 |
-| 8 | `hjImgDecode` | `hjImgDecode` | STRING | `t` | 1 | 1 | 1 | 媒体 | 367 |
-| 9 | `hjImgLoad` | `hjImgLoad` | STRING | `u, r` | 2 | 2 | 2 | 文件 | 372 |
-| 10 | `loadImg` | `loadImg` | STRING | `u, r` | 2 | 2 | 2 | 文件 | 385 |
-| 11 | `getCode` | `getResCode` | STRING | `callbackKey↑` | 1 | 0 | 0 | 存储 | 914 |
-| 12 | `getUrl` | `getUrl` | STRING | `urlKey↑?` | 1 | 1 | 0 | 网络请求 | 919 |
-| 13 | `getParam` | `getParam` | STRING | `key, defaultValue, urlKey↑?` | 3 | 3 | 2 | 网络请求 | 924 |
-| 14 | `getJsPlugin` | `getJsPlugin` | STRING | `—` | 0 | 0 | 0 | 系统集成 | 934 |
-| 15 | `getJsLazyPlugin` | `getJsLazyPlugin` | STRING | `—` | 0 | 0 | 0 | 系统集成 | 942 |
-| 16 | `getVar` | `getVar` | STRING | `o, defaultVal` | 2 | 2 | 2 | 存储 | 950 |
-| 17 | `getCookie` | `getCookie` | STRING | `o` | 1 | 1 | 1 | 网络请求 | 974 |
-| 18 | `getMyVar` | `getMyVar` | STRING | `o, defaultVal, ruleTitleKey↑` | 3 | 2 | 2 | 存储 | 979 |
-| 19 | `putMyVar` | `putMyVar` | VOID | `o, o2, ruleTitleKey↑` | 3 | 2 | 2 | 存储 | 989 |
-| 20 | `listMyVarKeys` | `listMyVarKeys` | JSON | `ruleTitleKey↑` | 1 | 0 | 0 | 存储 | 998 |
-| 21 | `clearMyVar` | `clearMyVar` | VOID | `o, ruleTitleKey↑` | 2 | 1 | 1 | 存储 | 1019 |
-| 22 | `putVar` | `putVar` | VOID | `o, o2` | 2 | 2 | 2 | 存储 | 1039 |
-| 23 | `clearVar` | `clearVar` | VOID | `o` | 1 | 1 | 1 | 存储 | 1054 |
-| 24 | `showLoading` | `showLoading` | VOID | `o, ruleTitleKey↑` | 2 | 1 | 1 | UI交互 | 1062 |
-| 25 | `hideLoading` | `hideLoading` | VOID | `—` | 0 | 0 | 0 | UI交互 | 1072 |
-| 26 | `putVar2` | `putVar2` | VOID | `o1, o2` | 2 | 2 | 2 | 存储 | 1077 |
-| 27 | `decodeStr` | `decodeStr` | STRING | `o1, o2="UTF-8"` | 2 | 2 | 1 | 加密编码 | 1093 |
-| 28 | `encodeStr` | `encodeStr` | STRING | `o1, o2="UTF-8"` | 2 | 2 | 1 | 加密编码 | 1109 |
-| 29 | `base64Decode` | `base64Decode` | STRING | `o1` | 1 | 1 | 1 | 加密编码 | 1125 |
-| 30 | `base64Encode` | `base64Encode` | STRING | `o1` | 1 | 1 | 1 | 加密编码 | 1134 |
-| 31 | `aesDecode` | `aesDecode` | STRING | `o1, o2` | 2 | 2 | 2 | 加密编码 | 1143 |
-| 32 | `getCryptoJS` | `getCryptoJS` | STRING | `—` | 0 | 0 | 0 | 加密编码 | 1156 |
-| 33 | `aesEncode` | `aesEncode` | STRING | `o1, o2` | 2 | 2 | 2 | 加密编码 | 1165 |
-| 34 | `rsaEncrypt` | `rsaEncrypt` | STRING | `data, key, options` | 3 | 3 | 3 | 加密编码 | 1182 |
-| 35 | `rsaDecrypt` | `rsaDecrypt` | STRING | `encryptBase64Data, key, options` | 3 | 3 | 3 | 加密编码 | 1291 |
-| 36 | `refreshX5WebView` | `refreshX5WebView` | VOID | `url` | 1 | 1 | 1 | 网络请求 | 1396 |
-| 37 | `refreshVideoSource` | `refreshVideoSource` | VOID | `url, headers` | 2 | 2 | 2 | UI交互 | 1401 |
-| 38 | `refreshX5Desc` | `refreshX5Desc` | VOID | `desc` | 1 | 1 | 1 | 网络请求 | 1414 |
-| 39 | `refresh` | `refreshPage` | VOID | `scrollTop, ruleTitleKey↑` | 2 | 1 | 1 | UI交互 | 1419 |
-| 40 | `toast` | `toast` | VOID | `str, ruleTitleKey↑` | 2 | 1 | 1 | UI交互 | 1427 |
-| 41 | `back` | `back` | VOID | `refreshPage` | 1 | 1 | 1 | UI交互 | 1438 |
-| 42 | `backToHome` | `backToHome` | VOID | `—` | 0 | 0 | 0 | UI交互 | 1444 |
-| 43 | `setStrResult` | `setStrResult` | VOID | `o, callbackKey↑, ruleKey↑` | 3 | 1 | 1 | 结果回传 | 1453 |
-| 44 | `log` | `log` | VOID | `o, ruleKey↑` | 2 | 1 | 1 | 结果回传 | 1475 |
-| 45 | `setLastChapterResult` | `setLastChapterResult` | VOID | `o, callbackKey↑, ruleKey↑` | 3 | 1 | 1 | 结果回传 | 1501 |
-| 46 | `setPreResult` | `setPreResult` | VOID | `o, callbackKey↑, ruleKey↑, typeKey↑` | 4 | 1 | 1 | 结果回传 | 1506 |
-| 47 | `setResult` | `setResult` | VOID | `o, callbackKey↑, ruleKey↑, typeKey↑` | 4 | 1 | 1 | 结果回传 | 1514 |
-| 48 | `listen` | `addListener` | VOID | `event, listener, callbackKey↑` | 3 | 2 | 2 | 结果回传 | 1525 |
-| 49 | `setHomeResult` | `setHomeResult` | VOID | `o, callbackKey↑, ruleKey↑, typeKey↑` | 4 | 1 | 1 | 结果回传 | 1538 |
-| 50 | `setSearchResult` | `setSearchResult` | VOID | `o, callbackKey↑, ruleKey↑, typeKey↑` | 4 | 1 | 1 | 结果回传 | 1547 |
-| 51 | `updateItem` | `updateItem` | VOID | `id, o` | 2 | 2 | 2 | 结果回传 | 1556 |
-| 52 | `addItemAfter` | `addItemAfter` | VOID | `id, o` | 2 | 2 | 2 | 结果回传 | 1584 |
-| 53 | `addItemBefore` | `addItemBefore` | VOID | `id, o` | 2 | 2 | 2 | 结果回传 | 1589 |
-| 54 | `deleteItem` | `deleteItem` | VOID | `o, ruleKey↑` | 2 | 1 | 1 | 结果回传 | 1627 |
-| 55 | `deleteItemByCls` | `deleteItemByCls` | VOID | `o` | 1 | 1 | 1 | 结果回传 | 1658 |
-| 56 | `_findItem` | `_findItem` | JSON | `o` | 1 | 1 | 1 | 结果回传 | 1669 |
-| 57 | `_findItemsByCls` | `_findItemsByCls` | JSON | `o` | 1 | 1 | 1 | 结果回传 | 1682 |
-| 58 | `error` | `setError` | VOID | `o, callbackKey↑, ruleKey↑, evalKey↑` | 4 | 1 | 1 | 结果回传 | 1834 |
-| 59 | `copy` | `copy` | VOID | `o, ruleTitleKey↑` | 2 | 1 | 1 | UI交互 | 1904 |
-| 60 | `saveImage` | `saveImage` | VOID | `url, path` | 2 | 2 | 2 | 文件 | 1915 |
-| 61 | `exist` | `fileExist` | BOOL | `path, ruleTitleKey↑` | 2 | 1 | 1 | 文件 | 1926 |
-| 62 | `bf` | `batchFetch` | JSON | `params, threadNum, ruleKey↑` | 3 | 2 | 2 | 网络请求 | 1994 |
-| 63 | `syncExecute` | `syncExecute` | OBJECT | `task` | 1 | 1 | 1 | 网络请求 | 2007 |
-| 64 | `be` | `batchExecute` | VOID | `tasks, listener0, success=0, ruleKey↑` | 4 | 3 | 2 | 网络请求 | 2027 |
-| 65 | `confirm` | `confirm` | VOID | `ev, ruleTitleKey↑` | 2 | 1 | 1 | UI交互 | 2161 |
-| 66 | `showSelectOptions` | `showSelectOptions` | VOID | `ev, ruleTitleKey↑` | 2 | 1 | 1 | UI交互 | 2171 |
-| 67 | `request` | `request` | STRING | `url, options, ruleKey↑` | 3 | 2 | 2 | 网络请求 | 2241 |
-| 68 | `fetchPC` | `fetchPC` | STRING | `url, options, ruleKey↑` | 3 | 2 | 2 | 网络请求 | 2246 |
-| 69 | `cacheM3u8` | `cacheM3u8` | STRING | `url, options, fileName="a", ruleKey↑` | 4 | 3 | 2 | 媒体 | 2312 |
-| 70 | `fixM3u8` | `fixM3u8` | STRING | `url, content` | 2 | 2 | 2 | 媒体 | 2321 |
-| 71 | `bcm` | `batchCacheM3u8` | JSON | `params, ruleKey↑` | 2 | 1 | 1 | 媒体 | 2326 |
-| 72 | `post` | `post` | STRING | `arg0, arg1, arg2` | 3 | 3 | 3 | 网络请求 | 2340 |
-| 73 | `postRequest` | `postRequest` | STRING | `arg0, arg1, arg2` | 3 | 3 | 3 | 网络请求 | 2345 |
-| 74 | `postPC` | `postPC` | STRING | `arg0, arg1, arg2` | 3 | 3 | 3 | 网络请求 | 2350 |
-| 75 | `buildUrl` | `buildUrl` | STRING | `arg0, arg1` | 2 | 2 | 2 | 网络请求 | 2355 |
-| 76 | `fetch` | `fetch` | STRING | `url, options, ruleKey↑` | 3 | 2 | 2 | 网络请求 | 2379 |
-| 77 | `closeMe` | `closeMe` | VOID | `obj` | 1 | 1 | 1 | UI交互 | 2400 |
-| 78 | `fetchCookie` | `fetchCookie` | STRING | `url, options, ruleKey↑` | 3 | 2 | 2 | 网络请求 | 2411 |
-| 79 | `ewr` | `executeWebRule` | STRING | `url, rule, options` | 3 | 3 | 3 | 网络请求 | 2454 |
-| 80 | `writeFile` | `writeFile` | VOID | `filePath, content, mode=1` | 3 | 3 | 2 | 文件 | 2539 |
-| 81 | `writeHexFile` | `writeHexFile` | VOID | `filePath, content` | 2 | 2 | 2 | 文件 | 2544 |
-| 82 | `getPath` | `getPath` | STRING | `filePath` | 1 | 1 | 1 | 文件 | 2554 |
-| 83 | `saveFile` | `saveFile` | VOID | `filePath, content, mode=1, ruleTitleKey↑` | 4 | 3 | 2 | 文件 | 2566 |
-| 84 | `readFile` | `readFile` | STRING | `filePath, mode=1, ruleTitleKey↑` | 3 | 2 | 1 | 文件 | 2576 |
-| 85 | `deleteFile` | `deleteFile` | VOID | `filePath, ruleTitleKey↑` | 2 | 1 | 1 | 文件 | 2585 |
-| 86 | `setPageTitle` | `setPageTitle` | VOID | `title` | 1 | 1 | 1 | UI交互 | 2676 |
-| 87 | `getPageTitle` | `getPageTitle` | STRING | `—` | 0 | 0 | 0 | UI交互 | 2681 |
-| 88 | `setPagePicUrl` | `setPagePicUrl` | VOID | `title` | 1 | 1 | 1 | UI交互 | 2686 |
-| 89 | `setLastChapterRule` | `setLastChapterRule` | VOID | `rule` | 1 | 1 | 1 | UI交互 | 2691 |
-| 90 | `setPageParams` | `setPageParams` | VOID | `t` | 1 | 1 | 1 | UI交互 | 2696 |
-| 91 | `pdfh` | `parseDomForHtml` | STRING | `o1, o2` | 2 | 2 | 2 | 解析 | 2706 |
-| 92 | `pdfa` | `parseDomForArray` | JSON | `o1, o2` | 2 | 2 | 2 | 解析 | 2713 |
-| 93 | `pd` | `parseDom` | STRING | `o1, o2, urlKey↑?` | 3 | 3 | 2 | 解析 | 2723 |
-| 94 | `_pdfh` | `_pdfh` | STRING | `o1, o2` | 2 | 2 | 2 | 解析 | 2733 |
-| 95 | `_pd` | `_pd` | STRING | `o1, o2, o3` | 3 | 3 | 3 | 解析 | 2740 |
-| 96 | `_pdfa` | `_pdfa` | JSON | `o1, o2` | 2 | 2 | 2 | 解析 | 2751 |
-| 97 | `_pdfl` | `_pdfl` | JSON | `o1, o2, o3, o4, o5` | 5 | 5 | 5 | 解析 | 2761 |
-| 98 | `joinUrl` | `joinUrl` | STRING | `o1, o2` | 2 | 2 | 2 | 解析 | 2774 |
-| 99 | `getUaObject` | `getUaObject` | STRING | `—` | 0 | 0 | 0 | 解析 | 2784 |
-| 100 | `hasHomeSub` | `hasHomeSub` | BOOL | `url` | 1 | 1 | 1 | 存储 | 2792 |
-| 101 | `getHomeSub` | `getHomeSub` | JSON | `—` | 0 | 0 | 0 | 存储 | 2813 |
-| 102 | `getPastes` | `getPastes` | JSON | `—` | 0 | 0 | 0 | 存储 | 2818 |
-| 103 | `parsePaste` | `parsePaste` | STRING | `url` | 1 | 1 | 1 | 存储 | 2823 |
-| 104 | `sharePaste` | `sharePaste` | STRING | `content, paste` | 2 | 2 | 2 | 存储 | 2828 |
-| 105 | `getLastRules` | `getLastRules` | JSON | `c` | 1 | 1 | 1 | 存储 | 2837 |
-| 106 | `getRuleCount` | `getRuleCount` | STRING | `—` | 0 | 0 | 0 | 存储 | 2859 |
-| 107 | `getItem` | `getItem` | STRING | `key, def, ruleTitleKey↑` | 3 | 2 | 2 | 存储 | 2864 |
-| 108 | `clearItem` | `clearItem` | VOID | `key, ruleTitleKey↑` | 2 | 1 | 1 | 存储 | 2882 |
-| 109 | `setItem` | `setItem` | VOID | `key, v, ruleTitleKey↑` | 3 | 2 | 2 | 存储 | 2900 |
-| 110 | `setPublicItem` | `setPublicItem` | VOID | `key, v` | 2 | 2 | 2 | 存储 | 2905 |
-| 111 | `getPublicItem` | `getPublicItem` | STRING | `key, v` | 2 | 2 | 2 | 存储 | 2921 |
-| 112 | `clearPublicItem` | `clearPublicItem` | VOID | `key` | 1 | 1 | 1 | 存储 | 2939 |
-| 113 | `getAppVersion` | `getAppVersion` | Num | `—` | 0 | 0 | 0 | 系统集成 | 2983 |
-| 114 | `getColTypes` | `getColTypes` | JSON | `—` | 0 | 0 | 0 | 系统集成 | 2994 |
-| 115 | `isLogin` | `isLogin` | BOOL | `—` | 0 | 0 | 0 | 系统集成 | 2999 |
-| 116 | `requireDownload` | `requireDownload` | VOID | `u, p, headers` | 3 | 3 | 3 | 文件 | 3004 |
-| 117 | `downloadFile` | `downloadFile` | VOID | `u, p, headers` | 3 | 3 | 3 | 文件 | 3012 |
-| 118 | `loadJavaClass` | `loadJavaClass` | OBJECT | `p, c, so, ruleTitleKey↑` | 4 | 3 | 3 | 模块加载 | 3076 |
-| 119 | `findJavaClass` | `findJavaClass` | OBJECT | `p, c, so, ruleTitleKey↑` | 4 | 3 | 3 | 模块加载 | 3103 |
-| 120 | `evalPrivateJS` | `evalPrivateJS` | OBJECT | `c, evalKey↑` | 2 | 1 | 1 | 加密编码 | 3168 |
-| 121 | `hexToBytes` | `hexToBytes` | OBJECT | `c, evalKey↑` | 2 | 1 | 1 | 加密编码 | 3176 |
-| 122 | `hexToBase64` | `hexToBase64` | STRING | `c` | 1 | 1 | 1 | 加密编码 | 3184 |
-| 123 | `require` | `require` | OBJECT | `c, options, v=0, ruleTitleKey↑, evalKey↑` | 5 | 3 | 2 | 模块加载 | 3193 |
-| 124 | `deleteCache` | `deleteCache` | VOID | `c="-1", ruleTitleKey↑` | 2 | 1 | 0 | 模块加载 | 3198 |
-| 125 | `rc` | `requireCache` | OBJECT | `c, h, options, v=0, ruleTitleKey↑, evalKey↑` | 6 | 4 | 3 | 模块加载 | 3208 |
-| 126 | `fc` | `fetchCache` | STRING | `c, h, options, v=0, ruleTitleKey↑, evalKey↑` | 6 | 4 | 3 | 模块加载 | 3238 |
-| 127 | `getIP` | `getIP` | STRING | `—` | 0 | 0 | 0 | 网络请求 | 3252 |
-| 128 | `md5` | `md5` | STRING | `c` | 1 | 1 | 1 | 加密编码 | 3369 |
-| 129 | `getPrivateJS` | `getPrivateJS` | STRING | `c` | 1 | 1 | 1 | 加密编码 | 3374 |
-| 130 | `xpath` | `xpath` | OBJECT | `html, exp, type="string"` | 3 | 3 | 2 | 解析 | 3379 |
-| 131 | `xpa` | `xpathArray` | JSON | `html, exp` | 2 | 2 | 2 | 解析 | 3400 |
-| 132 | `getHome` | `getHome` | STRING | `url, urlKey↑?` | 2 | 2 | 1 | 网络请求 | 3414 |
-| 133 | `buildWebDav` | `buildWebDav` | OBJECT | `url, user, pwd` | 3 | 3 | 3 | 模块加载 | 3426 |
-| 134 | `cacheCode0` | `cacheCode0` | VOID | `code` | 1 | 1 | 1 | 存储 | 3439 |
-| 135 | `getCpuAbi` | `getCpuAbi` | STRING | `—` | 0 | 0 | 0 | 系统集成 | 3446 |
-| 136 | `getSearchMode` | `getSearchMode` | Num | `—` | 0 | 0 | 0 | 系统集成 | 3451 |
-| 137 | `setSearchMode` | `setSearchMode` | VOID | `mode=0` | 1 | 1 | 0 | 系统集成 | 3456 |
-| 138 | `searchContains` | `searchContains` | BOOL | `text, key, ignoreCase` | 3 | 3 | 3 | 解析 | 3468 |
-| 139 | `getEpubChapters` | `getEpubChapters` | JSON | `path` | 1 | 1 | 1 | 解析 | 3474 |
-| 140 | `getEpubContent0` | `getEpubContent0` | STRING | `path, url` | 2 | 2 | 2 | 解析 | 3479 |
-| 141 | `getEpubMetadata` | `getEpubMetadata` | JSON | `path` | 1 | 1 | 1 | 解析 | 3485 |
-| 142 | `registerDNS` | `registerDNS` | VOID | `options, ruleTitleKey↑` | 2 | 1 | 1 | 网络请求 | 3494 |
-| 143 | `justTestSign` | `justTestSign` | STRING | `appId, devId, userId` | 3 | 3 | 3 | 加密编码 | 3516 |
-| 144 | `registerTask` | `registerTask` | VOID | `id, time=10000, js` | 3 | 3 | 2 | 任务调度 | 3535 |
-| 145 | `unRegisterTask` | `unRegisterTask` | VOID | `id` | 1 | 1 | 1 | 任务调度 | 3559 |
-| 146 | `startProxyServer` | `startProxyServer` | STRING | `js` | 1 | 1 | 1 | 网络请求 | 3568 |
-| 147 | `ipping` | `ipping` | BOOL | `ip, h=3000` | 2 | 2 | 1 | 任务调度 | 3601 |
-| 148 | `getPrivacyPasswordLen` | `getPrivacyPasswordLen` | Num | `—` | 0 | 0 | 0 | 系统集成 | 3621 |
-| 149 | `checkPrivacyPassword` | `checkPrivacyPassword` | BOOL | `p` | 1 | 1 | 1 | 系统集成 | 3630 |
-| 150 | `addWebProxyRule` | `addWebProxyRule` | VOID | `c` | 1 | 1 | 1 | 网络请求 | 3667 |
-| 151 | `removeWebProxyRule` | `removeWebProxyRule` | VOID | `c` | 1 | 1 | 1 | 网络请求 | 3680 |
-| 152 | `refreshWebProxyRule` | `refreshWebProxyRule` | VOID | `—` | 0 | 0 | 0 | 网络请求 | 3689 |
-| 153 | `png2Ts` | `png2Ts` | VOID | `c, headers` | 2 | 2 | 2 | 媒体 | 3694 |
-| 154 | `refreshVideoUrl` | `refreshVideoUrl` | VOID | `c, r` | 2 | 2 | 2 | UI交互 | 3719 |
-| 155 | `refresh` | `setPageReverse` | VOID | `reverse` | 1 | 1 | 1 | UI交互 | 3735 |
-| 156 | `publishRule` | `publishRule` | VOID | `c, ruleTitleKey↑` | 2 | 1 | 1 | 存储 | 3741 |
-| 157 | `openAppIntent` | `openAppIntent` | BOOL | `p, a, param, ruleTitleKey↑` | 4 | 3 | 3 | UI交互 | 3760 |
-| 158 | `createQRCode` | `createQRCode` | VOID | `text, arg1` | 2 | 2 | 2 | UI交互 | 3831 |
-| 159 | `createQRCodeToFile` | `createQRCodeToFile` | STRING | `text` | 1 | 1 | 1 | UI交互 | 3883 |
-| 160 | `startQRScanPage` | `startQRScanPage` | VOID | `—` | 0 | 0 | 0 | UI交互 | 3908 |
-| 161 | `toCorrectJSONString` | `toCorrectJSONString` | STRING | `text` | 1 | 1 | 1 | 解析 | 3933 |
-| 162 | `getCurrentActivity` | `getCurrentActivity` | OBJECT | `ruleTitleKey↑` | 1 | 0 | 0 | UI交互 | 3949 |
-| 163 | `shareDirectory` | `shareDirectory` | VOID | `p, p2` | 2 | 2 | 2 | 文件 | 3966 |
-| 164 | `copyFiles` | `copyFiles` | Num | `p, p2, dirKey↑?` | 3 | 3 | 2 | 文件 | 4017 |
-| 165 | `refreshReadData` | `refreshReadData` | VOID | `p` | 1 | 1 | 1 | UI交互 | 4053 |
-| 166 | `proxyClearM3u8` | `proxyClearM3u8` | STRING | `u, h, r` | 3 | 3 | 3 | 媒体 | 4061 |
-| 167 | `isVideoOrMusic` | `isVideoOrMusic` | BOOL | `u` | 1 | 1 | 1 | 媒体 | 4093 |
-| 168 | `initChaquopy` | `initChaquopy` | VOID | `u` | 1 | 1 | 1 | 文件 | 4101 |
-| 169 | `isShorthand` | `isShorthand` | BOOL | `u` | 1 | 1 | 1 | 媒体 | 4124 |
+| # | Java 名 | JS 可见名 | Ret | 可见参数 | 组 | 行 |
+|---|---|---|---|---|---|---|
+| 1 | [`decodeImg`](./11-API语义详解.md#api-decodeImg) | `decodeImg` | STRING | t | 文件 | L293 |
+| 2 | [`fetchCodeByWebView`](./11-API语义详解.md#api-fetchCodeByWebView) | `fetchCodeByWebView`、`fcbw` | STRING | url, options | 网络请求 | L298 |
+| 3 | [`fetchViaX5`](./11-API语义详解.md#api-fetchViaX5) | `fetchViaX5`、`fetchViaX5` | STRING | url, options | 网络请求 | L303 |
+| 4 | [`getFetchViaX5Error`](./11-API语义详解.md#api-getFetchViaX5Error) | `getFetchViaX5Error`、`getFetchViaX5Error` | STRING | — | 网络请求 | L327 |
+| 5 | [`getX5PageHtml`](./11-API语义详解.md#api-getX5PageHtml) | `getX5PageHtml`、`getX5PageHtml` | STRING | — | 网络请求 | L336 |
+| 6 | [`hjImgBatchLoad`](./11-API语义详解.md#api-hjImgBatchLoad) | `hjImgBatchLoad` | STRING | u, r | 文件 | L345 |
+| 7 | [`hjImgCacheHit`](./11-API语义详解.md#api-hjImgCacheHit) | `hjImgCacheHit` | STRING | u | 文件 | L358 |
+| 8 | [`hjImgDecode`](./11-API语义详解.md#api-hjImgDecode) | `hjImgDecode` | STRING | t | 文件 | L367 |
+| 9 | [`hjImgLoad`](./11-API语义详解.md#api-hjImgLoad) | `hjImgLoad` | STRING | u, r | 文件 | L372 |
+| 10 | [`loadImg`](./11-API语义详解.md#api-loadImg) | `loadImg` | STRING | u, r | 文件 | L385 |
+| 11 | [`getResCode`](./11-API语义详解.md#api-getResCode) | `getResCode`、`getCode` | STRING | — | 结果回传 | L914 |
+| 12 | [`getUrl`](./11-API语义详解.md#api-getUrl) | `getUrl` | STRING | — | URL 与参数 | L919 |
+| 13 | [`getParam`](./11-API语义详解.md#api-getParam) | `getParam` | STRING | key, defaultValue | URL 与参数 | L924 |
+| 14 | [`getJsPlugin`](./11-API语义详解.md#api-getJsPlugin) | `getJsPlugin` | STRING | — | JS 环境 | L934 |
+| 15 | [`getJsLazyPlugin`](./11-API语义详解.md#api-getJsLazyPlugin) | `getJsLazyPlugin` | STRING | — | JS 环境 | L942 |
+| 16 | [`getVar`](./11-API语义详解.md#api-getVar) | `getVar` | STRING | o, defaultVal | 存储变量 | L950 |
+| 17 | [`getCookie`](./11-API语义详解.md#api-getCookie) | `getCookie` | STRING | o | 网络请求 | L974 |
+| 18 | [`getMyVar`](./11-API语义详解.md#api-getMyVar) | `getMyVar` | STRING | o, defaultVal | 存储变量 | L979 |
+| 19 | [`putMyVar`](./11-API语义详解.md#api-putMyVar) | `putMyVar` | VOID | o, o2 | 存储变量 | L989 |
+| 20 | [`listMyVarKeys`](./11-API语义详解.md#api-listMyVarKeys) | `listMyVarKeys` | JSON | — | 存储变量 | L998 |
+| 21 | [`clearMyVar`](./11-API语义详解.md#api-clearMyVar) | `clearMyVar` | VOID | o | 存储变量 | L1019 |
+| 22 | [`putVar`](./11-API语义详解.md#api-putVar) | `putVar` | VOID | o, o2 | 存储变量 | L1039 |
+| 23 | [`clearVar`](./11-API语义详解.md#api-clearVar) | `clearVar` | VOID | o | 存储变量 | L1054 |
+| 24 | [`showLoading`](./11-API语义详解.md#api-showLoading) | `showLoading` | VOID | o | UI 交互 | L1062 |
+| 25 | [`hideLoading`](./11-API语义详解.md#api-hideLoading) | `hideLoading` | VOID | — | UI 交互 | L1072 |
+| 26 | [`putVar2`](./11-API语义详解.md#api-putVar2) | `putVar2` | VOID | o1, o2 | 存储变量 | L1077 |
+| 27 | [`decodeStr`](./11-API语义详解.md#api-decodeStr) | `decodeStr` | STRING | o1, o2=UTF-8 | 加密编码 | L1093 |
+| 28 | [`encodeStr`](./11-API语义详解.md#api-encodeStr) | `encodeStr` | STRING | o1, o2=UTF-8 | 加密编码 | L1109 |
+| 29 | [`base64Decode`](./11-API语义详解.md#api-base64Decode) | `base64Decode` | STRING | o1 | 加密编码 | L1125 |
+| 30 | [`base64Encode`](./11-API语义详解.md#api-base64Encode) | `base64Encode` | STRING | o1 | 加密编码 | L1134 |
+| 31 | [`aesDecode`](./11-API语义详解.md#api-aesDecode) | `aesDecode` | STRING | o1, o2 | 加密编码 | L1143 |
+| 32 | [`getCryptoJS`](./11-API语义详解.md#api-getCryptoJS) | `getCryptoJS` | STRING | — | 加密编码 | L1156 |
+| 33 | [`aesEncode`](./11-API语义详解.md#api-aesEncode) | `aesEncode` | STRING | o1, o2 | 加密编码 | L1165 |
+| 34 | [`rsaEncrypt`](./11-API语义详解.md#api-rsaEncrypt) | `rsaEncrypt` | STRING | data, key, options | 加密编码 | L1182 |
+| 35 | [`rsaDecrypt`](./11-API语义详解.md#api-rsaDecrypt) | `rsaDecrypt` | STRING | encryptBase64Data, key, options | 加密编码 | L1291 |
+| 36 | [`refreshX5WebView`](./11-API语义详解.md#api-refreshX5WebView) | `refreshX5WebView` | VOID | url | UI 交互 | L1396 |
+| 37 | [`refreshVideoSource`](./11-API语义详解.md#api-refreshVideoSource) | `refreshVideoSource` | VOID | url, headers | UI 交互 | L1401 |
+| 38 | [`refreshX5Desc`](./11-API语义详解.md#api-refreshX5Desc) | `refreshX5Desc` | VOID | desc | UI 交互 | L1414 |
+| 39 | [`refreshPage`](./11-API语义详解.md#api-refreshPage) | `refreshPage`、`refresh` | VOID | scrollTop | UI 交互 | L1419 |
+| 40 | [`toast`](./11-API语义详解.md#api-toast) | `toast` | VOID | str | UI 交互 | L1427 |
+| 41 | [`back`](./11-API语义详解.md#api-back) | `back` | VOID | refreshPage | UI 交互 | L1438 |
+| 42 | [`backToHome`](./11-API语义详解.md#api-backToHome) | `backToHome` | VOID | — | UI 交互 | L1444 |
+| 43 | [`setStrResult`](./11-API语义详解.md#api-setStrResult) | `setStrResult` | VOID | o | 结果回传 | L1453 |
+| 44 | [`log`](./11-API语义详解.md#api-log) | `log` | VOID | o | UI 交互 | L1475 |
+| 45 | [`setLastChapterResult`](./11-API语义详解.md#api-setLastChapterResult) | `setLastChapterResult` | VOID | o | 结果回传 | L1501 |
+| 46 | [`setPreResult`](./11-API语义详解.md#api-setPreResult) | `setPreResult` | VOID | o | 结果回传 | L1506 |
+| 47 | [`setResult`](./11-API语义详解.md#api-setResult) | `setResult` | VOID | o | 结果回传 | L1514 |
+| 48 | [`addListener`](./11-API语义详解.md#api-addListener) | `addListener`、`listen` | VOID | event, listener | UI 交互 | L1525 |
+| 49 | [`setHomeResult`](./11-API语义详解.md#api-setHomeResult) | `setHomeResult` | VOID | o | 结果回传 | L1538 |
+| 50 | [`setSearchResult`](./11-API语义详解.md#api-setSearchResult) | `setSearchResult` | VOID | o | 结果回传 | L1547 |
+| 51 | [`updateItem`](./11-API语义详解.md#api-updateItem) | `updateItem` | VOID | id, o | 列表项操作 | L1556 |
+| 52 | [`addItemAfter`](./11-API语义详解.md#api-addItemAfter) | `addItemAfter` | VOID | id, o | 列表项操作 | L1584 |
+| 53 | [`addItemBefore`](./11-API语义详解.md#api-addItemBefore) | `addItemBefore` | VOID | id, o | 列表项操作 | L1589 |
+| 54 | [`deleteItem`](./11-API语义详解.md#api-deleteItem) | `deleteItem` | VOID | o | 列表项操作 | L1627 |
+| 55 | [`deleteItemByCls`](./11-API语义详解.md#api-deleteItemByCls) | `deleteItemByCls` | VOID | o | 列表项操作 | L1658 |
+| 56 | [`_findItem`](./11-API语义详解.md#api-_findItem) | `_findItem` | JSON | o | 列表项操作 | L1669 |
+| 57 | [`_findItemsByCls`](./11-API语义详解.md#api-_findItemsByCls) | `_findItemsByCls` | JSON | o | 列表项操作 | L1682 |
+| 58 | [`setError`](./11-API语义详解.md#api-setError) | `setError`、`error` | VOID | o | 结果回传 | L1834 |
+| 59 | [`copy`](./11-API语义详解.md#api-copy) | `copy` | VOID | o | UI 交互 | L1904 |
+| 60 | [`saveImage`](./11-API语义详解.md#api-saveImage) | `saveImage` | VOID | url, path | 文件 | L1915 |
+| 61 | [`fileExist`](./11-API语义详解.md#api-fileExist) | `fileExist`、`exist` | BOOL | path | 文件 | L1926 |
+| 62 | [`batchFetch`](./11-API语义详解.md#api-batchFetch) | `batchFetch`、`bf` | JSON | params, threadNum | 网络请求 | L1994 |
+| 63 | [`syncExecute`](./11-API语义详解.md#api-syncExecute) | `syncExecute` | OBJECT | task | 模块加载 | L2007 |
+| 64 | [`batchExecute`](./11-API语义详解.md#api-batchExecute) | `batchExecute`、`be` | VOID | tasks, listener0, success=0 | 模块加载 | L2027 |
+| 65 | [`confirm`](./11-API语义详解.md#api-confirm) | `confirm` | VOID | ev | UI 交互 | L2161 |
+| 66 | [`showSelectOptions`](./11-API语义详解.md#api-showSelectOptions) | `showSelectOptions` | VOID | ev | UI 交互 | L2171 |
+| 67 | [`request`](./11-API语义详解.md#api-request) | `request` | STRING | url, options | 网络请求 | L2241 |
+| 68 | [`fetchPC`](./11-API语义详解.md#api-fetchPC) | `fetchPC` | STRING | url, options | 网络请求 | L2246 |
+| 69 | [`cacheM3u8`](./11-API语义详解.md#api-cacheM3u8) | `cacheM3u8` | STRING | url, options, fileName=a | 媒体 | L2312 |
+| 70 | [`fixM3u8`](./11-API语义详解.md#api-fixM3u8) | `fixM3u8` | STRING | url, content | 媒体 | L2321 |
+| 71 | [`batchCacheM3u8`](./11-API语义详解.md#api-batchCacheM3u8) | `batchCacheM3u8`、`bcm` | JSON | params | 媒体 | L2326 |
+| 72 | [`post`](./11-API语义详解.md#api-post) | `post` | STRING | arg0, arg1, arg2 | 网络请求 | L2340 |
+| 73 | [`postRequest`](./11-API语义详解.md#api-postRequest) | `postRequest` | STRING | arg0, arg1, arg2 | 网络请求 | L2345 |
+| 74 | [`postPC`](./11-API语义详解.md#api-postPC) | `postPC` | STRING | arg0, arg1, arg2 | 网络请求 | L2350 |
+| 75 | [`buildUrl`](./11-API语义详解.md#api-buildUrl) | `buildUrl` | STRING | arg0, arg1 | URL 与参数 | L2355 |
+| 76 | [`fetch`](./11-API语义详解.md#api-fetch) | `fetch` | STRING | url, options | 网络请求 | L2379 |
+| 77 | [`closeMe`](./11-API语义详解.md#api-closeMe) | `closeMe` | VOID | obj | 文件 | L2400 |
+| 78 | [`fetchCookie`](./11-API语义详解.md#api-fetchCookie) | `fetchCookie` | STRING | url, options | 网络请求 | L2411 |
+| 79 | [`executeWebRule`](./11-API语义详解.md#api-executeWebRule) | `executeWebRule`、`ewr` | STRING | url, rule, options | 网络请求 | L2454 |
+| 80 | [`writeFile`](./11-API语义详解.md#api-writeFile) | `writeFile` | VOID | filePath, content, mode=1 | 文件 | L2539 |
+| 81 | [`writeHexFile`](./11-API语义详解.md#api-writeHexFile) | `writeHexFile` | VOID | filePath, content | 文件 | L2544 |
+| 82 | [`getPath`](./11-API语义详解.md#api-getPath) | `getPath` | STRING | filePath | 文件 | L2554 |
+| 83 | [`saveFile`](./11-API语义详解.md#api-saveFile) | `saveFile` | VOID | filePath, content, mode=1 | 文件 | L2566 |
+| 84 | [`readFile`](./11-API语义详解.md#api-readFile) | `readFile` | STRING | filePath, mode=1 | 文件 | L2576 |
+| 85 | [`deleteFile`](./11-API语义详解.md#api-deleteFile) | `deleteFile` | VOID | filePath | 文件 | L2585 |
+| 86 | [`setPageTitle`](./11-API语义详解.md#api-setPageTitle) | `setPageTitle` | VOID | title | UI 交互 | L2676 |
+| 87 | [`getPageTitle`](./11-API语义详解.md#api-getPageTitle) | `getPageTitle` | STRING | — | UI 交互 | L2681 |
+| 88 | [`setPagePicUrl`](./11-API语义详解.md#api-setPagePicUrl) | `setPagePicUrl` | VOID | title | UI 交互 | L2686 |
+| 89 | [`setLastChapterRule`](./11-API语义详解.md#api-setLastChapterRule) | `setLastChapterRule` | VOID | rule | 结果回传 | L2691 |
+| 90 | [`setPageParams`](./11-API语义详解.md#api-setPageParams) | `setPageParams` | VOID | t | UI 交互 | L2696 |
+| 91 | [`parseDomForHtml`](./11-API语义详解.md#api-parseDomForHtml) | `parseDomForHtml`、`pdfh` | STRING | o1, o2 | DOM 解析 | L2706 |
+| 92 | [`parseDomForArray`](./11-API语义详解.md#api-parseDomForArray) | `parseDomForArray`、`pdfa` | JSON | o1, o2 | DOM 解析 | L2713 |
+| 93 | [`parseDom`](./11-API语义详解.md#api-parseDom) | `parseDom`、`pd` | STRING | o1, o2 | DOM 解析 | L2723 |
+| 94 | [`_pdfh`](./11-API语义详解.md#api-_pdfh) | `_pdfh` | STRING | o1, o2 | DOM 解析 | L2733 |
+| 95 | [`_pd`](./11-API语义详解.md#api-_pd) | `_pd` | STRING | o1, o2, o3 | DOM 解析 | L2740 |
+| 96 | [`_pdfa`](./11-API语义详解.md#api-_pdfa) | `_pdfa` | JSON | o1, o2 | DOM 解析 | L2751 |
+| 97 | [`_pdfl`](./11-API语义详解.md#api-_pdfl) | `_pdfl` | JSON | o1, o2, o3, o4, o5 | DOM 解析 | L2761 |
+| 98 | [`joinUrl`](./11-API语义详解.md#api-joinUrl) | `joinUrl` | STRING | o1, o2 | URL 与参数 | L2774 |
+| 99 | [`getUaObject`](./11-API语义详解.md#api-getUaObject) | `getUaObject` | STRING | — | UI 交互 | L2784 |
+| 100 | [`hasHomeSub`](./11-API语义详解.md#api-hasHomeSub) | `hasHomeSub` | BOOL | url | UI 交互 | L2792 |
+| 101 | [`getHomeSub`](./11-API语义详解.md#api-getHomeSub) | `getHomeSub` | JSON | — | UI 交互 | L2813 |
+| 102 | [`getPastes`](./11-API语义详解.md#api-getPastes) | `getPastes` | JSON | — | UI 交互 | L2818 |
+| 103 | [`parsePaste`](./11-API语义详解.md#api-parsePaste) | `parsePaste` | STRING | url | UI 交互 | L2823 |
+| 104 | [`sharePaste`](./11-API语义详解.md#api-sharePaste) | `sharePaste` | STRING | content, paste | UI 交互 | L2828 |
+| 105 | [`getLastRules`](./11-API语义详解.md#api-getLastRules) | `getLastRules` | JSON | c | UI 交互 | L2837 |
+| 106 | [`getRuleCount`](./11-API语义详解.md#api-getRuleCount) | `getRuleCount` | STRING | — | UI 交互 | L2859 |
+| 107 | [`getItem`](./11-API语义详解.md#api-getItem) | `getItem` | STRING | key, def | 存储变量 | L2864 |
+| 108 | [`clearItem`](./11-API语义详解.md#api-clearItem) | `clearItem` | VOID | key | 存储变量 | L2882 |
+| 109 | [`setItem`](./11-API语义详解.md#api-setItem) | `setItem` | VOID | key, v | 存储变量 | L2900 |
+| 110 | [`setPublicItem`](./11-API语义详解.md#api-setPublicItem) | `setPublicItem` | VOID | key, v | 存储变量 | L2905 |
+| 111 | [`getPublicItem`](./11-API语义详解.md#api-getPublicItem) | `getPublicItem` | STRING | key, v | 存储变量 | L2921 |
+| 112 | [`clearPublicItem`](./11-API语义详解.md#api-clearPublicItem) | `clearPublicItem` | VOID | key | 存储变量 | L2939 |
+| 113 | [`getAppVersion`](./11-API语义详解.md#api-getAppVersion) | `getAppVersion` | Num | — | UI 交互 | L2983 |
+| 114 | [`getColTypes`](./11-API语义详解.md#api-getColTypes) | `getColTypes` | JSON | — | UI 交互 | L2994 |
+| 115 | [`isLogin`](./11-API语义详解.md#api-isLogin) | `isLogin` | BOOL | — | UI 交互 | L2999 |
+| 116 | [`requireDownload`](./11-API语义详解.md#api-requireDownload) | `requireDownload` | VOID | u, p, headers | 模块加载 | L3004 |
+| 117 | [`downloadFile`](./11-API语义详解.md#api-downloadFile) | `downloadFile` | VOID | u, p, headers | 文件 | L3012 |
+| 118 | [`loadJavaClass`](./11-API语义详解.md#api-loadJavaClass) | `loadJavaClass` | OBJECT | p, c, so | 模块加载 | L3076 |
+| 119 | [`findJavaClass`](./11-API语义详解.md#api-findJavaClass) | `findJavaClass` | OBJECT | p, c, so | 模块加载 | L3103 |
+| 120 | [`evalPrivateJS`](./11-API语义详解.md#api-evalPrivateJS) | `evalPrivateJS` | OBJECT | c | 加密编码 | L3168 |
+| 121 | [`hexToBytes`](./11-API语义详解.md#api-hexToBytes) | `hexToBytes` | OBJECT | c | 加密编码 | L3176 |
+| 122 | [`hexToBase64`](./11-API语义详解.md#api-hexToBase64) | `hexToBase64` | STRING | c | 加密编码 | L3184 |
+| 123 | [`require`](./11-API语义详解.md#api-require) | `require` | OBJECT | c, options, v=0 | 模块加载 | L3193 |
+| 124 | [`deleteCache`](./11-API语义详解.md#api-deleteCache) | `deleteCache` | VOID | c=-1 | 模块加载 | L3198 |
+| 125 | [`requireCache`](./11-API语义详解.md#api-requireCache) | `requireCache`、`rc` | OBJECT | c, h, options, v=0 | 模块加载 | L3208 |
+| 126 | [`fetchCache`](./11-API语义详解.md#api-fetchCache) | `fetchCache`、`fc` | STRING | c, h, options, v=0 | 模块加载 | L3238 |
+| 127 | [`getIP`](./11-API语义详解.md#api-getIP) | `getIP` | STRING | — | 网络请求 | L3252 |
+| 128 | [`md5`](./11-API语义详解.md#api-md5) | `md5` | STRING | c | 加密编码 | L3369 |
+| 129 | [`getPrivateJS`](./11-API语义详解.md#api-getPrivateJS) | `getPrivateJS` | STRING | c | 加密编码 | L3374 |
+| 130 | [`xpath`](./11-API语义详解.md#api-xpath) | `xpath` | OBJECT | html, exp, type=string | DOM 解析 | L3379 |
+| 131 | [`xpathArray`](./11-API语义详解.md#api-xpathArray) | `xpathArray`、`xpa` | JSON | html, exp | DOM 解析 | L3400 |
+| 132 | [`getHome`](./11-API语义详解.md#api-getHome) | `getHome` | STRING | url | URL 与参数 | L3414 |
+| 133 | [`buildWebDav`](./11-API语义详解.md#api-buildWebDav) | `buildWebDav` | OBJECT | url, user, pwd | 系统集成 | L3426 |
+| 134 | [`cacheCode0`](./11-API语义详解.md#api-cacheCode0) | `cacheCode0` | VOID | code | 存储变量 | L3439 |
+| 135 | [`getCpuAbi`](./11-API语义详解.md#api-getCpuAbi) | `getCpuAbi` | STRING | — | UI 交互 | L3446 |
+| 136 | [`getSearchMode`](./11-API语义详解.md#api-getSearchMode) | `getSearchMode` | Num | — | UI 交互 | L3451 |
+| 137 | [`setSearchMode`](./11-API语义详解.md#api-setSearchMode) | `setSearchMode` | VOID | mode=0 | UI 交互 | L3456 |
+| 138 | [`searchContains`](./11-API语义详解.md#api-searchContains) | `searchContains` | BOOL | text, key, ignoreCase | 文本与文档 | L3468 |
+| 139 | [`getEpubChapters`](./11-API语义详解.md#api-getEpubChapters) | `getEpubChapters` | JSON | path | 文本与文档 | L3474 |
+| 140 | [`getEpubContent0`](./11-API语义详解.md#api-getEpubContent0) | `getEpubContent0` | STRING | path, url | 文本与文档 | L3479 |
+| 141 | [`getEpubMetadata`](./11-API语义详解.md#api-getEpubMetadata) | `getEpubMetadata` | JSON | path | 文本与文档 | L3485 |
+| 142 | [`registerDNS`](./11-API语义详解.md#api-registerDNS) | `registerDNS` | VOID | options | 系统集成 | L3494 |
+| 143 | [`justTestSign`](./11-API语义详解.md#api-justTestSign) | `justTestSign` | STRING | appId, devId, userId | 加密编码 | L3516 |
+| 144 | [`registerTask`](./11-API语义详解.md#api-registerTask) | `registerTask` | VOID | id, time=10000, js | UI 交互 | L3535 |
+| 145 | [`unRegisterTask`](./11-API语义详解.md#api-unRegisterTask) | `unRegisterTask` | VOID | id | UI 交互 | L3559 |
+| 146 | [`startProxyServer`](./11-API语义详解.md#api-startProxyServer) | `startProxyServer` | STRING | js | 网络请求 | L3568 |
+| 147 | [`ipping`](./11-API语义详解.md#api-ipping) | `ipping` | BOOL | ip, h=3000 | 网络请求 | L3601 |
+| 148 | [`getPrivacyPasswordLen`](./11-API语义详解.md#api-getPrivacyPasswordLen) | `getPrivacyPasswordLen` | Num | — | UI 交互 | L3621 |
+| 149 | [`checkPrivacyPassword`](./11-API语义详解.md#api-checkPrivacyPassword) | `checkPrivacyPassword` | BOOL | p | UI 交互 | L3630 |
+| 150 | [`addWebProxyRule`](./11-API语义详解.md#api-addWebProxyRule) | `addWebProxyRule` | VOID | c | 系统集成 | L3667 |
+| 151 | [`removeWebProxyRule`](./11-API语义详解.md#api-removeWebProxyRule) | `removeWebProxyRule` | VOID | c | 系统集成 | L3680 |
+| 152 | [`refreshWebProxyRule`](./11-API语义详解.md#api-refreshWebProxyRule) | `refreshWebProxyRule` | VOID | — | 系统集成 | L3689 |
+| 153 | [`png2Ts`](./11-API语义详解.md#api-png2Ts) | `png2Ts` | VOID | c, headers | 媒体 | L3694 |
+| 154 | [`refreshVideoUrl`](./11-API语义详解.md#api-refreshVideoUrl) | `refreshVideoUrl` | VOID | c, r | UI 交互 | L3719 |
+| 155 | [`setPageReverse`](./11-API语义详解.md#api-setPageReverse) | `setPageReverse`、`refresh` | VOID | reverse | UI 交互 | L3735 |
+| 156 | [`publishRule`](./11-API语义详解.md#api-publishRule) | `publishRule` | VOID | c | UI 交互 | L3741 |
+| 157 | [`openAppIntent`](./11-API语义详解.md#api-openAppIntent) | `openAppIntent` | BOOL | p, a, param | UI 交互 | L3760 |
+| 158 | [`createQRCode`](./11-API语义详解.md#api-createQRCode) | `createQRCode` | VOID | text, arg1 | 文件 | L3831 |
+| 159 | [`createQRCodeToFile`](./11-API语义详解.md#api-createQRCodeToFile) | `createQRCodeToFile` | STRING | text | 文件 | L3883 |
+| 160 | [`startQRScanPage`](./11-API语义详解.md#api-startQRScanPage) | `startQRScanPage` | VOID | — | UI 交互 | L3908 |
+| 161 | [`toCorrectJSONString`](./11-API语义详解.md#api-toCorrectJSONString) | `toCorrectJSONString` | STRING | text | 文本与文档 | L3933 |
+| 162 | [`getCurrentActivity`](./11-API语义详解.md#api-getCurrentActivity) | `getCurrentActivity` | OBJECT | — | UI 交互 | L3949 |
+| 163 | [`shareDirectory`](./11-API语义详解.md#api-shareDirectory) | `shareDirectory` | VOID | p, p2 | UI 交互 | L3966 |
+| 164 | [`copyFiles`](./11-API语义详解.md#api-copyFiles) | `copyFiles` | Num | p, p2 | 文件 | L4017 |
+| 165 | [`refreshReadData`](./11-API语义详解.md#api-refreshReadData) | `refreshReadData` | VOID | p | UI 交互 | L4053 |
+| 166 | [`proxyClearM3u8`](./11-API语义详解.md#api-proxyClearM3u8) | `proxyClearM3u8` | STRING | u, h, r | 媒体 | L4061 |
+| 167 | [`isVideoOrMusic`](./11-API语义详解.md#api-isVideoOrMusic) | `isVideoOrMusic` | BOOL | u | 媒体 | L4093 |
+| 168 | [`initChaquopy`](./11-API语义详解.md#api-initChaquopy) | `initChaquopy` | VOID | u | 媒体 | L4101 |
+| 169 | [`isShorthand`](./11-API语义详解.md#api-isShorthand) | `isShorthand` | BOOL | u | JS 环境 | L4124 |
+
+<!-- END GENERATED:registry-by-line -->
 
 ---
 
-#### 附录 B：JS 端 API 名索引（字母序，含 alias 重定向）
+<!-- BEGIN GENERATED:name-index -->
+#### 附录 B：JS 端名字索引（字母序）
 
-| JS 名 | → Java 方法 | 组 |
+| JS 名 | 指向 | 组 |
 |---|---|---|
-| `_findItem` | `_findItem` | 结果回传 |
-| `_findItemsByCls` | `_findItemsByCls` | 结果回传 |
-| `_pd` | `_pd` | 解析 |
-| `_pdfa` | `_pdfa` | 解析 |
-| `_pdfh` | `_pdfh` | 解析 |
-| `_pdfl` | `_pdfl` | 解析 |
-| `addItemAfter` | `addItemAfter` | 结果回传 |
-| `addItemBefore` | `addItemBefore` | 结果回传 |
-| `addWebProxyRule` | `addWebProxyRule` | 网络请求 |
+| `_findItem` | `_findItem` | 列表项操作 |
+| `_findItemsByCls` | `_findItemsByCls` | 列表项操作 |
+| `_pd` | `_pd` | DOM 解析 |
+| `_pdfa` | `_pdfa` | DOM 解析 |
+| `_pdfh` | `_pdfh` | DOM 解析 |
+| `_pdfl` | `_pdfl` | DOM 解析 |
+| `addItemAfter` | `addItemAfter` | 列表项操作 |
+| `addItemBefore` | `addItemBefore` | 列表项操作 |
+| `addListener` | `addListener` | UI 交互 |
+| `addWebProxyRule` | `addWebProxyRule` | 系统集成 |
 | `aesDecode` | `aesDecode` | 加密编码 |
 | `aesEncode` | `aesEncode` | 加密编码 |
-| `back` | `back` | UI交互 |
-| `backToHome` | `backToHome` | UI交互 |
+| `back` | `back` | UI 交互 |
+| `backToHome` | `backToHome` | UI 交互 |
 | `base64Decode` | `base64Decode` | 加密编码 |
 | `base64Encode` | `base64Encode` | 加密编码 |
-| `bcm` | `batchCacheM3u8（alias）` | 媒体 |
-| `be` | `batchExecute（alias）` | 网络请求 |
-| `bf` | `batchFetch（alias）` | 网络请求 |
-| `buildUrl` | `buildUrl` | 网络请求 |
-| `buildWebDav` | `buildWebDav` | 模块加载 |
-| `cacheCode0` | `cacheCode0` | 存储 |
+| `batchCacheM3u8` | `batchCacheM3u8` | 媒体 |
+| `batchExecute` | `batchExecute` | 模块加载 |
+| `batchFetch` | `batchFetch` | 网络请求 |
+| `bcm` | `batchCacheM3u8`（alias） | 媒体 |
+| `be` | `batchExecute`（alias） | 模块加载 |
+| `bf` | `batchFetch`（alias） | 网络请求 |
+| `buildUrl` | `buildUrl` | URL 与参数 |
+| `buildWebDav` | `buildWebDav` | 系统集成 |
+| `cacheCode0` | `cacheCode0` | 存储变量 |
 | `cacheM3u8` | `cacheM3u8` | 媒体 |
-| `checkPrivacyPassword` | `checkPrivacyPassword` | 系统集成 |
-| `clearItem` | `clearItem` | 存储 |
-| `clearMyVar` | `clearMyVar` | 存储 |
-| `clearPublicItem` | `clearPublicItem` | 存储 |
-| `clearVar` | `clearVar` | 存储 |
-| `closeMe` | `closeMe` | UI交互 |
-| `confirm` | `confirm` | UI交互 |
-| `copy` | `copy` | UI交互 |
+| `checkPrivacyPassword` | `checkPrivacyPassword` | UI 交互 |
+| `clearItem` | `clearItem` | 存储变量 |
+| `clearMyVar` | `clearMyVar` | 存储变量 |
+| `clearPublicItem` | `clearPublicItem` | 存储变量 |
+| `clearVar` | `clearVar` | 存储变量 |
+| `closeMe` | `closeMe` | 文件 |
+| `confirm` | `confirm` | UI 交互 |
+| `copy` | `copy` | UI 交互 |
 | `copyFiles` | `copyFiles` | 文件 |
-| `createQRCode` | `createQRCode` | UI交互 |
-| `createQRCodeToFile` | `createQRCodeToFile` | UI交互 |
-| `decodeImg` | `decodeImg` | 媒体 |
+| `createQRCode` | `createQRCode` | 文件 |
+| `createQRCodeToFile` | `createQRCodeToFile` | 文件 |
+| `decodeImg` | `decodeImg` | 文件 |
 | `decodeStr` | `decodeStr` | 加密编码 |
 | `deleteCache` | `deleteCache` | 模块加载 |
 | `deleteFile` | `deleteFile` | 文件 |
-| `deleteItem` | `deleteItem` | 结果回传 |
-| `deleteItemByCls` | `deleteItemByCls` | 结果回传 |
+| `deleteItem` | `deleteItem` | 列表项操作 |
+| `deleteItemByCls` | `deleteItemByCls` | 列表项操作 |
 | `downloadFile` | `downloadFile` | 文件 |
 | `encodeStr` | `encodeStr` | 加密编码 |
-| `error` | `setError（alias）` | 结果回传 |
+| `error` | `setError`（alias） | 结果回传 |
 | `evalPrivateJS` | `evalPrivateJS` | 加密编码 |
-| `ewr` | `executeWebRule（alias）` | 网络请求 |
-| `exist` | `fileExist（alias）` | 文件 |
-| `fc` | `fetchCache（alias）` | 模块加载 |
-| `fcbw` | `fetchCodeByWebView（alias）` | 网络请求 |
+| `ewr` | `executeWebRule`（alias） | 网络请求 |
+| `executeWebRule` | `executeWebRule` | 网络请求 |
+| `exist` | `fileExist`（alias） | 文件 |
+| `fc` | `fetchCache`（alias） | 模块加载 |
+| `fcbw` | `fetchCodeByWebView`（alias） | 网络请求 |
 | `fetch` | `fetch` | 网络请求 |
+| `fetchCache` | `fetchCache` | 模块加载 |
+| `fetchCodeByWebView` | `fetchCodeByWebView` | 网络请求 |
 | `fetchCookie` | `fetchCookie` | 网络请求 |
 | `fetchPC` | `fetchPC` | 网络请求 |
 | `fetchViaX5` | `fetchViaX5` | 网络请求 |
+| `fetchViaX5` | `fetchViaX5` | 网络请求 |
+| `fileExist` | `fileExist` | 文件 |
 | `findJavaClass` | `findJavaClass` | 模块加载 |
 | `fixM3u8` | `fixM3u8` | 媒体 |
-| `getAppVersion` | `getAppVersion` | 系统集成 |
-| `getCode` | `getResCode（alias）` | 存储 |
-| `getColTypes` | `getColTypes` | 系统集成 |
+| `getAppVersion` | `getAppVersion` | UI 交互 |
+| `getCode` | `getResCode`（alias） | 结果回传 |
+| `getColTypes` | `getColTypes` | UI 交互 |
 | `getCookie` | `getCookie` | 网络请求 |
-| `getCpuAbi` | `getCpuAbi` | 系统集成 |
+| `getCpuAbi` | `getCpuAbi` | UI 交互 |
 | `getCryptoJS` | `getCryptoJS` | 加密编码 |
-| `getCurrentActivity` | `getCurrentActivity` | UI交互 |
-| `getEpubChapters` | `getEpubChapters` | 解析 |
-| `getEpubContent0` | `getEpubContent0` | 解析 |
-| `getEpubMetadata` | `getEpubMetadata` | 解析 |
+| `getCurrentActivity` | `getCurrentActivity` | UI 交互 |
+| `getEpubChapters` | `getEpubChapters` | 文本与文档 |
+| `getEpubContent0` | `getEpubContent0` | 文本与文档 |
+| `getEpubMetadata` | `getEpubMetadata` | 文本与文档 |
 | `getFetchViaX5Error` | `getFetchViaX5Error` | 网络请求 |
-| `getHome` | `getHome` | 网络请求 |
-| `getHomeSub` | `getHomeSub` | 存储 |
+| `getFetchViaX5Error` | `getFetchViaX5Error` | 网络请求 |
+| `getHome` | `getHome` | URL 与参数 |
+| `getHomeSub` | `getHomeSub` | UI 交互 |
 | `getIP` | `getIP` | 网络请求 |
-| `getItem` | `getItem` | 存储 |
-| `getJsLazyPlugin` | `getJsLazyPlugin` | 系统集成 |
-| `getJsPlugin` | `getJsPlugin` | 系统集成 |
-| `getLastRules` | `getLastRules` | 存储 |
-| `getMyVar` | `getMyVar` | 存储 |
-| `getPageTitle` | `getPageTitle` | UI交互 |
-| `getParam` | `getParam` | 网络请求 |
-| `getPastes` | `getPastes` | 存储 |
+| `getItem` | `getItem` | 存储变量 |
+| `getJsLazyPlugin` | `getJsLazyPlugin` | JS 环境 |
+| `getJsPlugin` | `getJsPlugin` | JS 环境 |
+| `getLastRules` | `getLastRules` | UI 交互 |
+| `getMyVar` | `getMyVar` | 存储变量 |
+| `getPageTitle` | `getPageTitle` | UI 交互 |
+| `getParam` | `getParam` | URL 与参数 |
+| `getPastes` | `getPastes` | UI 交互 |
 | `getPath` | `getPath` | 文件 |
-| `getPrivacyPasswordLen` | `getPrivacyPasswordLen` | 系统集成 |
+| `getPrivacyPasswordLen` | `getPrivacyPasswordLen` | UI 交互 |
 | `getPrivateJS` | `getPrivateJS` | 加密编码 |
-| `getPublicItem` | `getPublicItem` | 存储 |
-| `getRuleCount` | `getRuleCount` | 存储 |
-| `getSearchMode` | `getSearchMode` | 系统集成 |
-| `getUaObject` | `getUaObject` | 解析 |
-| `getUrl` | `getUrl` | 网络请求 |
-| `getVar` | `getVar` | 存储 |
+| `getPublicItem` | `getPublicItem` | 存储变量 |
+| `getResCode` | `getResCode` | 结果回传 |
+| `getRuleCount` | `getRuleCount` | UI 交互 |
+| `getSearchMode` | `getSearchMode` | UI 交互 |
+| `getUaObject` | `getUaObject` | UI 交互 |
+| `getUrl` | `getUrl` | URL 与参数 |
+| `getVar` | `getVar` | 存储变量 |
 | `getX5PageHtml` | `getX5PageHtml` | 网络请求 |
-| `hasHomeSub` | `hasHomeSub` | 存储 |
+| `getX5PageHtml` | `getX5PageHtml` | 网络请求 |
+| `hasHomeSub` | `hasHomeSub` | UI 交互 |
 | `hexToBase64` | `hexToBase64` | 加密编码 |
 | `hexToBytes` | `hexToBytes` | 加密编码 |
-| `hideLoading` | `hideLoading` | UI交互 |
+| `hideLoading` | `hideLoading` | UI 交互 |
 | `hjImgBatchLoad` | `hjImgBatchLoad` | 文件 |
 | `hjImgCacheHit` | `hjImgCacheHit` | 文件 |
-| `hjImgDecode` | `hjImgDecode` | 媒体 |
+| `hjImgDecode` | `hjImgDecode` | 文件 |
 | `hjImgLoad` | `hjImgLoad` | 文件 |
-| `initChaquopy` | `initChaquopy` | 文件 |
-| `ipping` | `ipping` | 任务调度 |
-| `isLogin` | `isLogin` | 系统集成 |
-| `isShorthand` | `isShorthand` | 媒体 |
+| `initChaquopy` | `initChaquopy` | 媒体 |
+| `ipping` | `ipping` | 网络请求 |
+| `isLogin` | `isLogin` | UI 交互 |
+| `isShorthand` | `isShorthand` | JS 环境 |
 | `isVideoOrMusic` | `isVideoOrMusic` | 媒体 |
-| `joinUrl` | `joinUrl` | 解析 |
+| `joinUrl` | `joinUrl` | URL 与参数 |
 | `justTestSign` | `justTestSign` | 加密编码 |
-| `listen` | `addListener（alias）` | 结果回传 |
-| `listMyVarKeys` | `listMyVarKeys` | 存储 |
+| `listen` | `addListener`（alias） | UI 交互 |
+| `listMyVarKeys` | `listMyVarKeys` | 存储变量 |
 | `loadImg` | `loadImg` | 文件 |
 | `loadJavaClass` | `loadJavaClass` | 模块加载 |
-| `log` | `log` | 结果回传 |
+| `log` | `log` | UI 交互 |
 | `md5` | `md5` | 加密编码 |
-| `openAppIntent` | `openAppIntent` | UI交互 |
-| `parsePaste` | `parsePaste` | 存储 |
-| `pd` | `parseDom（alias）` | 解析 |
-| `pdfa` | `parseDomForArray（alias）` | 解析 |
-| `pdfh` | `parseDomForHtml（alias）` | 解析 |
+| `openAppIntent` | `openAppIntent` | UI 交互 |
+| `parseDom` | `parseDom` | DOM 解析 |
+| `parseDomForArray` | `parseDomForArray` | DOM 解析 |
+| `parseDomForHtml` | `parseDomForHtml` | DOM 解析 |
+| `parsePaste` | `parsePaste` | UI 交互 |
+| `pd` | `parseDom`（alias） | DOM 解析 |
+| `pdfa` | `parseDomForArray`（alias） | DOM 解析 |
+| `pdfh` | `parseDomForHtml`（alias） | DOM 解析 |
 | `png2Ts` | `png2Ts` | 媒体 |
 | `post` | `post` | 网络请求 |
 | `postPC` | `postPC` | 网络请求 |
 | `postRequest` | `postRequest` | 网络请求 |
 | `proxyClearM3u8` | `proxyClearM3u8` | 媒体 |
-| `publishRule` | `publishRule` | 存储 |
-| `putMyVar` | `putMyVar` | 存储 |
-| `putVar` | `putVar` | 存储 |
-| `putVar2` | `putVar2` | 存储 |
-| `rc` | `requireCache（alias）` | 模块加载 |
+| `publishRule` | `publishRule` | UI 交互 |
+| `putMyVar` | `putMyVar` | 存储变量 |
+| `putVar` | `putVar` | 存储变量 |
+| `putVar2` | `putVar2` | 存储变量 |
+| `rc` | `requireCache`（alias） | 模块加载 |
 | `readFile` | `readFile` | 文件 |
-| `refresh` | `refreshPage（alias）` | UI交互 |
-| `refresh` | `setPageReverse（alias）` | UI交互 |
-| `refreshReadData` | `refreshReadData` | UI交互 |
-| `refreshVideoSource` | `refreshVideoSource` | UI交互 |
-| `refreshVideoUrl` | `refreshVideoUrl` | UI交互 |
-| `refreshWebProxyRule` | `refreshWebProxyRule` | 网络请求 |
-| `refreshX5Desc` | `refreshX5Desc` | 网络请求 |
-| `refreshX5WebView` | `refreshX5WebView` | 网络请求 |
-| `registerDNS` | `registerDNS` | 网络请求 |
-| `registerTask` | `registerTask` | 任务调度 |
-| `removeWebProxyRule` | `removeWebProxyRule` | 网络请求 |
+| `refresh` | `setPageReverse`（生效）；`refreshPage` 的同名 alias 被覆盖 | UI 交互 |
+| `refresh` | `setPageReverse`（生效）；`refreshPage` 的同名 alias 被覆盖 | UI 交互 |
+| `refreshPage` | `refreshPage` | UI 交互 |
+| `refreshReadData` | `refreshReadData` | UI 交互 |
+| `refreshVideoSource` | `refreshVideoSource` | UI 交互 |
+| `refreshVideoUrl` | `refreshVideoUrl` | UI 交互 |
+| `refreshWebProxyRule` | `refreshWebProxyRule` | 系统集成 |
+| `refreshX5Desc` | `refreshX5Desc` | UI 交互 |
+| `refreshX5WebView` | `refreshX5WebView` | UI 交互 |
+| `registerDNS` | `registerDNS` | 系统集成 |
+| `registerTask` | `registerTask` | UI 交互 |
+| `removeWebProxyRule` | `removeWebProxyRule` | 系统集成 |
 | `request` | `request` | 网络请求 |
 | `require` | `require` | 模块加载 |
-| `requireDownload` | `requireDownload` | 文件 |
+| `requireCache` | `requireCache` | 模块加载 |
+| `requireDownload` | `requireDownload` | 模块加载 |
 | `rsaDecrypt` | `rsaDecrypt` | 加密编码 |
 | `rsaEncrypt` | `rsaEncrypt` | 加密编码 |
 | `saveFile` | `saveFile` | 文件 |
 | `saveImage` | `saveImage` | 文件 |
-| `searchContains` | `searchContains` | 解析 |
+| `searchContains` | `searchContains` | 文本与文档 |
+| `setError` | `setError` | 结果回传 |
 | `setHomeResult` | `setHomeResult` | 结果回传 |
-| `setItem` | `setItem` | 存储 |
+| `setItem` | `setItem` | 存储变量 |
 | `setLastChapterResult` | `setLastChapterResult` | 结果回传 |
-| `setLastChapterRule` | `setLastChapterRule` | UI交互 |
-| `setPageParams` | `setPageParams` | UI交互 |
-| `setPagePicUrl` | `setPagePicUrl` | UI交互 |
-| `setPageTitle` | `setPageTitle` | UI交互 |
+| `setLastChapterRule` | `setLastChapterRule` | 结果回传 |
+| `setPageParams` | `setPageParams` | UI 交互 |
+| `setPagePicUrl` | `setPagePicUrl` | UI 交互 |
+| `setPageReverse` | `setPageReverse` | UI 交互 |
+| `setPageTitle` | `setPageTitle` | UI 交互 |
 | `setPreResult` | `setPreResult` | 结果回传 |
-| `setPublicItem` | `setPublicItem` | 存储 |
+| `setPublicItem` | `setPublicItem` | 存储变量 |
 | `setResult` | `setResult` | 结果回传 |
-| `setSearchMode` | `setSearchMode` | 系统集成 |
+| `setSearchMode` | `setSearchMode` | UI 交互 |
 | `setSearchResult` | `setSearchResult` | 结果回传 |
 | `setStrResult` | `setStrResult` | 结果回传 |
-| `shareDirectory` | `shareDirectory` | 文件 |
-| `sharePaste` | `sharePaste` | 存储 |
-| `showLoading` | `showLoading` | UI交互 |
-| `showSelectOptions` | `showSelectOptions` | UI交互 |
+| `shareDirectory` | `shareDirectory` | UI 交互 |
+| `sharePaste` | `sharePaste` | UI 交互 |
+| `showLoading` | `showLoading` | UI 交互 |
+| `showSelectOptions` | `showSelectOptions` | UI 交互 |
 | `startProxyServer` | `startProxyServer` | 网络请求 |
-| `startQRScanPage` | `startQRScanPage` | UI交互 |
-| `syncExecute` | `syncExecute` | 网络请求 |
-| `toast` | `toast` | UI交互 |
-| `toCorrectJSONString` | `toCorrectJSONString` | 解析 |
-| `unRegisterTask` | `unRegisterTask` | 任务调度 |
-| `updateItem` | `updateItem` | 结果回传 |
+| `startQRScanPage` | `startQRScanPage` | UI 交互 |
+| `syncExecute` | `syncExecute` | 模块加载 |
+| `toast` | `toast` | UI 交互 |
+| `toCorrectJSONString` | `toCorrectJSONString` | 文本与文档 |
+| `unRegisterTask` | `unRegisterTask` | UI 交互 |
+| `updateItem` | `updateItem` | 列表项操作 |
 | `writeFile` | `writeFile` | 文件 |
 | `writeHexFile` | `writeHexFile` | 文件 |
-| `xpa` | `xpathArray（alias）` | 解析 |
-| `xpath` | `xpath` | 解析 |
+| `xpa` | `xpathArray`（alias） | DOM 解析 |
+| `xpath` | `xpath` | DOM 解析 |
+| `xpathArray` | `xpathArray` | DOM 解析 |
 
+<!-- END GENERATED:name-index -->

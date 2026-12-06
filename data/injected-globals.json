@@ -1,0 +1,231 @@
+{
+ "_about": [
+  "规则脚本运行时能看到的全局变量（27 个名字）与 7 类隐形注入键。",
+  "变量按名字计数（MOBILE_UA / PC_UA 这类成对的各算一个）；来源 docs/05 §4–§5。"
+ ],
+ "globals": [
+  {
+   "name": "MY_URL",
+   "type": "string",
+   "when": "首页 / 搜索 / 二级 / 最近章节（懒解析等 evalJS 入口不注入）",
+   "meaning": "当前请求地址（替换词后的最终值）"
+  },
+  {
+   "name": "MY_HOME",
+   "type": "string",
+   "when": "同 MY_URL",
+   "meaning": "`scheme://可注册根主域`，随 MY_URL 一起注入（getMyUrl）"
+  },
+  {
+   "name": "MY_RULE",
+   "type": "object",
+   "when": "全部",
+   "meaning": "当前规则（经 getSimpleFilter 过滤：不含 LitePal 持久化字段、自增 id、displayName、storage、lastUseTime）"
+  },
+  {
+   "name": "my_rule",
+   "type": "string",
+   "when": "随 MY_RULE，随后置 null",
+   "meaning": "规则的原始 JSON 串（`let my_rule='…'`，解析后 `my_rule = null`）"
+  },
+  {
+   "name": "MY_TICKET",
+   "type": "string",
+   "when": "全部（规则标题非空时）",
+   "meaning": "规则身份 UUID，存储命名空间用；由 getMyRule 里的 generateTicket(title) 生成并复用"
+  },
+  {
+   "name": "MY_PAGE",
+   "type": "int",
+   "when": "首页 / 搜索（经 injectMap）",
+   "meaning": "当前页码"
+  },
+  {
+   "name": "MY_TYPE",
+   "type": "string",
+   "when": "全部",
+   "meaning": "home / search / preHome / eval / string / lastChapter / preEngine"
+  },
+  {
+   "name": "MY_PARAMS",
+   "type": "object",
+   "when": "首页 / 搜索 / 二级 / 预处理 / 最近章节",
+   "meaning": "来自 extra 或 query 的参数；空时 `{}`"
+  },
+  {
+   "name": "MY_KEYWORD",
+   "type": "string",
+   "when": "搜索（经 injectMap）",
+   "meaning": "关键词"
+  },
+  {
+   "name": "MY_CLASS_NAME",
+   "type": "string",
+   "when": "首页（class_url 非空，经 injectMap）",
+   "meaning": "当前分类名"
+  },
+  {
+   "name": "MY_CLASS_URL",
+   "type": "string",
+   "when": "同上",
+   "meaning": "当前分类的替换值"
+  },
+  {
+   "name": "MY_AREA_NAME",
+   "type": "string",
+   "when": "首页（area_url 非空，经 injectMap）",
+   "meaning": "当前地区名"
+  },
+  {
+   "name": "MY_AREA_URL",
+   "type": "string",
+   "when": "同上",
+   "meaning": "当前地区的替换值"
+  },
+  {
+   "name": "MY_YEAR_NAME",
+   "type": "string",
+   "when": "首页（year_url 非空，经 injectMap）",
+   "meaning": "当前年代名"
+  },
+  {
+   "name": "MY_YEAR_URL",
+   "type": "string",
+   "when": "同上",
+   "meaning": "当前年代的替换值"
+  },
+  {
+   "name": "MY_SORT_NAME",
+   "type": "string",
+   "when": "首页（sort_url 非空，经 injectMap）",
+   "meaning": "当前排序名"
+  },
+  {
+   "name": "MY_SORT_URL",
+   "type": "string",
+   "when": "同上",
+   "meaning": "当前排序的替换值"
+  },
+  {
+   "name": "MY_UA",
+   "type": "object",
+   "when": "全部（allFunctions 尾部）",
+   "meaning": "`{mobileUa, pcUa}`，即 getUaObject() 的解析结果"
+  },
+  {
+   "name": "MOBILE_UA",
+   "type": "string",
+   "when": "同上",
+   "meaning": "UA 字符串 = MY_UA.mobileUa"
+  },
+  {
+   "name": "PC_UA",
+   "type": "string",
+   "when": "同上",
+   "meaning": "UA 字符串 = MY_UA.pcUa"
+  },
+  {
+   "name": "MY_DIR",
+   "type": "string",
+   "when": "文件浏览",
+   "meaning": "当前目录（copyFiles 的 dirKey 兜底来源）"
+  },
+  {
+   "name": "MY_NAME",
+   "type": "string",
+   "when": "plugin.js 求值后",
+   "meaning": "`'海阔视界'`"
+  },
+  {
+   "name": "input",
+   "type": "any",
+   "when": "evalJS 类入口（@rule / @lazyRule / 字段 .js: / 代理请求）",
+   "meaning": "上游值：懒解析的原始 URL、选中项文本、请求 path、任务 id……"
+  },
+  {
+   "name": "CALLBACK_KEY",
+   "type": "string",
+   "when": "有回调的入口",
+   "meaning": "本次调用的 UUID（callbackMap / resCodeMap 的键）"
+  },
+  {
+   "name": "MY_PRE_LINE",
+   "type": "int",
+   "when": "全部（appendLineVar）",
+   "meaning": "前导代码的行数，setError 用它换算真实行号"
+  },
+  {
+   "name": "MY_INDEX",
+   "type": "int",
+   "when": "showSelectOptions 的回调",
+   "meaning": "选中项下标"
+  },
+  {
+   "name": "FROM_HISTORY",
+   "type": "bool",
+   "when": "首页",
+   "meaning": "是否来自历史记录"
+  }
+ ],
+ "hiddenInjectKeys": [
+  {
+   "key": "ruleTitleKey",
+   "target": "MY_TICKET",
+   "forced": true,
+   "js": "paramN = MY_TICKET;"
+  },
+  {
+   "key": "ruleKey",
+   "target": "MY_RULE",
+   "forced": true,
+   "js": "paramN = MY_RULE;"
+  },
+  {
+   "key": "callbackKey",
+   "target": "CALLBACK_KEY",
+   "forced": true,
+   "js": "paramN = CALLBACK_KEY;"
+  },
+  {
+   "key": "evalKey",
+   "target": "eval",
+   "forced": true,
+   "js": "paramN = eval;"
+  },
+  {
+   "key": "urlKey",
+   "target": "MY_URL",
+   "forced": false,
+   "js": "paramN = paramN || MY_URL;"
+  },
+  {
+   "key": "typeKey",
+   "target": "MY_TYPE",
+   "forced": true,
+   "js": "paramN = MY_TYPE;"
+  },
+  {
+   "key": "dirKey",
+   "target": "MY_DIR",
+   "forced": false,
+   "js": "paramN = paramN || MY_DIR;"
+  }
+ ],
+ "notExisting": {
+  "MY_CLASS": "不存在（只有 MY_CLASS_NAME / MY_CLASS_URL）",
+  "HIKER_URL": "不存在",
+  "MY_SOURCE": "不存在",
+  "MY_PATH": "仅文件导入场景"
+ },
+ "scopeObjects": {
+  "_about": "evalJS 在求值前放进作用域的对象（JSEngine.java L553–564）；ImporterTopLevel 另提供 Packages / importClass / importPackage / java / JavaImporter。",
+  "objects": {
+   "h5": "H5Bridge（HTML UI 桥）",
+   "_globalMap": "JSEngine.globalMap（ConcurrentHashMap），plugin.js 的 globalMap0 基于它",
+   "rc4": "RC4 工具对象",
+   "_base64": "Base64 工具对象（myBase64）",
+   "javaContext": "JSEngine 实例本身",
+   "javaLoader": "应用 ClassLoader（供 Class.forName / loadClass）"
+  }
+ }
+}

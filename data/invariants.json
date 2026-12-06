@@ -1,0 +1,240 @@
+{
+ "_about": [
+  "17 条不可妥协的不变量。复刻实现必须逐条通过；每一条都对应真实规则里会被触发的行为。",
+  "id 稳定不变（INV-01..17），供追溯矩阵、测试用例、代码审查引用。",
+  "evidence.spec 是本仓库文档的章节；evidence.source 是反编译源码的出处（行号指 hiker-8.83-original-core-java）。"
+ ],
+ "invariants": [
+  {
+   "id": "INV-01",
+   "statement": "`pages` 是 **JSON 字符串**，空值为 `\"\"`，`[` 开头才解析",
+   "violation": "子页面全部失效",
+   "evidence": {
+    "spec": [
+     "02 §2.2"
+    ],
+    "source": [
+     "PageParser（解析 `pages` 字段）"
+    ]
+   }
+  },
+  {
+   "id": "INV-02",
+   "statement": "`find_rule` 以 `js:` 开头才进 JS，否则走选择器",
+   "violation": "选择器规则被当 JS 报错",
+   "evidence": {
+    "spec": [
+     "00 §3",
+     "06 §6"
+    ],
+    "source": [
+     "HomeParser / CommonParser"
+    ]
+   }
+  },
+  {
+   "id": "INV-03",
+   "statement": "`preRule` **不带** `js:` 前缀",
+   "violation": "预处理全部失败",
+   "evidence": {
+    "spec": [
+     "05 §3"
+    ],
+    "source": [
+     "JSEngine.java L504（`getPreRule()` 原文直接拼入）"
+    ]
+   }
+  },
+  {
+   "id": "INV-04",
+   "statement": "`fypage` 不能在 URL **末尾**（会被当文件名）",
+   "violation": "翻页失效",
+   "evidence": {
+    "spec": [
+     "06 §3.4"
+    ],
+    "source": [
+     "HttpParser（parsePageClassUrl）"
+    ]
+   }
+  },
+  {
+   "id": "INV-05",
+   "statement": "`@lazyRule` **不可嵌套**",
+   "violation": "深层解析失败",
+   "evidence": {
+    "spec": [
+     "03 §4.2"
+    ],
+    "source": [
+     "DetailUIHelper / JSEngine.evalLazyRule"
+    ]
+   }
+  },
+  {
+   "id": "INV-06",
+   "statement": "`@rule` 判定必须**早于** `@lazyRule` 的字符串切分",
+   "violation": "规则串被截断",
+   "evidence": {
+    "spec": [
+     "03 §4.3"
+    ],
+    "source": [
+     "DetailUIHelper.dealUrl"
+    ]
+   }
+  },
+  {
+   "id": "INV-07",
+   "statement": "`hiker://page/` 后 path 用 **`equals` 精确匹配**，且先 `clearTag` + 去 `?` + 去 `;`",
+   "violation": "页面找不到",
+   "evidence": {
+    "spec": [
+     "03 §6.1"
+    ],
+    "source": [
+     "PageParser.getNextPage"
+    ]
+   }
+  },
+  {
+   "id": "INV-08",
+   "statement": "冲突字符用**中文双写**：`？？`→`?` `＆＆`→`&` `；；`→`;` `，，`→`,`",
+   "violation": "URL 参数错乱",
+   "evidence": {
+    "spec": [
+     "03 §1.2"
+    ],
+    "source": [
+     "StringUtil.decodeConflictStr",
+     "HttpHelper.buildParamStr（值里的 & 换成 ＆＆）"
+    ]
+   }
+  },
+  {
+   "id": "INV-09",
+   "statement": "`extra` 必须是 **object**，字符串会被 `JSON.parse` 失败（`MY_PARAMS` 为 `{}`）",
+   "violation": "下级页面收不到参数",
+   "evidence": {
+    "spec": [
+     "02 §2.3",
+     "03 §7"
+    ],
+    "source": [
+     "PageParser.getNextPage（JSON.parseObject(extra)）"
+    ]
+   }
+  },
+  {
+   "id": "INV-10",
+   "statement": "`col_type` 缺省/非法 → **`movie_3`**（不是 `text_1`）",
+   "violation": "列表样式错误",
+   "evidence": {
+    "spec": [
+     "04 §2"
+    ],
+    "source": [
+     "HomeParser.java:83",
+     "JsEngineBridge$1.onSuccess:73",
+     "ArticleColTypeEnum.getByCode"
+    ]
+   }
+  },
+  {
+   "id": "INV-11",
+   "statement": "结果项 `pic == \"*\"` → 强制按 `text_1` 渲染",
+   "violation": "占位图变成真图请求",
+   "evidence": {
+    "spec": [
+     "02 §3.3"
+    ],
+    "source": [
+     "HomeParser.java:83（getPicUrl）"
+    ]
+   }
+  },
+  {
+   "id": "INV-12",
+   "statement": "`setResult` 只生效一次；`setPreResult` 必须**先 pre 后 result**",
+   "violation": "列表重复/丢失",
+   "evidence": {
+    "spec": [
+     "05 §6",
+     "01 §2.2"
+    ],
+    "source": [
+     "JSEngine.java L1454–1462（先 remove 再回调）",
+     "JSEngine.java L1507（pre 不移除回调）"
+    ]
+   }
+  },
+  {
+   "id": "INV-13",
+   "statement": "`alias` 是**追加**：Java 名与别名**同时注册**（如 `pdfh` 与 `parseDomForHtml`）",
+   "violation": "大量存量规则报「未定义」",
+   "evidence": {
+    "spec": [
+     "05 §0.1"
+    ],
+    "source": [
+     "JSEngine.java L4143（getFunctionStr）"
+    ]
+   }
+  },
+  {
+   "id": "INV-14",
+   "statement": "`ReturnType=JSON` 的 API，包装函数直接 `JSON.parse(结果)`，**不做 try/catch**；底层对非字符串入参返回空串，于是 `JSON.parse('')` 抛异常（命中 0 个则返回 `'[]'`）",
+   "violation": "依赖 try/catch 的规则分支错乱",
+   "evidence": {
+    "spec": [
+     "05 §6.2",
+     "05 §7 G05"
+    ],
+    "source": [
+     "JSEngine.java L2713（parseDomForArray 对非字符串返回空串）"
+    ]
+   }
+  },
+  {
+   "id": "INV-15",
+   "statement": "`MY_TICKET` 是 **UUID 反查表**，不是规则标题",
+   "violation": "跨规则存储隔离失效",
+   "evidence": {
+    "spec": [
+     "05 §6.3"
+    ],
+    "source": [
+     "JSEngine.java L843（generateTicket）",
+     "JSEngine.java L858（getRuleTitle）"
+    ]
+   }
+  },
+  {
+   "id": "INV-16",
+   "statement": "`MY_PRE_LINE` 必须注入，用于错误行号换算",
+   "violation": "所有报错行号偏移",
+   "evidence": {
+    "spec": [
+     "05 §6.4"
+    ],
+    "source": [
+     "JSEngine.java L761（appendLineVar）",
+     "JSEngine.java L1896（realLineNumber）"
+    ]
+   }
+  },
+  {
+   "id": "INV-17",
+   "statement": "`title` 的富文本**只在含中文引号标记时**才走 `Html.fromHtml`，否则纯文本",
+   "violation": "HTML 标签被原样显示（或误解析）",
+   "evidence": {
+    "spec": [
+     "02 §3.4"
+    ],
+    "source": [
+     "ArticleListAdapter（bindFor*Holder）"
+    ]
+   }
+  }
+ ]
+}

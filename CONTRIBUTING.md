@@ -187,13 +187,15 @@ assert len(r)==169 and len({x['jsName'] for x in r})==168
 print('OK')
 "
 
-# job 3: 相对链接（只查 git 跟踪的 md）
+# job 3: 规格一致性（数据完整性 + 生成物是否最新 + 链接锚点 + 章节引用 + 索引收录）
+python -I tools/check_spec.py            # 期望 exit 0
+
+# job 4: 相对链接（只查 git 跟踪的 md；与 check_spec 的链接检查互补，这里不解析锚点）
 git config core.quotepath false
 python -I - <<'PY'
 import re,subprocess,pathlib,sys
 tracked=[t for t in subprocess.run(['git','ls-files','*.md'],capture_output=True,
-         text=True,encoding='utf-8').stdout.split('
-') if t.strip()]
+         text=True,encoding='utf-8').stdout.splitlines() if t.strip()]
 bad=[]
 for t in tracked:
     f=pathlib.Path(t)
@@ -204,9 +206,12 @@ for t in tracked:
 print('BROKEN:', bad if bad else 'none'); sys.exit(1 if bad else 0)
 PY
 
-# job 4: 专有物
+# job 5: 专有物
 git ls-files | grep -Ei '\.(apk|aab|dex|smali|jar)$' && echo "FAIL" || echo "OK"
 ```
+
+> 改过 `data/` 里的 JSON 之后，先跑 `python -I tools/gen_api_doc.py` 和 `python -I tools/gen_spec_data.py` 重新生成文档，再跑 `check_spec.py`。
+> 新增 `docs/`、`data/`、`tools/` 下的文件时，记得登记到 [`docs/README.md`](docs/README.md) 的文档地图，否则 `check_spec.py` 会报「没有收录」。
 
 > Windows 下若遇到 `UnicodeEncodeError`，先 `set PYTHONIOENCODING=utf-8`。
 

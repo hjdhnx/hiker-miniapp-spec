@@ -177,7 +177,7 @@ if (PageParser.isPageUrl(str3)) { toNextPage(i, str3); return; }
 | `#noPre#` | 不执行 `preRule` | 页面 |
 | `#pre#` | 强制执行 `preRule`（即使已有缓存） | 页面 |
 | `#autoPage#` | 自动翻页（进入时重置 `tempParentData`） | 二级/子页面 |
-| `#autoReader#` | 自动进入阅读模式 | 阅读 |
+| `#autoReader#` | 正文续读：由规则的 `nextPageUrl`（`refreshReadData` 设置）驱动，滚到底自动追加下一段（详见 `01` §5.2.1） | 阅读 |
 | `#readTheme#` | 阅读器主题 | 阅读 |
 | `#immersiveTheme#` | 沉浸式（**仅二级/子页面支持，首页无效**） | 页面 |
 | `#fullTheme#` / `#gameTheme#` | 全屏 / 游戏主题 | 页面 |
@@ -275,6 +275,8 @@ String[] b = a[0].split("@lazyRule=");  // ② 再切 @lazyRule
 ---
 
 ## 5. 点击分发完整顺序（复刻必读）
+
+> 步骤编号 0–13：**0 是前置判空，1–13 共 13 步**。全集说的「13 步分发」指的就是它们。
 
 以下顺序取自 `ArticleListFragment.clickItem` + `DetailUIHelper.dealUrlSimply` 的实际控制流。**必须逐条实现，顺序不可调换**。
 
@@ -495,7 +497,6 @@ detailDispatch(url, ctx) -> Action | CONTINUE:
 | `base64://` 解码后从头重跑分发 | 空/`hiker://debug` 判断重复执行 | 从中断点继续（见 §2.4） |
 | 先切 `@lazyRule` 再切 `@rule` | 某些串联规则 payload 错位 | 先 `@rule` |
 | `hiker://page/x` 交给通用路由 | 无限递归 / 崩溃 | RouteBlocker 首行就排除 |
-| Base64 解码后不重新分发 | `base64://hiker://page/x` 打不开 | 解码后从头走一遍 |
 | `extra` 当作字符串直接透传 | `MY_PARAMS` = `{}` | 传对象；宿主侧 `JSON.stringify` |
 | 媒体判定用 MIME/HEAD | 慢且不准 | 后缀字符串匹配 + 顺序 |
 | `hiker://empty##url` 当普通 URL 请求 | 请求 `hiker://` 失败 | 识别 `##` 借道，不请求 |

@@ -9,14 +9,14 @@
 
 ```mermaid
 flowchart TB
-    subgraph L5["L5 分发层"]
+    subgraph A5["A5 分发层"]
         CMD["口令 / rule://"]
         ZIP[".hk小程序.zip / .hk合集.zip"]
         SUB["订阅 (home_sub)"]
-        CLOUD["云仓库 publishRule"]
+        CLOUD["publishRule：执行用户配置的发布 JS"]
     end
 
-    subgraph L4["L4 表现层"]
+    subgraph A4["A4 表现层"]
         ADAPTER["ArticleListAdapter<br/>57 col_type"]
         HEADER["Header 分类 tab"]
         FOOTER["Footer 加载更多"]
@@ -24,7 +24,7 @@ flowchart TB
         HTMLUI["HTML UI (可选)"]
     end
 
-    subgraph L3["L3 执行层"]
+    subgraph A3["A3 执行层"]
         JS["JSEngine (Rhino)"]
         API["169 API"]
         INJECT["注入变量 + 隐形参数"]
@@ -32,21 +32,21 @@ flowchart TB
         JAVAMP["Java 小程序<br/>(未启用)"]
     end
 
-    subgraph L2["L2 解析层"]
+    subgraph A2["A2 解析层"]
         HP["HomeParser<br/>选择器"]
         SP["SearchParser"]
         CP["CommonParser<br/>文法引擎"]
         PP["PageParser<br/>子页面路由"]
     end
 
-    subgraph L1["L1 传输层"]
+    subgraph A1["A1 传输层"]
         HTP["HttpParser<br/>URL 模板 / ;段"]
         PROXY["proxy 重写"]
         UA["UA 策略"]
         FETCH["HTTP / WebView 取源"]
     end
 
-    subgraph L0["L0 模型层"]
+    subgraph A0["A0 模型层"]
         RULE["Rule (42 字段)"]
         PAGE["PageRule (7 字段)"]
         ITEM["Item (7 字段)"]
@@ -61,7 +61,7 @@ flowchart TB
     RULE --> DB
     RULE --> PP
 
-    PP --> L2
+    PP --> A2
     HP --> CP
     SP --> CP
     HP -->|"js:"| JS
@@ -71,11 +71,11 @@ flowchart TB
     JS --> PLUGIN
     JAVAMP -.->|"同样产出 Item"| ITEM
 
-    L2 --> L1
+    A2 --> A1
     HTP --> PROXY --> UA --> FETCH
-    FETCH -->|"HTML/JSON"| L2
+    FETCH -->|"HTML/JSON"| A2
 
-    L2 -->|"Item[]"| ITEM
+    A2 -->|"Item[]"| ITEM
     ITEM --> ADAPTER
     ADAPTER --> HEADER
     ADAPTER --> FOOTER
@@ -85,13 +85,13 @@ flowchart TB
     ITEM -->|"点击 url"| DISPATCH["URL 分发器<br/>13 步"]
     DISPATCH --> PP
     DISPATCH --> X5
-    DISPATCH --> L4
+    DISPATCH --> A4
     DISPATCH --> CMD
 
-    style L3 fill:#fff4e6
-    style L2 fill:#e8f5e9
-    style L1 fill:#e3f2fd
-    style L0 fill:#f3e5f5
+    style A3 fill:#fff4e6
+    style A2 fill:#e8f5e9
+    style A1 fill:#e3f2fd
+    style A0 fill:#f3e5f5
 ```
 
 ---
@@ -117,7 +117,7 @@ sequenceDiagram
     M->>M: 后台线程
 
     alt page==1 且 preRule 非空 且 未 #noPre#
-        M->>P: runScript(MY_RULE + MY_PARAMS + preRule)
+        M->>P: runScript(CALLBACK_KEY + MY_TYPE + MY_RULE + MY_PARAMS + preRule)
         P-->>M: 完成（可写 setItem / 改 MY_RULE）
     end
 
@@ -165,9 +165,9 @@ stateDiagram-v2
     Empty --> FileSelect: fileSelect://
     Empty --> Detail: dealUrlSimply
 
-    Base64 --> SubPage: 解码后重判
-    Base64 --> Route: 解码后重判
-    Base64 --> Detail: 解码后重判
+    Base64 --> SubPage: 解码后从中断点继续
+    Base64 --> Route: 解码后从中断点继续
+    Base64 --> Detail: 解码后从中断点继续
 
     Detail --> Import: code:// / rule:// / 海阔视界
     Detail --> Toast: toast://
@@ -334,7 +334,7 @@ stateDiagram-v2
         否则 → 普通 type
     end note
     note right of Err
-        callback.error("JS解析失败", msg)
+        showErr("<规则标题>解析失败！" + 错误详情)
     end note
 ```
 
@@ -561,6 +561,9 @@ erDiagram
 │ 隐私未解锁           │ 列表替换为空                │ 整页                 │
 └──────────────────────┴────────────────────────────┴──────────────────────┘
 ```
+
+> 「JS解析失败: msg」是规则整体求值失败（`JsEngineBridge`）时的文案；脚本内部调用 `setError(e)` 的文案是 `<规则标题>解析失败！`
+> （[`11`](../docs/11-API语义详解.md#api-setError)）。
 
 ---
 

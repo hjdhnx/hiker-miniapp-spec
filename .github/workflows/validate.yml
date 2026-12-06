@@ -100,6 +100,20 @@ jobs:
           print("文档计数检查通过")
           PY
 
+  spec-consistency:
+    name: 规格一致性（数据 ↔ 生成物 ↔ 链接）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 一条命令覆盖：6 份数据文件的完整性与互相一致、文档里的生成块是否最新、
+      # 全部相对链接与锚点、章节号引用、文档地图是否收录新文件、已知的过时表述。
+      - name: check_spec.py
+        run: python -I tools/check_spec.py --verbose
+
   links:
     name: 相对链接有效性
     runs-on: ubuntu-latest
