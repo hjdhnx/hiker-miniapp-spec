@@ -51,6 +51,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | 内置脚本改写了哪些 API、加载期依赖什么 | [`05`](./05-JS运行时与API规范.md) §11.2–§11.3 | `data/builtin-scripts.json` |
 | 某条 API 是不是官方 APK 里的；core 提取包与原版的差异 | [`05`](./05-JS运行时与API规范.md) §0.4 | `data/official-apk.json` |
 | 官方 APK 的 `assets/` 里有哪些文件、各多大 | — | `data/apk-assets.json`（`hiker://assets/` 取数的全集） |
+| 条目地址 `download://`、长按菜单的「下载资源 / 批量下载」、下载记录页 | [`03`](./03-URL协议与路由规范.md) §10 | `data/records.json`（DownloadRecord） |
 | `fetch('hiker://…')` 这类伪地址取数时得到什么 | [`03`](./03-URL协议与路由规范.md) §2.1 的第二张表 | `data/records.json`（书签 / 下载 / 收藏 / 历史的字段） |
 | 选择器怎么写、怎么求值 | [`06`](./06-解析器规范.md) §1–§2（`pdfh` 系）、§9（`_pdfh` 系） | — |
 | 某个 col_type 的跨度 / 布局 / 聚合 | [`04`](./04-渲染协议.md) §2、§4 | `data/col-types.json` |

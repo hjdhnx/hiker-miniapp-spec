@@ -148,6 +148,7 @@ return str.replace("？？","?").replace("＆＆","&").replace("；；",";").rep
 | `webview://<url>` | 系统 WebView 打开 |
 | `javascript:<code>` | 在 WebView 中执行 |
 | `pics://<url1>&&<url2>` | 看图 |
+| <a id="scheme-download"></a>`download://<地址>` | 点击条目时剥掉前缀（忽略大小写、不解码），进「添加文件下载」对话框；见 §10.1 |
 | `magnet:` / `thunder:` / `ftp:` / `ed2k:` | 交给迅雷/下载器 |
 | `intent:<...>` | Android Intent（平台相关） |
 
@@ -519,3 +520,81 @@ detailDispatch(url, ctx) -> Action | CONTINUE:
 | 媒体判定用 MIME/HEAD | 慢且不准 | 后缀字符串匹配 + 顺序 |
 | `hiker://empty##url` 当普通 URL 请求 | 请求 `hiker://` 失败 | 识别 `##` 借道，不请求 |
 | 用 `?` 之前不剥 `;` | `path;get` 匹配失败 | 先 `;` 再 `?` |
+
+---
+
+## 10. 下载子系统：规则能触及的部分
+
+> 下载是 App 功能，不是 JS API：规则引擎里**没有任何能创建下载任务的 API**（[`downloadFile`](./11-API语义详解.md#api-downloadFile) / [`requireDownload`](./11-API语义详解.md#api-requireDownload) / [`cacheM3u8`](./11-API语义详解.md#api-cacheM3u8) 只写文件，不写记录）。规则能触及的是三处：条目地址 `download://`、列表长按菜单里的「下载资源 / 批量下载」、`fetch('hiker://download')` 读记录表。
+> 证据来自 `ui/download/*`、`ui/home/ArticleListFragment.java`、`ui/video/VideoPlayerActivity.java`（core 提取包；下载子系统里没有发现改动版补丁的痕迹，但见 §10.6）。
+
+### 10.1 条目地址 `download://`
+
+`ArticleListFragment.clickItem`（L3635–3639）在其它分发之前先判前缀：条目 `url` 以 `download://` 开头（`StringUtil.SCHEME_DOWNLOAD`，忽略大小写）→ `replaceOnceIgnoreCase` 剥掉前缀 → `DownloadDialogUtil.showEditDialog(活动, 条目标题, 剥离后的地址, getFilm(), null, 字幕回调)`。
+
+- 前缀后面跟的是**直接地址**（可以带 `;{…}` 头部串），纯字符串剥离，**不解码**（对比 `base64://` 是解码后重新分发）。
+- 地址尾段是 `{…}` 时对话框里只显示第 0 段（`HttpParser.getRealUrlFilterHeaders`，L375–381）；真正的 headers 由 `DownloadTask.setUrl` 自己解析。
+- 提交时地址取 `split("##")[0]`。
+
+### 10.2 列表长按菜单
+
+长按列表条目弹 `RuleMenuPopup`（`ArticleListFragment.java` L1918–1957），固定项：访问链接 / 网站根目录 / **下载资源** / **批量下载** / DLNA 连播 / DLNA 批量 / 调试数据 / 复制链接，再加上规则用 `extra.longClick` 追加的自定义项。
+
+| 菜单项 | 行为 |
+|---|---|
+| 下载资源 | 解析条目的 `@rule=` / `@lazyRule=` 得到真实地址（解析中显示「动态解析规则中，请稍候」）；是视频或命中可下载后缀才弹「添加文件下载」对话框；否则 toast「非视频格式，不支持下载」（L3143–3183） |
+| 批量下载 | 进入批量模式：之后**单击**条目即加入下载，不弹对话框（L3641–3645 → L2944–2992）；另有「下载全部」确认框，点第一条后自动续下同类型的后续条目，类型变化即停；全部加完弹「所有剧集均已添加下载任务」，按钮「查看下载」跳记录页 |
+
+批量下载时每条先判 `UrlDetector.isVideoOrMusic`，不是则 toast；`film` = 当前页面标题（`getFilm()`，L3204–3212，等于 App 名时为 `null`），`sourcePageTitle` = 条目标题，`sourcePageUrl` = 解析出的下载地址本身。
+
+### 10.3 「添加文件下载」对话框
+
+`DownloadDialogUtil.showEditDialog`（L148–217），布局 `view_dialog_download_add`：
+
+| 控件 | 说明 |
+|---|---|
+| 文件名 | 预填传入的标题；http 开头会被截成文件名 |
+| 下载地址 | 预填清洗后的地址；`setTag` 存原始地址——用户没改地址时提交原始完整地址 |
+| 后缀 + 「提取后缀」 | 按 `VideoFormatUtil.getVideoFormat` 猜 |
+| 大小 | 仅已知大小时显示 |
+| 「退出播放器自动删除」 | 仅视频类；偏好 `download/playAutoClear` |
+| 「下载并播放」 | 仅视频类；等价于「下载」但任务 id 追加 `@temp`，随后边下边播 |
+| 「其它下载器」 | 交给第三方下载器 |
+
+按钮：下载 / 取消；`.torrent` 多一个「直接云播」；是视频且带回调时多一个「播放」。确认后 `addTask` 并 toast「已加入下载队列」。
+
+### 10.4 下载记录与状态机
+
+记录模型 `DownloadRecord` 的字段在 `data/records.json`。全 App 只有 `DownloadManager.addTask()` 一个入库点。
+
+| 状态 | 含义 |
+|---|---|
+| `checking` | 格式解析中 |
+| `ready` | 队列中 |
+| `loading` | 计算文件大小 |
+| `running` | 下载中 |
+| `break` | 已暂停 |
+| `saving` | 保存中 |
+| `merging` | 合并中 |
+| `cancel` | 已取消 |
+| `success` | 下载完成 |
+| `error` | 下载失败（`failedReason`） |
+| `unknown` | 未知状态 |
+| `deleted` | 已删除记录但保留文件 |
+
+流转：`checking` →（检测成功）`ready` →（线程启动）`loading` → `running` → `saving` / `merging` → `success`；任意一步出错 → `error`；暂停 → `break`；App 重启时残留的运行态 → `break`。
+
+引擎：`DownloadManager` 单例，并发默认 2；m3u8 任务先下到 `<文件名>.temp/` 再整目录改名，分片下载后合并（可选自动合并为 MP4）；普通文件用 Range 分片断点续传，下到 `<文件名>.<后缀>.temp/` 再合并；下载根目录 `<root>/download`；重名按库里的 `sourcePageTitle` 加 `(n)`。
+
+### 10.5 记录页与路由
+
+- 路由 `hiker://download*`（只认前缀，不带参数）→ 记录页，停在「已下载」。
+- 记录页分「已下载 / 下载中」两个 Tab；同一 `film` 的记录 ≥ 2 条时聚成一个分组（`videoType = "dir"` 的伪记录），最近播放的置顶高亮；排序：按名称 / 按时间 / 按时间倒序。
+- 点击记录：视频 → 播放（m3u8 记录经本地 `http://127.0.0.1:<端口>/<文件名>/index.m3u8?id=<id>`）；压缩包 / `.hk小程序` 包 → 可导入小程序；图片 / 电子书 / 字幕各有处理；非音视频 → 系统分享。
+- 长按菜单按状态分组：删除 / 批量删除 / 重新下载 / 重命名 / 修改文件夹 / 复制下载链接 / 合并为 MP4 / 修改后缀 / 分享 / 复制路径 / 转存到公开目录 / 恢复下载 / 更新下载链接 / 边下边播 / 暂停 / 取消。
+- 播放进度回写：`playPos` = `"百分比%@@时间戳@@秒"`，只由播放器写。
+
+### 10.6 未反编译、推断的部分
+
+`DownloadManager` 的 `lambda$new$0`（存储线程主循环）/ `detectUrl`、`M3u8DownloadTaskThread.parseM3u8`、`NormalFileDownloadTaskThread.run`、`forceMergeNormalFile`、`DownloadRecordsFragment.checkAPKMagicNumber`、`ArticleListFragment.dealLongMenuClick` 的方法体没有反编译出来；`DownloadStoreRefreshEvent` / `ProgressEvent` 的发送点也没找到。上面关于线程数、分片大小、重试次数的具体数字来自 `DownloadConfig` 的默认值与保留的注释，逐条实现时应按行为而非数字对齐。
+
