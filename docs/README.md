@@ -15,6 +15,7 @@
 | 想先看结论 | [`00-设计理念与总纲.md`](./00-设计理念与总纲.md)（一页纸结论 + 17 条不变量） |
 | 要动手写代码 | [`08-复刻实施指南.md`](./08-复刻实施指南.md) → [`04-渲染协议.md`](./04-渲染协议.md) → [`06-解析器规范.md`](./06-解析器规范.md) |
 | 要实现 JS 运行时 / 某个 API | [`05-JS运行时与API规范.md`](./05-JS运行时与API规范.md)（机制）+ [`11-API语义详解.md`](./11-API语义详解.md)（逐条语义） |
+| API 背后的宿主行为：`fetch` 的客户端、DoH、局域网服务、广告拦截、两包逐方法对照 | [`12-宿主子系统官方核对.md`](./12-宿主子系统官方核对.md)，锚点 `hs-http` `hs-doh` `hs-lan` `hs-adblock` `hs-x5` `hs-misc` `hs-port` | `data/modified-apk.json` → `strictDiff` |
 | 要理解数据结构 | [`02-数据契约.md`](./02-数据契约.md)（含 TypeScript / Rust 现成定义） |
 | 要做 UI | [`prototypes/wireframe.html`](../prototypes/wireframe.html)（浏览器直接打开，可交互） |
 | 要评估可行性 | [`10-可复刻性自检.md`](./10-可复刻性自检.md) §6 成熟度模型 |
@@ -51,7 +52,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | 内置脚本改写了哪些 API、加载期依赖什么 | [`05`](./05-JS运行时与API规范.md) §11.2–§11.3 | `data/builtin-scripts.json` |
 | 某条 API 是不是官方 APK 里的；core 提取包与原版的差异 | [`05`](./05-JS运行时与API规范.md) §0.4 | `data/official-apk.json` |
 | 改造包（Safe 8.83）比官方多了什么：API、内置脚本、asset、被改过的方法、新增的类 | [`05`](./05-JS运行时与API规范.md) §0.5 | `data/modified-apk.json`、`data/modified-only-apis.json`（10 个 API 的语义） |
-| 官方 APK 的 `assets/` 里有哪些文件、各多大 | — | `data/apk-assets.json`（`hiker://assets/` 取数的全集） |
+| 官方 APK 的 `assets/` 里有哪些文件、各多大 | — | `data/apk-assets.json`（官方 `assets/` 清单；`hiker://assets/` 只读其中白名单 6 项） |
 | 条目地址 `download://`、长按菜单的「下载资源 / 批量下载」、下载记录页 | [`03`](./03-URL协议与路由规范.md) §10 | `data/records.json`（DownloadRecord） |
 | `fetch('hiker://…')` 这类伪地址取数时得到什么 | [`03`](./03-URL协议与路由规范.md) §2.1 的第二张表 | `data/records.json`（书签 / 下载 / 收藏 / 历史的字段） |
 | 选择器怎么写、怎么求值 | [`06`](./06-解析器规范.md) §1–§2（`pdfh` 系）、§9（`_pdfh` 系） | — |
@@ -140,7 +141,8 @@ docs/                                   ← 你在这里（核心规格）
 ├── 08-复刻实施指南.md                   选型矩阵 · M0–M8 里程碑 · 陷阱 · 常见误判清单
 ├── 09-扩展运行时.md                     Java 小程序(未启用) · HTML UI · Web 编辑 API
 ├── 10-可复刻性自检.md                   完备性检验 · 机器校验 · 成熟度模型 · 审查清单
-└── 11-API语义详解.md                    159 个 API 逐条语义（生成物，勿手改）
+├── 11-API语义详解.md                    159 个 API 逐条语义（生成物，勿手改）
+└── 12-宿主子系统官方核对.md            HTTP 基线 · DoH · 局域网服务 · 广告拦截 · X5 初始化（读自官方 dex 指令）
 
 prototypes/
 ├── README.md                           15 张原型图（Mermaid + ASCII）
@@ -306,7 +308,7 @@ python -I tools/gen_api_doc.py
 
 1. **先读 [`00`](./00-设计理念与总纲.md)**，理解七条理念与 17 条不变量——它们决定了「能跑」与「兼容」的分界。
 2. **按 [`08`](./08-复刻实施指南.md) 的 M0–M8 推进**，每个里程碑都有明确交付与验收标准。
-3. **拿不准某个 API 的行为时查 [`11`](./11-API语义详解.md)**，不要凭函数名猜——[`08`](./08-复刻实施指南.md) §11 列出了 32 个真实踩过的误判。
+3. **拿不准某个 API 的行为时查 [`11`](./11-API语义详解.md)**，不要凭函数名猜——[`08`](./08-复刻实施指南.md) §11 列出了 49 个真实踩过的误判。
 4. **用 `tools/check_invariants.py` 守住规则结构的底线**，任何规则在进入解析器前先过一遍。
 5. **用 [`prototypes/wireframe.html`](../prototypes/wireframe.html) 对齐 UI**，它是按 [`04`](./04-渲染协议.md) 实现的参考渲染器。
 6. **不要试图「优化」主干**：`js:` 分流、`@rule` 顺序、`col_type` 兜底、`pages` 字符串——这些都是硬约束。

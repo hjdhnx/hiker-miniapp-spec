@@ -35,19 +35,19 @@
 
 | Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
 |---|---|---|---|---|---|
-| `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 ''（官方行为待核对） | L298 |
-| `getCookie` | `getCookie` | o | STRING | OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 ''（官方行为待核对） | L974 |
+| `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等隐藏的系统 WebView 加载完成，取 <html> 的 outerHTML；options：headers / ua / blockRules / js / jsLoadingInject / checkJs / timeout（仅 1000–30000ms 生效，否则 30 秒）；checkJs 每 250ms 轮询，最多 120 次；超时或失败返回 ''（官方指令已核对） | L298 |
+| `getCookie` | `getCookie` | o | STRING | 只读请求 Cookie 罐（OkGo 的 CookieJarImpl，落库持久化）：loadForRequest(HttpUrl.get(url)) 匹配到的 Cookie 拼成 'k=v; k=v'；没有匹配是 ''；不含 WebView 的 Cookie（官方指令已核对） | L974 |
 | `batchFetch` | `batchFetch`、`bf` | params, threadNum | JSON | params=[{url, options}]；threadNum 在 8.83 被忽略，并发固定 min(16,n)；结果严格按入参顺序；失败/超时项为 null；超时 n/16*10+10 秒后取消剩余 | L1994 |
 | `request` | `request` | url, options | STRING | = fetch，另给 headers 补默认移动端 UA（仅当未显式给 User-Agent） | L2241 |
 | `fetchPC` | `fetchPC` | url, options | STRING | = request，但注入 PC UA | L2246 |
 | `post` | `post` | arg0, arg1, arg2 | STRING | post(url, options)：options.body 非 String 时对象转表单串/JSON；强制 method=POST；移动端 UA；与 postRequest 逐字相同 | L2340 |
 | `postRequest` | `postRequest` | arg0, arg1, arg2 | STRING | 8.83 与 post 完全相同（返回响应体字符串） | L2345 |
 | `postPC` | `postPC` | arg0, arg1, arg2 | STRING | = post，但注入 PC UA | L2350 |
-| `fetch` | `fetch` | url, options | STRING | fetch(url, options)：`hiker://` 系地址全部本地处理（文件 / 子页面 / APK 资源 / 规则库与历史等，见备注），其余地址发 HTTP 请求并返回响应体；选项键见「参数对象里的键」，返回信封见「返回」；任何异常吞成空串 '' | L2379 |
+| `fetch` | `fetch` | url, options | STRING | fetch(url, options)：hiker:// 系地址全部本地处理，其余发 HTTP(S) 请求并返回响应体；选项键见「参数对象里的键」，返回形态见「返回」；任何异常吞成空串 ''（官方指令已核对） | L2379 |
 | `fetchCookie` | `fetchCookie` | url, options | STRING | headers 缺 Cookie 时填哨兵 #noCookie#；强制 withHeaders；返回响应头里 set-cookie 数组的 JSON 字符串；无 cookie 返回 '' | L2411 |
 | `executeWebRule` | `executeWebRule`、`ewr` | url, rule, options | STRING | (url, rule, options)：隐藏 WebView 加载 url，页面内轮询 eval(rule)（≤120 次）取非空结果；timeout 仅 1000–30000ms 生效否则 30s；超时/异常返回 '' | L2454 |
 | `getIP` | `getIP` | — | STRING | 本机局域网 IP（会话建立时刷新；可能为 '0.0.0.0'） | L3252 |
-| `startProxyServer` | `startProxyServer` | js | STRING | js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方行为待核对） | L3568 |
+| `startProxyServer` | `startProxyServer` | js | STRING | js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方指令已核对） | L3568 |
 | `ipping` | `ipping` | ip, h=3000 | BOOL | (ip, h=3000)：isReachable 语义，可达 true，异常 false | L3601 |
 
 ## G04 URL 与参数（5）
@@ -189,7 +189,7 @@
 | `fixM3u8` | `fixM3u8` | url, content | STRING | (url, content)：纯文本处理，把分片行与 EXT-X-KEY/EXT-X-MAP 的 URI 补成绝对地址；url 非法抛异常 | L2321 |
 | `batchCacheM3u8` | `batchCacheM3u8`、`bcm` | params | JSON | params=[{url, options}]：并发 min(16,n) 逐项 cacheM3u8（fileName=md5(url)+下标）；超时 n/16*10+10 秒后取消剩余；返回 JSON 数组串，未完成为 null | L2326 |
 | `png2Ts` | `png2Ts` | c, headers | VOID | (c, headers)：c 为图片 URL 或本地路径；PNG 跳过 8 字节头、BMP 跳过 14 字节头，其余字节写成同名 .ts 并返回路径；非 PNG/BMP 原样返回；会先清空 _cache 目录 | L3694 |
-| `proxyClearM3u8` | `proxyClearM3u8` | u, h, r | STRING | (u, h, r)：h={headers\|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 ''（官方行为待核对） | L4061 |
+| `proxyClearM3u8` | `proxyClearM3u8` | u, h, r | STRING | (u, h, r)：按规则表处理 m3u8（请求头取 h.headers 或 h.header；r 为空时用设置里的规则表），剔掉广告分片后写 _cache/md5(u).m3u8，返回 'file://<路径>##<原 u>'；处理不出内容时原样返回 u；u 为 undefined 返回 ''；不起代理（官方指令已核对） | L4061 |
 | `isVideoOrMusic` | `isVideoOrMusic` | u | BOOL | (u)：按 UrlDetector 规则表判定是否视频或音乐（见 notes 的 9 步顺序） | L4093 |
 | `initChaquopy` | `initChaquopy` | u | VOID | (u)：把 u 指向的 apk 复制为 <root>/chaquopy.apk 并把其 assets 挂进宿主；8.83 只做这两步，不启动 Python；异常被吞 | L4101 |
 

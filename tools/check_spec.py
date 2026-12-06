@@ -457,6 +457,31 @@ def check_index():
             if f.endswith(exts) and f != "README.md" and f not in idx:
                 problem("docs/README.md", "文档地图没有收录 %s/%s" % (sub, f))
     root = io.open(D("README.md"), encoding="utf-8").read()
+    # 官方 dex 指令核对后的硬约束：数据与文档里不许再有「待核对」，strictDiff 自己要加得起来
+    sem = load("api-semantics.json")["apis"]
+    for jn, a in sem.items():
+        for k in ("summary", "returns"):
+            if "待核对" in a[k]:
+                problem("data/api-semantics.json", "%s 的 %s 还写着「待核对」（已按官方 dex 核对过的条目不应保留）" % (jn, k))
+        if any("待核对" in x for x in a["notes"]):
+            problem("data/api-semantics.json", "%s 的 notes 还写着「待核对」" % jn)
+    sd = load("modified-apk.json")["strictDiff"]
+    mo, cats = sd["methods"], sd["categories"]
+    if mo["identical"] + mo["outsOnly"] + mo["formatOnly"] + mo["real"] + mo["onlyOfficial"] != 25855:
+        problem("data/modified-apk.json", "strictDiff 的方法分档加起来应为 25855（两包都有的类里的方法；另有 4 个在仅官方才有的类里）")
+    if len(sd["real"]) != mo["real"] or sum(cats.values()) != mo["real"]:
+        problem("data/modified-apk.json", "strictDiff.real 的条数 / 分类小计与 methods.real 不一致")
+    if sd["classes"]["official"] != sd["classes"]["identical"] + sd["classes"]["changed"] + sd["classes"]["onlyOfficial"]:
+        problem("data/modified-apk.json", "strictDiff 的类计数加不起来")
+    if mo["real"] != 100 or cats.get("api") != 11:
+        problem("data/modified-apk.json", "strictDiff 的数字变了（real %s / api %s）：改数据前先确认官方口径，再同步 docs/05 §0.5、docs/12 §0 与 08 §11 第 45 条" % (mo["real"], cats.get("api")))
+    for x in sd["real"]:
+        if x["category"] not in cats or not x["note"] or x["note"] == "?":
+            problem("data/modified-apk.json", "strictDiff.real 里 %s %s 没有分类或说明" % (x["class"].split("/")[-1], x["method"][:40]))
+    for path in MD_FILES + sorted(D("docs", f) for f in os.listdir(D("docs")) if re.match(r"^\d{2}-", f)):
+        for ln, l in prose_lines(read_lines(path)):
+            if "官方行为待核对" in l or "取数的全集" in l:
+                problem("%s:%d" % (os.path.relpath(path, BASE).replace("\\", "/"), ln), "过时表述（已按官方 dex 指令核对）：%s" % l.strip()[:60])
     n_docs = len([f for f in os.listdir(D("docs")) if re.match(r"^\d{2}-", f)])
     for m in re.finditer(r"(\d+)\s*篇", root):
         if int(m.group(1)) != n_docs:

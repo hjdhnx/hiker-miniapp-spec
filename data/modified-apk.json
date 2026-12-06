@@ -2376,23 +2376,32 @@
      }
     ]
    }
-  ]
+  ],
+  "_superseded": "这一节是早期「按每个方法的指令数是否相同」做的粗对照，已被 strictDiff 取代：指令数相同不代表内容相同（有 64 个方法指令数一样但内容不同），指令数不同也不代表行为不同（库改名、指令宽度）。"
  },
  "ruleVisibleChanges": [
   "10 个 JS API（notInOfficialApk）：图片处理 6 个、X5 过盾取网页 3 个、isShorthand",
   "内置脚本被注入补丁（builtin-scripts.json 的 variantDeltas），多 4 个 kit asset 与条件导出 captcha",
-  "evalJS / runScript 的作用域里多一个 h5（HTML UI 运行时，com.juyue.htmlui.*，官方没有）",
-  "fetchCodeByWebView 被改成委托 com.juyue.qjs.WebFetch；fetchViaX5 走 X5HtmlFetcher",
-  "X5WebViewParser 被置空；M3u8ClearUtil 新增 autoClean / isAdSeg / getProxyContentInternal；M3u8Utils.proxyM3u8 改过",
-  "CookieJarUtil.getCookie 改过并新增 CookieMergeHelper（WebView 与请求的 cookie 合并）",
-  "ArticleColTypeEnum 多一个不在 values() 里的 CUSTOM 常量（可见行为与官方相同：custom 回落 movie_3）",
-  "HikerRuleUtil.getAssetsFileByHiker 由 125 条指令缩到 52 条（hiker://assets/ 的解析，未核对差异）"
+  "evalJS / runScript 的作用域里多一个 h5（HTML UI 运行时，com.juyue.htmlui.*，官方没有）；evalJS(String,String) 开头多调 McpEngine.register",
+  "fetchCodeByWebView（fcbw）被改成委托 com.juyue.qjs.WebFetch：官方是隐藏系统 WebView + CountDownLatch，checkJs 轮询上限 120（改造包 480）；LRU 缓存、排队锁、waitMs、__diag 都是改造包的",
+  "getCookie 被改成合并 WebView Cookie（CookieMergeHelper）：官方只读请求 Cookie 罐（OkGo CookieJarImpl + DBCookieStore，落库持久化）",
+  "fetch 的 OkHttp 客户端被删掉「信任全部证书 + 不校验主机名」：官方有",
+  "hiker://assets/ 被改成「不含 .. 就读任意 asset」：官方是白名单（home.js、beautify.js、crypto-java.js、wasm.js、translate/ 前缀、localmanager.txt）",
+  "m3u8 去广告：M3u8ClearUtil 的 getProxyContent / scan / getProxyUrl / loadSub 与 M3u8Utils.proxyM3u8 都改过，新增 auto 规则、M3u8Enhancer.enhance、「含 #EXT-X-DISCONTINUITY 就不代理」；官方没有这些",
+  "X5WebViewParser 被改成转调 WebkitParser（系统 WebView）：官方用腾讯 X5 的 SDK 包装类；另外改造包显式下载 / 安装 TBS 内核（TbsDownloadHelper 等），官方只有 initX5Environment",
+  "广告拦截被掏空：AdblockHolder 的 10 个方法与 FilterListSettingsActivity.checkUpdate；官方是 libadblockplus 引擎（请求拦截 + 元素隐藏）+ io.github.edsuns.adfilter 的规则订阅更新",
+  "局域网 HTTP 服务多注册 /safeEval（GET+POST）；getServerUrl 把 0.0.0.0 换成 127.0.0.1",
+  "ArticleColTypeEnum 多一个不在 values() 里的 CUSTOM 常量（可见行为与官方相同：custom 回落 movie_3）"
  ],
  "hostOnlyChanges": [
   "局域网 HTTP 接口（52020，启动即开、无鉴权）：规则读写、/ruleEdit、/safeEval（让一条规则直接出解析结果）",
   "MCP 服务（com.juyue.qjs.Mcp*：McpEngine / McpServer / McpService / McpSettingsActivity）",
   "远程调试桥 DebugBridge：本机 52022 端口网页 + 轮询写死的外部地址 https://juyue.009022.xyz/api/remote/poll，可远程在规则引擎里执行 JS；另有 com.ai.debug.AiDebugBridge",
-  "Media3 播放内核与内核选择、广告音频探测桥、X5（TBS）内核管理、语音相关入口、广告拦截改由 adfilter.js 承担"
+  "Media3 播放内核与内核选择、广告音频探测桥、X5（TBS）内核管理、语音相关入口、广告拦截改由 adfilter.js 承担",
+  "官方在阅读 / 刷新阅读数据 / 更新历史时会更新收藏的 time（ViewCollection.setTime），改造包删了这 5 处",
+  "ArticleListFragment.dealWithUrl 里图片分组循环，官方有上限判断，改造包改成无条件跳转",
+  "图片磁盘缓存：官方 512MB，改造包 64MB 并改用 RGB_565",
+  "改造包让浏览器页与页内 WebView 遇到 m3u8 地址直接转播放器，播放器识别 /clearM3u8；FileUtil.fileToBytes 加 12MB 上限"
  ],
  "securityNote": "DebugBridge / AiDebugBridge 与启动即开的无鉴权局域网接口是改造包自带的远程控制通道，与小程序机制无关；复刻时不包含。在存有个人数据的设备上安装该包需自行评估风险。",
  "methods": [
@@ -6284,5 +6293,835 @@
    "alias": "xpa",
    "dex": "classes.dex"
   }
- ]
+ ],
+ "strictDiff": {
+  "_about": "用 SDK 自带的 dexdump 把两个 APK 的全部 Lcom/example/hikerview/** 类反汇编后逐方法比对（指令里的池下标已解析成名字）。每个方法按四档归类：identical 指令逐条相同；outsOnly 只有 outs_size 不同（改造包的工具链产物，代码相同）；formatOnly 只有 exoplayer2→androidx.media3 的类名、const-string 宽度、异常表地址不同；real 才是行为可能不同的。note 写的是「改造包相对官方改了什么」，官方行为以 docs/12 与 docs/11 的条目为准。",
+  "tool": "Android SDK build-tools 35.0.0 dexdump -d -n",
+  "classes": {
+   "official": 4804,
+   "identical": 4685,
+   "changed": 117,
+   "onlyOfficial": 2,
+   "onlyModified": 104
+  },
+  "methods": {
+   "official": 25859,
+   "identical": 25558,
+   "outsOnly": 60,
+   "formatOnly": 59,
+   "real": 100,
+   "onlyOfficial": 78
+  },
+  "categories": {
+   "enum": 1,
+   "api": 11,
+   "engine": 4,
+   "webview": 17,
+   "mod-feature": 56,
+   "official-feature-removed": 8,
+   "lan": 3
+  },
+  "real": [
+   {
+    "class": "Lcom/example/hikerview/constants/ArticleColTypeEnum;",
+    "method": "D()V",
+    "category": "enum",
+    "officialInsns": 1079,
+    "safeInsns": 1096,
+    "note": "改造包多加一个不在 values() 里的常量 CUSTOM（custom 回落 movie_3，可见行为与官方相同）"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/http/CookieJarUtil$Companion;",
+    "method": "V(Ljava/lang/String;)Ljava/lang/String;",
+    "category": "api",
+    "officialInsns": 47,
+    "safeInsns": 10,
+    "note": "官方 getCookie 只读请求 Cookie 罐；改造包改成 CookieMergeHelper.getMergedCookie（合并 WebView Cookie）"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/http/HikerRuleUtil;",
+    "method": "D(Ljava/lang/String;)Ljava/lang/String;",
+    "category": "api",
+    "officialInsns": 125,
+    "safeInsns": 52,
+    "note": "官方 hiker://assets/ 是白名单（home.js、beautify.js、crypto-java.js、wasm.js、translate/ 前缀、localmanager.txt）；改造包改成「不含 .. 就读任意 asset」"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/HttpHelper;",
+    "method": "D()Lokhttp3/OkHttpClient;",
+    "category": "api",
+    "officialInsns": 114,
+    "safeInsns": 105,
+    "note": "官方给 fetch 的 OkHttp 客户端装了「信任全部证书 + 不校验主机名」；改造包删掉了"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/HttpHelper;",
+    "method": "D(IZ)Lokhttp3/OkHttpClient;",
+    "category": "api",
+    "officialInsns": 114,
+    "safeInsns": 105,
+    "note": "官方给 fetch 的 OkHttp 客户端装了「信任全部证书 + 不校验主机名」；改造包删掉了"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/JSEngine;",
+    "method": "D(Ljava/lang/String;Ljava/lang/String;Z)V",
+    "category": "engine",
+    "officialInsns": 264,
+    "safeInsns": 278,
+    "note": "官方没有 h5；改造包在 evalJS / runScript 的作用域里塞 H5Bridge，并在 evalJS(String,String) 开头调 McpEngine.register；fetchCodeByWebView 被改成一行转调 com.juyue.qjs.WebFetch"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/JSEngine;",
+    "method": "V(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;",
+    "category": "engine",
+    "officialInsns": 112,
+    "safeInsns": 5,
+    "note": "官方没有 h5；改造包在 evalJS / runScript 的作用域里塞 H5Bridge，并在 evalJS(String,String) 开头调 McpEngine.register；fetchCodeByWebView 被改成一行转调 com.juyue.qjs.WebFetch"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/JSEngine;",
+    "method": "V(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+    "category": "engine",
+    "officialInsns": 6,
+    "safeInsns": 9,
+    "note": "官方没有 h5；改造包在 evalJS / runScript 的作用域里塞 H5Bridge，并在 evalJS(String,String) 开头调 McpEngine.register；fetchCodeByWebView 被改成一行转调 com.juyue.qjs.WebFetch"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/JSEngine;",
+    "method": "V(Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String;",
+    "category": "engine",
+    "officialInsns": 360,
+    "safeInsns": 374,
+    "note": "官方没有 h5；改造包在 evalJS / runScript 的作用域里塞 H5Bridge，并在 evalJS(String,String) 开头调 McpEngine.register；fetchCodeByWebView 被改成一行转调 com.juyue.qjs.WebFetch"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/WebkitFetcher;",
+    "method": "D(Lcom/example/hikerview/service/parser/WebkitFetcher;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/annimon/stream/function/Consumer;IILjava/lang/Object;)V",
+    "category": "api",
+    "officialInsns": 16,
+    "safeInsns": 16,
+    "note": "checkJs 轮询上限：官方 120 次，改造包 480 次"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/X5WebViewParser;",
+    "method": "D()V",
+    "category": "webview",
+    "officialInsns": 20,
+    "safeInsns": 4,
+    "note": "官方用腾讯 X5 的 SDK 包装类（ArticleWebViewHolder）实现 x5Rule:// 解析；改造包整体转调 WebkitParser（系统 WebView）"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/X5WebViewParser;",
+    "method": "D(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Lcom/annimon/stream/function/Consumer;)Z",
+    "category": "webview",
+    "officialInsns": 28,
+    "safeInsns": 5,
+    "note": "官方用腾讯 X5 的 SDK 包装类（ArticleWebViewHolder）实现 x5Rule:// 解析；改造包整体转调 WebkitParser（系统 WebView）"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/X5WebViewParser;",
+    "method": "D(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z",
+    "category": "webview",
+    "officialInsns": 65,
+    "safeInsns": 5,
+    "note": "官方用腾讯 X5 的 SDK 包装类（ArticleWebViewHolder）实现 x5Rule:// 解析；改造包整体转调 WebkitParser（系统 WebView）"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/X5WebViewParser;",
+    "method": "D(Ljava/lang/String;)Z",
+    "category": "webview",
+    "officialInsns": 19,
+    "safeInsns": 5,
+    "note": "官方用腾讯 X5 的 SDK 包装类（ArticleWebViewHolder）实现 x5Rule:// 解析；改造包整体转调 WebkitParser（系统 WebView）"
+   },
+   {
+    "class": "Lcom/example/hikerview/service/parser/X5WebViewParser;",
+    "method": "V(Landroid/content/Context;Ljava/lang/String;)Z",
+    "category": "webview",
+    "officialInsns": 39,
+    "safeInsns": 5,
+    "note": "官方用腾讯 X5 的 SDK 包装类（ArticleWebViewHolder）实现 x5Rule:// 解析；改造包整体转调 WebkitParser（系统 WebView）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/Application$1;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 13,
+    "safeInsns": 9,
+    "note": "崩溃提示：官方弹 toast「检测到异常崩溃信息，已记录崩溃日志」，改造包改成只打日志"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/Application$1;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 13,
+    "safeInsns": 9,
+    "note": "崩溃提示：官方弹 toast「检测到异常崩溃信息，已记录崩溃日志」，改造包改成只打日志"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/Application;",
+    "method": "V()V",
+    "category": "mod-feature",
+    "officialInsns": 240,
+    "safeInsns": 335,
+    "note": "改造包在 onCreate 开头启动 McpServer、安装 McpUx、HtmlRender.setContext"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/MyAppGlideModule;",
+    "method": "V(Landroid/content/Context;Lcom/bumptech/glide/GlideBuilder;)V",
+    "category": "webview",
+    "officialInsns": 15,
+    "safeInsns": 51,
+    "note": "图片磁盘缓存：官方 512MB，改造包 64MB 并改用 RGB_565"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/WebViewActivity;",
+    "method": "D(Ljava/lang/String;Z)V",
+    "category": "mod-feature",
+    "officialInsns": 24,
+    "safeInsns": 60,
+    "note": "改造包让浏览器页遇到 .m3u8 地址直接转播放器"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/view/FilterListSettingsActivity$Companion;",
+    "method": "V(Landroid/content/Context;)V",
+    "category": "webview",
+    "officialInsns": 39,
+    "safeInsns": 1,
+    "note": "官方在首页初始化时用 io.github.edsuns.adfilter 检查广告规则订阅更新；改造包掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "D(Landroid/content/Context;Lcom/example/hikerview/ui/browser/view/IVideoWebView;)V",
+    "category": "webview",
+    "officialInsns": 68,
+    "safeInsns": 6,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V()Ljava/lang/String;",
+    "category": "webview",
+    "officialInsns": 22,
+    "safeInsns": 2,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V()Ljava/lang/String;",
+    "category": "webview",
+    "officialInsns": 14,
+    "safeInsns": 2,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V()V",
+    "category": "webview",
+    "officialInsns": 38,
+    "safeInsns": 1,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V()V",
+    "category": "webview",
+    "officialInsns": 28,
+    "safeInsns": 1,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V()V",
+    "category": "webview",
+    "officialInsns": 26,
+    "safeInsns": 1,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V()V",
+    "category": "webview",
+    "officialInsns": 11,
+    "safeInsns": 1,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V()Z",
+    "category": "webview",
+    "officialInsns": 3,
+    "safeInsns": 2,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V(Ljava/lang/String;)V",
+    "category": "webview",
+    "officialInsns": 76,
+    "safeInsns": 1,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/browser/webview/AdblockHolder;",
+    "method": "V(Ljava/lang/String;Landroid/webkit/WebResourceRequest;)Lcom/example/hikerview/ui/browser/webview/AdblockHolder$AbpShouldBlockResult;",
+    "category": "webview",
+    "officialInsns": 441,
+    "safeInsns": 2,
+    "note": "官方有真正的广告拦截：org.adblockplus.libadblockplus 引擎做请求拦截与元素隐藏；改造包把 10 个方法掏空"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListFragment$MemoryReaderPageTask;",
+    "method": "V()V",
+    "category": "official-feature-removed",
+    "officialInsns": 79,
+    "safeInsns": 77,
+    "note": "官方阅读时更新收藏的 time；改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListFragment;",
+    "method": "D(Landroid/view/View;Ljava/lang/String;ILjava/lang/String;)V",
+    "category": "official-feature-removed",
+    "officialInsns": 1721,
+    "safeInsns": 1720,
+    "note": "阅读器刷新时更新收藏的 time（两处 lambda，改造包删了）；dealWithUrl 里图片分组循环官方有上限判断 if (v7 < v3)，改造包改成无条件跳转"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListFragment;",
+    "method": "D(Ljava/lang/String;Lcom/example/hikerview/ui/read/CommonReadPageData;)V",
+    "category": "official-feature-removed",
+    "officialInsns": 49,
+    "safeInsns": 47,
+    "note": "阅读器刷新时更新收藏的 time（两处 lambda，改造包删了）；dealWithUrl 里图片分组循环官方有上限判断 if (v7 < v3)，改造包改成无条件跳转"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListFragment;",
+    "method": "D(Ljava/lang/String;Ljava/lang/String;)V",
+    "category": "official-feature-removed",
+    "officialInsns": 77,
+    "safeInsns": 75,
+    "note": "阅读器刷新时更新收藏的 time（两处 lambda，改造包删了）；dealWithUrl 里图片分组循环官方有上限判断 if (v7 < v3)，改造包改成无条件跳转"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListRuleMagActivity;",
+    "method": "V()V",
+    "category": "mod-feature",
+    "officialInsns": 109,
+    "safeInsns": 128,
+    "note": "规则管理器的排序保存（改造包加了拖拽排序）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListRuleMagFragment$2;",
+    "method": "V(Landroid/view/View;I)V",
+    "category": "mod-feature",
+    "officialInsns": 162,
+    "safeInsns": 138,
+    "note": "规则管理器长按菜单（改造包的拖拽排序）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListRuleMagFragment$4;",
+    "method": "V()Z",
+    "category": "mod-feature",
+    "officialInsns": 82,
+    "safeInsns": 2,
+    "note": "规则管理器拖拽（ItemTouchHelper 回调）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListRuleMagFragment$4;",
+    "method": "V(Landroidx/recyclerview/widget/RecyclerView;Landroidx/recyclerview/widget/RecyclerView$ViewHolder;)V",
+    "category": "mod-feature",
+    "officialInsns": 18,
+    "safeInsns": 42,
+    "note": "规则管理器拖拽（ItemTouchHelper 回调）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/ArticleListRuleMagFragment;",
+    "method": "V()V",
+    "category": "mod-feature",
+    "officialInsns": 13,
+    "safeInsns": 111,
+    "note": "规则管理器加了拖拽排序"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/FilmListActivity;",
+    "method": "D()V",
+    "category": "official-feature-removed",
+    "officialInsns": 80,
+    "safeInsns": 78,
+    "note": "官方更新收藏的 time；改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/FilmListActivity;",
+    "method": "V(Lcom/example/hikerview/event/OnCompleteEvent;)V",
+    "category": "official-feature-removed",
+    "officialInsns": 282,
+    "safeInsns": 282,
+    "note": "官方更新收藏的 time；改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity$3;",
+    "method": "V()V",
+    "category": "mod-feature",
+    "officialInsns": 1,
+    "safeInsns": 3,
+    "note": "X5 内核初始化回调里多了对 MainActivity 的引用（配合改造包的 TBS 下载）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity$3;",
+    "method": "V(Z)V",
+    "category": "mod-feature",
+    "officialInsns": 14,
+    "safeInsns": 16,
+    "note": "X5 内核初始化回调里多了对 MainActivity 的引用（配合改造包的 TBS 下载）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 392,
+    "safeInsns": 392,
+    "note": "改造包加了 TBS 内核下载 / 语音按钮 / MCP 界面；官方在 initView 里调 FilterListSettingsActivity.checkUpdate 检查广告规则订阅更新，改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 322,
+    "safeInsns": 110,
+    "note": "改造包加了 TBS 内核下载 / 语音按钮 / MCP 界面；官方在 initView 里调 FilterListSettingsActivity.checkUpdate 检查广告规则订阅更新，改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 10,
+    "safeInsns": 9,
+    "note": "改造包加了 TBS 内核下载 / 语音按钮 / MCP 界面；官方在 initView 里调 FilterListSettingsActivity.checkUpdate 检查广告规则订阅更新，改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity;",
+    "method": "D()Z",
+    "category": "mod-feature",
+    "officialInsns": 180,
+    "safeInsns": 210,
+    "note": "改造包加了 TBS 内核下载 / 语音按钮 / MCP 界面；官方在 initView 里调 FilterListSettingsActivity.checkUpdate 检查广告规则订阅更新，改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity;",
+    "method": "D(Landroid/view/View;)V",
+    "category": "mod-feature",
+    "officialInsns": 7,
+    "safeInsns": 32,
+    "note": "改造包加了 TBS 内核下载 / 语音按钮 / MCP 界面；官方在 initView 里调 FilterListSettingsActivity.checkUpdate 检查广告规则订阅更新，改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity;",
+    "method": "V()V",
+    "category": "mod-feature",
+    "officialInsns": 52,
+    "safeInsns": 55,
+    "note": "改造包加了 TBS 内核下载 / 语音按钮 / MCP 界面；官方在 initView 里调 FilterListSettingsActivity.checkUpdate 检查广告规则订阅更新，改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/MainActivity;",
+    "method": "V(Lcom/example/hikerview/event/OnCompleteEvent;)V",
+    "category": "mod-feature",
+    "officialInsns": 202,
+    "safeInsns": 204,
+    "note": "改造包加了 TBS 内核下载 / 语音按钮 / MCP 界面；官方在 initView 里调 FilterListSettingsActivity.checkUpdate 检查广告规则订阅更新，改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/RuleWindowActivity;",
+    "method": "V(Lcom/example/hikerview/event/OnCompleteEvent;)V",
+    "category": "mod-feature",
+    "officialInsns": 282,
+    "safeInsns": 282,
+    "note": "只是指令格式不同（const-string 宽度），无行为差异"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/webview/ArticleWebViewHolder;",
+    "method": "D(Lcom/tencent/smtt/sdk/WebView;)V",
+    "category": "mod-feature",
+    "officialInsns": 48,
+    "safeInsns": 51,
+    "note": "改造包把页面 WebView 注册到 X5HtmlFetcher"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/home/webview/ArticleWebViewHolder;",
+    "method": "V(Lcom/tencent/smtt/sdk/WebView;)V",
+    "category": "mod-feature",
+    "officialInsns": 3,
+    "safeInsns": 6,
+    "note": "改造包把页面 WebView 注册到 X5HtmlFetcher"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/music/BluetoothBroadcastReceiver;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 11,
+    "safeInsns": 20,
+    "note": "蓝牙耳机事件处理（改造包重写了这一段）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/music/BluetoothBroadcastReceiver;",
+    "method": "D(IIJ)V",
+    "category": "mod-feature",
+    "officialInsns": 54,
+    "safeInsns": 19,
+    "note": "蓝牙耳机事件处理（改造包重写了这一段）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/music/BluetoothBroadcastReceiver;",
+    "method": "D(Lcom/example/hikerview/ui/music/BluetoothListener;)V",
+    "category": "mod-feature",
+    "officialInsns": 17,
+    "safeInsns": 17,
+    "note": "蓝牙耳机事件处理（改造包重写了这一段）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/music/BluetoothBroadcastReceiver;",
+    "method": "V(Landroid/content/Context;Landroid/content/Intent;)V",
+    "category": "mod-feature",
+    "officialInsns": 202,
+    "safeInsns": 150,
+    "note": "蓝牙耳机事件处理（改造包重写了这一段）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/rules/DevAssistantActivity;",
+    "method": "V()V",
+    "category": "mod-feature",
+    "officialInsns": 421,
+    "safeInsns": 431,
+    "note": "改造包设置导航栏颜色"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/CollectionListFragment$2;",
+    "method": "V(Landroid/view/View;I)V",
+    "category": "mod-feature",
+    "officialInsns": 308,
+    "safeInsns": 309,
+    "note": "只是寄存器分配不同，无行为差异"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/help/HelpActivity;",
+    "method": "V(Landroid/os/Bundle;)V",
+    "category": "mod-feature",
+    "officialInsns": 179,
+    "safeInsns": 192,
+    "note": "帮助页多了「美化教程」和 help_h5.json"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/office/BrowserOfficer;",
+    "method": "V(Landroid/app/Activity;Ljava/lang/String;)V",
+    "category": "mod-feature",
+    "officialInsns": 555,
+    "safeInsns": 579,
+    "note": "浏览器设置菜单（改造包加了菜单项）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/office/BrowserOfficer;",
+    "method": "V(Landroid/app/Activity;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V",
+    "category": "mod-feature",
+    "officialInsns": 1442,
+    "safeInsns": 1542,
+    "note": "浏览器设置菜单（改造包加了菜单项）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/office/BrowserOfficer;",
+    "method": "V(Ljava/lang/String;)Ljava/util/List;",
+    "category": "mod-feature",
+    "officialInsns": 222,
+    "safeInsns": 229,
+    "note": "浏览器设置菜单（改造包加了菜单项）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/office/PlayerFastPlayOfficer;",
+    "method": "V(Landroid/app/Activity;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V",
+    "category": "mod-feature",
+    "officialInsns": 492,
+    "safeInsns": 492,
+    "note": "设置菜单项的点击处理（配合 PlayerOfficer 的改动）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/office/PlayerOfficer;",
+    "method": "V(Landroid/app/Activity;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V",
+    "category": "mod-feature",
+    "officialInsns": 1812,
+    "safeInsns": 1960,
+    "note": "播放器设置菜单（改造包加了内核选择等菜单项）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/setting/office/PlayerOfficer;",
+    "method": "V(Ljava/lang/String;)Ljava/util/List;",
+    "category": "mod-feature",
+    "officialInsns": 241,
+    "safeInsns": 255,
+    "note": "播放器设置菜单（改造包加了内核选择等菜单项）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoChapterFullPopup;",
+    "method": "V()V",
+    "category": "mod-feature",
+    "officialInsns": 75,
+    "safeInsns": 93,
+    "note": "选集弹窗加了加载更多"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity$13;",
+    "method": "V(Ljava/lang/String;I)V",
+    "category": "mod-feature",
+    "officialInsns": 664,
+    "safeInsns": 680,
+    "note": "播放器菜单点击（改造包加了内核选择）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity$8;",
+    "method": "V(Ljava/lang/String;Ljava/lang/String;)V",
+    "category": "mod-feature",
+    "officialInsns": 70,
+    "safeInsns": 89,
+    "note": "播放器识别 /clearM3u8 地址（改造包专有接口）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 73,
+    "safeInsns": 75,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 132,
+    "safeInsns": 128,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "D()V",
+    "category": "mod-feature",
+    "officialInsns": 194,
+    "safeInsns": 200,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "D(IZLjava/lang/String;)V",
+    "category": "mod-feature",
+    "officialInsns": 148,
+    "safeInsns": 172,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "D(JJJ)V",
+    "category": "mod-feature",
+    "officialInsns": 167,
+    "safeInsns": 173,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "D(Landroid/net/Uri;I)Landroid/net/Uri;",
+    "category": "mod-feature",
+    "officialInsns": 262,
+    "safeInsns": 266,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "D(Z)Ljava/util/List;",
+    "category": "mod-feature",
+    "officialInsns": 146,
+    "safeInsns": 118,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/VideoPlayerActivity;",
+    "method": "V(Lcom/example/hikerview/event/video/PlayChapterEvent;)V",
+    "category": "mod-feature",
+    "officialInsns": 197,
+    "safeInsns": 169,
+    "note": "播放器内核选择、外挂字幕等（改造包专有）；getChapters / playChapter 随之改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/util/M3u8ClearUtil;",
+    "method": "D(Ljava/lang/String;)V",
+    "category": "api",
+    "officialInsns": 21,
+    "safeInsns": 63,
+    "note": "官方：按 rules 顺序找第一条命中 host 的规则处理，主清单跟第一个变体，无层数上限；改造包加了 auto 规则、M3u8Enhancer.enhance 和 getProxyUrl 的改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/util/M3u8ClearUtil;",
+    "method": "D(Ljava/lang/String;Ljava/util/List;)Ljava/lang/String;",
+    "category": "api",
+    "officialInsns": 258,
+    "safeInsns": 304,
+    "note": "官方：按 rules 顺序找第一条命中 host 的规则处理，主清单跟第一个变体，无层数上限；改造包加了 auto 规则、M3u8Enhancer.enhance 和 getProxyUrl 的改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/util/M3u8ClearUtil;",
+    "method": "D(Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;",
+    "category": "api",
+    "officialInsns": 7,
+    "safeInsns": 7,
+    "note": "官方：按 rules 顺序找第一条命中 host 的规则处理，主清单跟第一个变体，无层数上限；改造包加了 auto 规则、M3u8Enhancer.enhance 和 getProxyUrl 的改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/util/M3u8ClearUtil;",
+    "method": "D(Ljava/lang/String;Ljava/util/Map;Lcom/annimon/stream/function/Consumer;)Ljava/lang/String;",
+    "category": "api",
+    "officialInsns": 186,
+    "safeInsns": 232,
+    "note": "官方：按 rules 顺序找第一条命中 host 的规则处理，主清单跟第一个变体，无层数上限；改造包加了 auto 规则、M3u8Enhancer.enhance 和 getProxyUrl 的改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/util/M3u8ClearUtil;",
+    "method": "D(Ljava/lang/String;Ljava/util/Map;Ljava/util/List;)Ljava/lang/String;",
+    "category": "api",
+    "officialInsns": 259,
+    "safeInsns": 37,
+    "note": "官方：按 rules 顺序找第一条命中 host 的规则处理，主清单跟第一个变体，无层数上限；改造包加了 auto 规则、M3u8Enhancer.enhance 和 getProxyUrl 的改动"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/video/util/VideoCacheHolder;",
+    "method": "D(Ljava/util/Map;)Ljava/util/Map;",
+    "category": "official-feature-removed",
+    "officialInsns": 68,
+    "safeInsns": 68,
+    "note": "播放器本地代理的 UA：官方用 HttpDefaultDataSourceFactory.DEFAULT_UA，改造包换成 Chrome 120"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/view/HorizontalWebView;",
+    "method": "V(Ljava/lang/String;)V",
+    "category": "mod-feature",
+    "officialInsns": 80,
+    "safeInsns": 134,
+    "note": "改造包让页内 WebView 遇到 format=m3u8 地址直接转播放器"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/webdlan/DlanWebController;",
+    "method": "V()Ljava/lang/String;",
+    "category": "lan",
+    "officialInsns": 43,
+    "safeInsns": 51,
+    "note": "改造包多一个 safeEval（/safeEval 接口），并改了 test"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/webdlan/DlanWebControllerAdapter;",
+    "method": "D()V",
+    "category": "lan",
+    "officialInsns": 1242,
+    "safeInsns": 1300,
+    "note": "路由注册：改造包只多注册 /safeEval（GET+POST）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/webdlan/RemoteServerManager;",
+    "method": "V(Landroid/content/Context;)Ljava/lang/String;",
+    "category": "lan",
+    "officialInsns": 40,
+    "safeInsns": 50,
+    "note": "getServerUrl：官方取不到 IP 返回 null（于是 startProxyServer 得到 'null/proxy'），也不把 0.0.0.0 换成 127.0.0.1；改造包加了这两处"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/CollectionAppWidget;",
+    "method": "D(Landroid/content/Context;)V",
+    "category": "mod-feature",
+    "officialInsns": 143,
+    "safeInsns": 143,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/CollectionAppWidget;",
+    "method": "V(Landroid/content/Context;Landroid/content/Intent;)V",
+    "category": "mod-feature",
+    "officialInsns": 58,
+    "safeInsns": 58,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/HomeAppWidget;",
+    "method": "D(Landroid/content/Context;)V",
+    "category": "mod-feature",
+    "officialInsns": 58,
+    "safeInsns": 58,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/HomeAppWidget;",
+    "method": "V(Landroid/content/Context;Landroid/content/Intent;)V",
+    "category": "mod-feature",
+    "officialInsns": 51,
+    "safeInsns": 51,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/HomeAppWidgetMi;",
+    "method": "D(Landroid/content/Context;)V",
+    "category": "mod-feature",
+    "officialInsns": 58,
+    "safeInsns": 58,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/HomeAppWidgetMi;",
+    "method": "V(Landroid/content/Context;Landroid/content/Intent;)V",
+    "category": "mod-feature",
+    "officialInsns": 51,
+    "safeInsns": 51,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/SearchAppWidget;",
+    "method": "D(Landroid/content/Context;)V",
+    "category": "mod-feature",
+    "officialInsns": 58,
+    "safeInsns": 58,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/ui/widget/SearchAppWidget;",
+    "method": "V(Landroid/content/Context;Landroid/content/Intent;)V",
+    "category": "mod-feature",
+    "officialInsns": 71,
+    "safeInsns": 71,
+    "note": "桌面小部件（指令格式不同，无行为差异）"
+   },
+   {
+    "class": "Lcom/example/hikerview/utils/FileUtil;",
+    "method": "D(Ljava/lang/String;)[B",
+    "category": "mod-feature",
+    "officialInsns": 39,
+    "safeInsns": 52,
+    "note": "改造包给 fileToBytes 加了 12MB 上限"
+   },
+   {
+    "class": "Lcom/example/hikerview/utils/HeavyTaskUtil;",
+    "method": "D(Ljava/lang/String;Ljava/lang/String;)V",
+    "category": "official-feature-removed",
+    "officialInsns": 143,
+    "safeInsns": 141,
+    "note": "官方更新历史时更新收藏的 time；改造包删了"
+   },
+   {
+    "class": "Lcom/example/hikerview/utils/M3u8Utils;",
+    "method": "V(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/String;",
+    "category": "api",
+    "officialInsns": 178,
+    "safeInsns": 192,
+    "note": "官方没有「含 #EXT-X-DISCONTINUITY 就不代理」的提前返回；改造包加了"
+   },
+   {
+    "class": "Lcom/example/hikerview/utils/ShareUtil;",
+    "method": "D(Landroid/content/Context;Ljava/lang/String;)V",
+    "category": "mod-feature",
+    "officialInsns": 30,
+    "safeInsns": 36,
+    "note": "分享 Intent 多加一个 flag"
+   }
+  ]
+ }
 }

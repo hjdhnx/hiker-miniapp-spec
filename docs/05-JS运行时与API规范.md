@@ -72,7 +72,7 @@ if (isNotEmpty(alias)) {
 
 **计数口径**：JS API **159** 个、可见名 **175** 个（159 个 Java 名 + 16 个净新增 alias）。早期文档里的「169 / 185」是含改造包 10 个的旧口径，已全部改掉。
 
-> 读源码时的注意点：159 个方法里，被改造包改过方法体的只有 `fetchCodeByWebView`、`evalJS`、`runScript` 三个；另外 `getCookie`、`proxyClearM3u8`、`startProxyServer` 依赖的类在改造包里改过。这 6 条在 [`11`](./11-API语义详解.md) 的条目里已标注「官方行为待核对」，官方的方法体要反编译官方 dex 才能逐行核对。
+> 读源码时的注意点：159 个方法里，被改造包改过方法体的只有 `fetchCodeByWebView`、`evalJS`、`runScript`（后两个只是多放一个 `h5`、多调一次 `McpEngine.register`）；其余 156 个方法体官方与改造包逐指令相同。它们调用的下游有 11 处被改造包改过（`getCookie`、`fetch` 的客户端、`hiker://assets/` 的解析、m3u8 去广告、`fcbw` 的轮询上限），这些都已按官方 APK 的 dex 指令核对并改正，记在 [`12`](./12-宿主子系统官方核对.md) 与 [`11`](./11-API语义详解.md) 的条目里。
 
 ### 0.5 官方 APK 与改造包 APK 的对照（改造包仅作参考）
 
@@ -82,21 +82,25 @@ if (isNotEmpty(alias)) {
 |---|---|---|
 | JS API | 159 | 169（多出的 10 个在 `data/modified-only-apis.json`） |
 | 内置脚本 | 原件（§10–§11） | 注入补丁 |
-| `hiker://assets/` 可读的文件 | 180 个 | 198 个（多 4 个 kit、HTML UI 示例、`SAFE_API.md`、`adfilter.js` 等） |
+| `hiker://assets/` 能读到的内容 | 白名单 6 项（`home.js` `beautify.js` `crypto-java.js` `wasm.js` `translate/` 前缀 `localmanager.txt`，见 [`03`](./03-URL协议与路由规范.md#hiker-assets)）；APK `assets/` 共 180 个文件 | 同样的白名单被改成「不含 `..` 就读任意 asset」（198 个文件） |
 | `evalJS` 作用域里的 `h5` 对象 | 没有 | 有（HTML UI 运行时，[`09`](./09-扩展运行时.md) §2） |
-| 局域网 HTTP 接口 | 官方远程编辑 | 另加规则读写接口与 `/safeEval`，启动即开、无鉴权 |
+| 局域网 HTTP 接口 | 网页编辑、远程播放、本地代理（52020 起，无鉴权，见 [`12`](./12-宿主子系统官方核对.md#hs-lan)） | 多一个 `/safeEval`，启动即开 |
 | 其它 | — | MCP 服务、Media3 播放内核、远程调试桥（见下） |
 
-海阔自己的类里，4742 个在两个包里逐方法字节码大小相同，60 个有差异，104 个只在改造包里；另有 `com.juyue.*` 命名空间（129 个类）与 `com.ai.debug.*` 只在改造包里。与规则可见行为有关的差异：
+两个包的逐方法对照是用 `dexdump` 反汇编后按指令比出来的（方法：[`12`](./12-宿主子系统官方核对.md) §0；机读清单：`data/modified-apk.json` 的 `strictDiff`）。海阔自己的 4804 个类里 4685 个完全相同；25859 个方法里真正有行为差异的只有 **100 个**（49 个类），其中与规则可见行为有关的如下。**「官方」一栏都已按官方指令核对**：
 
-| 位置 | 官方 | 改造包 | 影响 |
+| 位置 | 官方 | 改造包 | 对复刻的影响 |
 |---|---|---|---|
-| `JSEngine.fetchCodeByWebView`（`fcbw`） | 自带实现（112 条指令） | 委托给 `com.juyue.qjs.WebFetch`（5 条指令） | [`11`](./11-API语义详解.md) 的条目按改造包源码写成，已标注待核对 |
-| `JSEngine.evalJS` / `runScript` | 作用域里没有 `h5` | 多放一个 `h5`（`H5Bridge`） | 官方脚本里 `h5` 未定义 |
-| `HikerRuleUtil.getAssetsFileByHiker` | 125 条指令 | 52 条指令 | `hiker://assets/` 的解析可能不同，未核对 |
-| `X5WebViewParser` | 有实现 | 被置空（改走 `X5HtmlFetcher`） | `x5Rule://` 类懒解析 |
-| `M3u8ClearUtil` / `M3u8Utils.proxyM3u8` | — | 新增 `autoClean` / `isAdSeg` / `getProxyContentInternal`，另 5 个方法改过 | m3u8 规则去广告与代理 |
-| `CookieJarUtil.getCookie` + 新增 `CookieMergeHelper` | — | 改过 | `getCookie` / `fetchCookie` 读到的内容可能不同 |
+| `JSEngine.fetchCodeByWebView`（`fcbw`） | 隐藏系统 WebView + `CountDownLatch`，`checkJs` 轮询 ≤120 次 | 一行转调 `com.juyue.qjs.WebFetch`（缓存、排队锁、`waitMs`、`__diag`） | 按 [`11`](./11-API语义详解.md#api-fetchCodeByWebView) 的官方条目实现 |
+| `JSEngine.evalJS` / `runScript` | 作用域里没有 `h5` | 多放一个 `h5`（`H5Bridge`），并调 `McpEngine.register` | 官方脚本里 `h5` 未定义 |
+| `HikerRuleUtil.getAssetsFileByHiker` | 白名单：`home.js` `beautify.js` `crypto-java.js` `wasm.js` `translate/` 前缀 `localmanager.txt` | 不含 `..` 就读任意 asset | `fetch('hiker://assets/…')` 与 `require` 只放行这 6 项 |
+| `HttpHelper.buildOkHttpClient` / `getNoRedirectHttpClient` | 信任全部证书 + 不校验主机名 | 删掉了 | `fetch` 的客户端基线（[`12`](./12-宿主子系统官方核对.md#hs-http)） |
+| `CookieJarUtil.getCookie` | 只读请求 Cookie 罐（落库持久化） | 合并 WebView Cookie（`CookieMergeHelper`） | `getCookie` / `fetchCookie` 读到的内容（[`11`](./11-API语义详解.md#api-getCookie)） |
+| `M3u8ClearUtil` / `M3u8Utils.proxyM3u8` | 按规则表处理，主清单跟第一个变体，无层数上限 | 加了 `auto` 规则、`M3u8Enhancer.enhance`、「含 `#EXT-X-DISCONTINUITY` 就不代理」 | `proxyClearM3u8` 与播放器侧 m3u8 代理（[`11`](./11-API语义详解.md#api-proxyClearM3u8)） |
+| `WebkitFetcher.fetchCode$default` | `checkJs` 轮询上限 120 | 480 | `fcbw` 的等待上限 |
+| `X5WebViewParser` | 用腾讯 X5 的 SDK 包装类实现 `x5Rule://` | 整体转调系统 WebView 的 `WebkitParser` | 复刻两者都不引入，用宿主 WebView 引擎（[`03`](./03-URL协议与路由规范.md) §2.3） |
+| `AdblockHolder` / `FilterListSettingsActivity` | 完整的广告拦截（ABP 引擎 + 规则订阅） | 掏空 | [`12`](./12-宿主子系统官方核对.md#hs-adblock) |
+| `RemoteServerManager.getServerUrl` | 取不到 IP 返回 `null`；不替换 `0.0.0.0` | 把 `0.0.0.0` 换成 `127.0.0.1` | `startProxyServer` 返回的地址（[`12`](./12-宿主子系统官方核对.md#hs-lan)） |
 | `ArticleColTypeEnum` | 57 个常量 | 多一个不在 `values()` 里的 `CUSTOM` | 可见行为相同（`custom` 回落 `movie_3`） |
 
 **安全提示**：改造包里有 `DebugBridge`（`com.example.hikerview.service.parser`）与 `com.ai.debug.AiDebugBridge`。App 启动后它在本机开 52022 端口的网页，并轮询一个写死的外部地址（`https://juyue.009022.xyz/api/remote/poll`），收到指令后在规则引擎里执行任意 JS。这与小程序机制无关，复刻时不包含；在存有个人数据的设备上安装这个包要留意。
@@ -645,19 +649,19 @@ private String appendLineVar(String str) {
 
 | Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
 |---|---|---|---|---|---|
-| `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 ''（官方行为待核对） | L298 |
-| `getCookie` | `getCookie` | o | STRING | OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 ''（官方行为待核对） | L974 |
+| `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等隐藏的系统 WebView 加载完成，取 <html> 的 outerHTML；options：headers / ua / blockRules / js / jsLoadingInject / checkJs / timeout（仅 1000–30000ms 生效，否则 30 秒）；checkJs 每 250ms 轮询，最多 120 次；超时或失败返回 ''（官方指令已核对） | L298 |
+| `getCookie` | `getCookie` | o | STRING | 只读请求 Cookie 罐（OkGo 的 CookieJarImpl，落库持久化）：loadForRequest(HttpUrl.get(url)) 匹配到的 Cookie 拼成 'k=v; k=v'；没有匹配是 ''；不含 WebView 的 Cookie（官方指令已核对） | L974 |
 | `batchFetch` | `batchFetch`、`bf` | params, threadNum | JSON | params=[{url, options}]；threadNum 在 8.83 被忽略，并发固定 min(16,n)；结果严格按入参顺序；失败/超时项为 null；超时 n/16*10+10 秒后取消剩余 | L1994 |
 | `request` | `request` | url, options | STRING | = fetch，另给 headers 补默认移动端 UA（仅当未显式给 User-Agent） | L2241 |
 | `fetchPC` | `fetchPC` | url, options | STRING | = request，但注入 PC UA | L2246 |
 | `post` | `post` | arg0, arg1, arg2 | STRING | post(url, options)：options.body 非 String 时对象转表单串/JSON；强制 method=POST；移动端 UA；与 postRequest 逐字相同 | L2340 |
 | `postRequest` | `postRequest` | arg0, arg1, arg2 | STRING | 8.83 与 post 完全相同（返回响应体字符串） | L2345 |
 | `postPC` | `postPC` | arg0, arg1, arg2 | STRING | = post，但注入 PC UA | L2350 |
-| `fetch` | `fetch` | url, options | STRING | fetch(url, options)：`hiker://` 系地址全部本地处理（文件 / 子页面 / APK 资源 / 规则库与历史等，见备注），其余地址发 HTTP 请求并返回响应体；选项键见「参数对象里的键」，返回信封见「返回」；任何异常吞成空串 '' | L2379 |
+| `fetch` | `fetch` | url, options | STRING | fetch(url, options)：hiker:// 系地址全部本地处理，其余发 HTTP(S) 请求并返回响应体；选项键见「参数对象里的键」，返回形态见「返回」；任何异常吞成空串 ''（官方指令已核对） | L2379 |
 | `fetchCookie` | `fetchCookie` | url, options | STRING | headers 缺 Cookie 时填哨兵 #noCookie#；强制 withHeaders；返回响应头里 set-cookie 数组的 JSON 字符串；无 cookie 返回 '' | L2411 |
 | `executeWebRule` | `executeWebRule`、`ewr` | url, rule, options | STRING | (url, rule, options)：隐藏 WebView 加载 url，页面内轮询 eval(rule)（≤120 次）取非空结果；timeout 仅 1000–30000ms 生效否则 30s；超时/异常返回 '' | L2454 |
 | `getIP` | `getIP` | — | STRING | 本机局域网 IP（会话建立时刷新；可能为 '0.0.0.0'） | L3252 |
-| `startProxyServer` | `startProxyServer` | js | STRING | js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方行为待核对） | L3568 |
+| `startProxyServer` | `startProxyServer` | js | STRING | js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方指令已核对） | L3568 |
 | `ipping` | `ipping` | ip, h=3000 | BOOL | (ip, h=3000)：isReachable 语义，可达 true，异常 false | L3601 |
 
 <a id="g04"></a>
@@ -813,7 +817,7 @@ private String appendLineVar(String str) {
 | `fixM3u8` | `fixM3u8` | url, content | STRING | (url, content)：纯文本处理，把分片行与 EXT-X-KEY/EXT-X-MAP 的 URI 补成绝对地址；url 非法抛异常 | L2321 |
 | `batchCacheM3u8` | `batchCacheM3u8`、`bcm` | params | JSON | params=[{url, options}]：并发 min(16,n) 逐项 cacheM3u8（fileName=md5(url)+下标）；超时 n/16*10+10 秒后取消剩余；返回 JSON 数组串，未完成为 null | L2326 |
 | `png2Ts` | `png2Ts` | c, headers | VOID | (c, headers)：c 为图片 URL 或本地路径；PNG 跳过 8 字节头、BMP 跳过 14 字节头，其余字节写成同名 .ts 并返回路径；非 PNG/BMP 原样返回；会先清空 _cache 目录 | L3694 |
-| `proxyClearM3u8` | `proxyClearM3u8` | u, h, r | STRING | (u, h, r)：h={headers\|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 ''（官方行为待核对） | L4061 |
+| `proxyClearM3u8` | `proxyClearM3u8` | u, h, r | STRING | (u, h, r)：按规则表处理 m3u8（请求头取 h.headers 或 h.header；r 为空时用设置里的规则表），剔掉广告分片后写 _cache/md5(u).m3u8，返回 'file://<路径>##<原 u>'；处理不出内容时原样返回 u；u 为 undefined 返回 ''；不起代理（官方指令已核对） | L4061 |
 | `isVideoOrMusic` | `isVideoOrMusic` | u | BOOL | (u)：按 UrlDetector 规则表判定是否视频或音乐（见 notes 的 9 步顺序） | L4093 |
 | `initChaquopy` | `initChaquopy` | u | VOID | (u)：把 u 指向的 apk 复制为 <root>/chaquopy.apk 并把其 assets 挂进宿主；8.83 只做这两步，不启动 Python；异常被吞 | L4101 |
 

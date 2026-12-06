@@ -152,24 +152,35 @@
    "alias": "fcbw",
    "line": 298,
    "returnType": "STRING",
-   "summary": "阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 ''（官方行为待核对）",
-   "returns": "STRING：渲染后的页面 HTML；失败为 ''",
+   "summary": "阻塞等隐藏的系统 WebView 加载完成，取 <html> 的 outerHTML；options：headers / ua / blockRules / js / jsLoadingInject / checkJs / timeout（仅 1000–30000ms 生效，否则 30 秒）；checkJs 每 250ms 轮询，最多 120 次；超时或失败返回 ''（官方指令已核对）",
+   "returns": "STRING：页面加载完成时 document.documentElement 的 outerHTML；超时未完成、checkJs 轮询用尽或异常都是 ''",
    "notes": [
-    "⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。",
-    "一行直通 WebFetch.fetch(url, options)：主线程系统 WebView 加载，调用线程 CountDownLatch 阻塞等渲染完成",
-    "禁止在主线程调用（返回 ''，error = main_thread）",
-    "LRU(30) 缓存 5 分钟（键 = url + '|' + options），命中时 error = cache_hit",
-    "并发用 ReentrantLock tryLock 20 秒，超时 error = queue_timeout（即并发调用会排队串行）"
+    "✅ 按官方 APK 的 dex 指令核对（JSEngine.fetchCodeByWebView 112 条指令 + WebkitFetcher；WebkitFetcher 各方法官方与改造包逐指令相同，只有默认轮询次数常量被改造包从 120 改成 480）",
+    "options 不是 undefined / null 时转成 Map（否则按 null）；调用线程用 CountDownLatch 阻塞等待。options.timeout 经 JSON.toJSONString + Integer.parseInt（异常按 -1），只有 1000 ≤ timeout ≤ 30000 时按毫秒等，否则固定等 30 秒；等到与否都返回当时的 fetchResult，没完成就是 ''",
+    "WebkitFetcher.fetch 在 UI 线程建一个隐藏的 android.webkit.WebView（ArticleWebkitHolder，挂在首页 Activity 上）；地址里的 webview:// 前缀（不区分大小写，只去第一个）先去掉；options.headers 非空就作为附加请求头 loadUrl(url, headers)",
+    "ua：先取 options.ua；options.headers 里有 User-Agent 则以它为准；非空才 setUserAgentString",
+    "options.js：页面每次加载完成都注入执行一次；options.jsLoadingInject 为真时在页面开始加载时也执行一次",
+    "options.blockRules：数组，命中的子资源请求被拦截（shouldInterceptRequest 回空响应）",
+    "options.checkJs：页面加载完成后在页面里求值 (function(){ try { return eval('<checkJs>') != null ? 'ok' : 'no'; } catch(e) { return 'no'; } })()；结果是 ok 或 \"ok\" 才取 HTML，否则每 250ms 重试，最多 120 次，用尽返回 ''",
+    "取 HTML：在页面里执行 fy_bridge_app.putVar('<uuid>', document.getElementsByTagName('html')[0].outerHTML)，回调里 JSEngine.getVar(uuid) 取回、clearVar、交给调用方，然后销毁 WebView",
+    "InterruptedException 只打日志；其它 Throwable 先销毁 WebView 再抛出",
+    "官方没有主线程保护：在主线程调用会卡死（UI 线程被 await 占住，WebView 的加载任务排不进来）。移植端直接拒绝主线程调用（返回 '' 或抛错）是补防护，不算降级",
+    "官方没有 LRU 缓存、并发排队锁、waitMs、__diag——那些是改造包 com.juyue.qjs.WebFetch 的行为，不做"
    ],
    "opts": {
-    "timeout": "总死线，默认 15000ms",
-    "waitMs": "challenge 过后额外等待，默认 2500ms",
-    "checkJs": "默认 true，轮询判定页面是否仍在 CF 挑战",
-    "__diag": "true 时返回 'diag:...' 诊断串而非 HTML"
+    "headers": "附加请求头对象；其中 User-Agent 的优先级高于 ua",
+    "ua": "User-Agent 字符串",
+    "blockRules": "要拦截的子资源地址规则数组",
+    "js": "页面加载完成时注入执行的 JS（jsLoadingInject 为真时开始加载时也执行）",
+    "jsLoadingInject": "布尔，默认 false；为真时页面开始加载就执行 js",
+    "checkJs": "就绪判定表达式；求值非 null 才取 HTML",
+    "timeout": "毫秒；只有 1000–30000 之间才生效，否则固定 30 秒"
    },
    "deps": [
-    "WebFetch",
-    "android.webkit.WebView"
+    "WebkitFetcher",
+    "ArticleWebkitHolder",
+    "android.webkit.WebView",
+    "fy_bridge_app.putVar / getVar"
    ]
   },
   "getResCode": {
@@ -269,16 +280,18 @@
    "alias": "",
    "line": 974,
    "returnType": "STRING",
-   "summary": "OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 ''（官方行为待核对）",
-   "returns": "STRING：'k1=v1; k2=v2' 形式；无 cookie 为 ''",
+   "summary": "只读请求 Cookie 罐（OkGo 的 CookieJarImpl，落库持久化）：loadForRequest(HttpUrl.get(url)) 匹配到的 Cookie 拼成 'k=v; k=v'；没有匹配是 ''；不含 WebView 的 Cookie（官方指令已核对）",
+   "returns": "STRING：'k1=v1; k2=v2'；没有匹配是 ''",
    "notes": [
-    "⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。",
-    "CookieMergeHelper.getMergedCookie(url)：OkGo CookieJar、X5 CookieManager、android.webkit.CookieManager 三个来源按 name 合并去重（后者覆盖前者）"
+    "✅ 按官方 APK 的 dex 指令核对（CookieJarUtil$Companion.getCookie 47 条指令）",
+    "Application.cookieJar 在 Application.onCreate 里创建：new CookieJarImpl(new DBCookieStore(context))——落库持久化，重启不丢；HttpHelper 建的 OkHttp 客户端都用它",
+    "CookieJar 为 null 或没有匹配 → ''；url 不是合法 URL 时 HttpUrl.get 抛 IllegalArgumentException（JSEngine.getCookie 不捕获）",
+    "官方不合并 WebView 的 Cookie：android.webkit.CookieManager 与请求罐是两套，互不同步。网页里的 fetch（fy_bridge_app → JsBridgeHolder$1.fetch）、图片加载（GlideUtil.getImageUrl）、播放请求头（PlayerChooser）读的是 WebView 的 Cookie；getCookie 这个 API 只看请求罐。「合并 WebView 与请求 Cookie」是改造包 CookieMergeHelper 的行为，不做"
    ],
    "opts": {},
    "deps": [
     "CookieJarUtil",
-    "CookieMergeHelper"
+    "Application.cookieJar（okgo CookieJarImpl + DBCookieStore）"
    ]
   },
   "getMyVar": {
@@ -1221,32 +1234,45 @@
    "alias": "",
    "line": 2379,
    "returnType": "STRING",
-   "summary": "fetch(url, options)：`hiker://` 系地址全部本地处理（文件 / 子页面 / APK 资源 / 规则库与历史等，见备注），其余地址发 HTTP 请求并返回响应体；选项键见「参数对象里的键」，返回信封见「返回」；任何异常吞成空串 ''",
-   "returns": "响应体字符串；withHeaders / withStatusCode / onlyHeaders 为真时是 JSON 信封 {body, headers, url, statusCode, error}",
+   "summary": "fetch(url, options)：hiker:// 系地址全部本地处理，其余发 HTTP(S) 请求并返回响应体；选项键见「参数对象里的键」，返回形态见「返回」；任何异常吞成空串 ''（官方指令已核对）",
+   "returns": "响应体字符串；withHeaders / withStatusCode / onlyHeaders 为真时是 JSON 信封字符串 {body, headers, url, statusCode, error}（headers 是响应头的 multimap，url 是跳转后的最终地址）；inputStream 为真时直接返回响应体流对象，若同时要信封则返回的是 JSON 对象而不是字符串；出错时是 '' 或信封里的 error",
    "notes": [
-    "`hiker://` 系地址不发网络请求，由 `fetchByHiker`（JSEngine.java:L1940–1988）本地处理：`hiker://files/…` 与 `file://…` 读文件（不存在得 ''；toHex 给十六进制，inputStream 给文件流）；`hiker://page/…` 把 `options` 当规则对象（或数组取第 0 个）求值子页面，返回 JSON 串；`hiker://assets/<名>` 读 APK `assets/<名>` 的文本（名字含 `..` 或为空、读取异常都得 ''）",
-    "`hiker://home`、`hiker://home@<标题>`、`hiker://bookmark`、`hiker://download`、`hiker://collection`、`hiker://history` 返回规则库 / 书签 / 下载记录 / 收藏 / 历史的 JSON（`HikerRuleUtil.getRulesByHiker`，带隐私过滤）；其它 `hiker://` 地址得 ''。`HttpHelper.fetch0` 的主体未反编译，「`hiker://` 前缀才走这条分支」是由此推断的；逐地址对照表见 `03` §2.1",
-    "不存在的选项键（全库检索确认）：ua、proxy、dns、chunk、cache、retry、binary、blockRules",
+    "✅ 按官方 APK 的 dex 指令核对（HttpHelper.fetch0，1664 条指令）。这段在改造包的提取源码里是空桩，旧条目的选项表有一部分是推断的，已按指令改正",
+    "fetch0 对任何地址都先调用 fetchByHiker(url, toHex, inputStream)（JSEngine.java:L1940–1988）：返回 String 或 InputStream 就直接返回，否则才发 HTTP。hiker:// 系地址因此不发网络请求：`hiker://files/…` 与 `file://…` 读文件（不存在得 ''；toHex 给十六进制，inputStream 给文件流）；`hiker://page/…` 把 options 当规则对象（或数组取第 0 个）求值子页面，返回 JSON 串",
+    "`hiker://assets/<名>` 走 HikerRuleUtil.getAssetsFileByHiker，官方是白名单：只认 home.js、beautify.js、crypto-java.js、wasm.js、translate/ 前缀、localmanager.txt 这六项（读 APK assets 里的文本），其余一律 ''",
+    "`hiker://home`、`hiker://home@<标题>`、`hiker://bookmark`、`hiker://download`、`hiker://collection`、`hiker://history` 返回规则库 / 书签 / 下载记录 / 收藏 / 历史的 JSON（`HikerRuleUtil.getRulesByHiker`，带隐私过滤）；其它 `hiker://` 地址得 ''。逐地址对照表见 `03` §2.1",
+    "options 为 null 时直接走默认 GET（跟随重定向、默认超时、不带自定义头、不指定 DoH）",
+    "选项里的布尔开关必须传 JS 布尔：内部是 (Boolean) 强转再取值，传 1 或 \"true\" 会抛 ClassCastException，被最外层 catch-all 吞成 ''",
+    "fetch0 全文里没有读取的选项键：ua、proxy、chunk、cache、retry、binary。`dns` 与 `rejectCoding` 是真实存在的，见「参数对象里的键」",
     "UA 只能通过 headers['User-Agent'] 设置；规则的 proxy 字段是 URL 重写（旧串=>新串，按行多条），不是 HTTP 代理",
-    "默认：跟随重定向；超时 10000ms；重试 0 次",
-    "有 Content-Length 且超过 20MB 的 body 会报错",
-    "响应体以 InputStream 返回时对应的 okhttp Call 不会被自动 cancel"
+    "默认：跟随重定向；超时 10000ms（全局客户端）；重试 0 次（fetch0 固定 retryCount(0)）。timeout > 0 时为本次请求单独建客户端，read / write / connect 三个超时都设成它",
+    "客户端基线是官方既有行为：信任全部证书、不校验主机名（自签名站点也能抓）；Cookie 罐是 OkGo 的 CookieJarImpl(DBCookieStore)，落库持久化，海阔所有 HTTP 请求共用",
+    "请求方法：默认 GET；HEAD 会强制 onlyHeaders；POST / PUT / DELETE 会重建成对应的请求（body 为空也一样）",
+    "请求体：字符串 body 在 POST / PUT / DELETE 时按请求头 Content-Type 分派——含 multipart/form-data; boundary → 按原始 multipart 字节发；含 application/json 或 text/ → 原样字符串体；形如 {…} 或 […] → 当 JSON 体；其它 → 当 a=1&b=2 表单（key / value 各过 decodeConflictStr：全角的「？？＆＆；；，，」换成半角单字符）再重新表单编码。GET 等方法只在 Content-Type 含 multipart boundary 时才带 body",
+    "两条执行路径：!onlyHeaders 且没有 headersInterceptor 且不要 inputStream → 同步 execute；否则 enqueue + CountDownLatch 等待，等待秒数 = timeout ≤ 1000 ? 10 : timeout / 1000（整数秒）",
+    "响应解码：没给 charset 时用 OkHttp 的 body.string()（按响应头与 BOM 判编码，默认 UTF-8）；请求头 Content-Type 里的 charset=（兼容错拼 charst=）会拿来当响应解码字符集，POST / PUT 且它不是 UTF-8 时还按它重建表单体；toHex 给 bytesToHexString 的十六进制串",
+    "兜底重试：error 含 Android internal error、statusCode 为 -1、且主机名含下划线时，把主机名里的 _ 换成 - 再请求一次",
+    "响应体以 InputStream 返回时对应的 okhttp Call 不会被 cancel（用完要 closeMe）；其它情况读完即 cancel"
    ],
    "opts": {
-    "headers / header": "请求头 Map（两个键名等价，headers 优先）。Content-Type 含 charset= 时作为响应解码字符集（兼容错拼 charst=）",
-    "method": "默认 GET；支持 POST / PUT / HEAD；HEAD 强制带响应头；带对象 body 且方法非 PUT/GET/HEAD 时自动改为 POST",
-    "body": "字符串原样；对象在 post 路径转表单串、在 fetch 路径转 JSON。不支持字节数组 / 文件",
+    "headers / header": "请求头对象（两个键名等价，headers 优先）。其中的 Content-Type 决定 body 怎么发；User-Agent 是唯一能设 UA 的地方；`_` 键是 body 的缺省值",
+    "method": "默认 GET；支持 POST / PUT / HEAD / DELETE；HEAD 强制带响应头；带对象 body 且方法不在 PUT/POST/HEAD/DELETE 里时自动改为 POST",
+    "body": "字符串按请求头 Content-Type 分派发送；对象一律转 JSON 字符串。不支持字节数组 / 文件",
     "timeout": "毫秒；>0 时为本次请求单独设 read/write/connect 超时。默认全局 10000；重试次数固定 0",
     "redirect": "默认 true 跟随；false 用不跟随重定向的 client",
     "withHeaders": "true 时返回 JSON 信封",
     "withStatusCode": "true 同样触发信封",
     "onlyHeaders": "true 隐含信封，不读 body",
     "toHex": "true 时 body 以十六进制字符串返回",
-    "inputStream": "true 时信封的 body 是 InputStream 对象（用完要 closeMe）"
+    "inputStream": "true 时返回响应体流（不读 body）；没有要信封时直接返回流对象，用完要 closeMe",
+    "rejectCoding": "布尔，默认 false；为真且方法是 POST 时 body 按原样发送（Content-Type 缺省 application/x-www-form-urlencoded），不做表单重新编码",
+    "dns": "DoH 服务器地址；非空时本请求用它解析域名（DohProvidersKt.buildAutoDNSClient）。不给的话，已开启「DNS 自动化」且主机名命中已注册域名（或含 haikuoshijie）时也会自动走 DoH"
    },
    "deps": [
     "HttpHelper / OkGo / OkHttp",
-    "fetchByHiker"
+    "fetchByHiker",
+    "HikerRuleUtil.getAssetsFileByHiker",
+    "DohProvidersKt"
    ]
   },
   "closeMe": {
@@ -1965,7 +1991,8 @@
     "gitee 仓库不可见 / 空 body 时静默保留旧缓存",
     "登记到 <root>/rules/files/<规则标题>/require.json（>100 条时清 7 天未用的）",
     "地址非 http/hiker/file → 抛「require地址必须为http地址：…」；拉取失败抛「获取远程依赖失败：…」",
-    "规则里的 proxy 字段可改写 require 地址（旧串=>新串，按行多条）"
+    "规则里的 proxy 字段可改写 require 地址（旧串=>新串，按行多条）",
+    "c 是 `hiker://assets/<名>` 时同样过 HikerRuleUtil.getAssetsFileByHiker 的白名单（只有 home.js、beautify.js、crypto-java.js、wasm.js、translate/ 前缀、localmanager.txt），见 fetch 条目"
    ],
    "opts": {
     "c": "依赖地址：http(s)、hiker://files/、hiker://page/<标题>、hiker://assets/、file://；相对路径抛异常",
@@ -2338,15 +2365,15 @@
    "alias": "",
    "line": 3568,
    "returnType": "STRING",
-   "summary": "js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方行为待核对）",
-   "returns": "STRING：http://<局域网IP或127.0.0.1>:<port>/proxy",
+   "summary": "js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方指令已核对）",
+   "returns": "STRING：http://<局域网IP>:<端口>/proxy；取不到局域网 IP 时是 'null/proxy'",
    "notes": [
-    "⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。",
+    "✅ 按官方 APK 的 dex 指令核对（JSEngine.startProxyServer 76 条指令 + RemoteServerManager：JSEngine 方法体官方与改造包逐指令相同）",
     "js 是 JS 代码字符串，存入 RemoteServerManager.proxyJS",
-    "AndServer 端口 52020 起，冲突自增至 52025；启动等待 ≤30s；服务已在运行时不重启",
+    "AndServer 端口从 52020 起；启动报 Address already in use 且端口 < 52025 就加 1 重来（最多到 52025）；startServer 发现服务在运行就直接回调 onStarted，不重启；JSEngine 这边最多等 30 秒",
     "每个 /proxy 请求：执行「var MY_PARAMS = JSON.parse('<query/表单参数 JSON>');」+ proxyJS，input = 请求 path（拿不到原始 headers）",
     "返回值是 JSON 对象时按 ProxyResult{statusCode, headers, body} 响应（headers 逐条 setHeader；Location 为 file:// 时返回本地文件；body 为 InputStream/byte[] 时流式）；否则字符串直接作响应体，默认 Content-Type application/vnd.apple.mpegURL",
-    "取不到 IP 时返回畸形串 'null/proxy'；没有停服务的入口"
+    "取不到局域网 IP 时 getServerUrl 返回 null，于是得到 'null/proxy'；官方也不把 0.0.0.0 换成 127.0.0.1（那是改造包加的）；没有停服务的入口"
    ],
    "opts": {},
    "deps": [
@@ -2663,19 +2690,30 @@
    "alias": "",
    "line": 4061,
    "returnType": "STRING",
-   "summary": "(u, h, r)：h={headers|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 ''（官方行为待核对）",
-   "returns": "STRING：'file://<m3u8 路径>##<原始 u>'；内容为空时原样返回 u；u 为 undefined 返回 ''",
+   "summary": "(u, h, r)：按规则表处理 m3u8（请求头取 h.headers 或 h.header；r 为空时用设置里的规则表），剔掉广告分片后写 _cache/md5(u).m3u8，返回 'file://<路径>##<原 u>'；处理不出内容时原样返回 u；u 为 undefined 返回 ''；不起代理（官方指令已核对）",
+   "returns": "STRING：'file://<m3u8 路径>##<原始 u>'；没有规则命中或处理不出内容时原样返回 u；u 为 undefined 返回 ''",
    "notes": [
-    "⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。",
-    "不起本地代理",
-    "递归解析嵌套 m3u8（?url= 形式，≤8 层），按 host 白名单 + 正则剔除广告分片，再 M3u8Enhancer.enhance（M3u8Enhancer 是改造包的类，官方没有）",
-    "结果写入 hiker://files/_cache/md5(u).m3u8"
+    "✅ 按官方 APK 的 dex 指令核对（JSEngine.proxyClearM3u8 175 条指令官方与改造包逐指令相同；被改造包改掉的是下游 M3u8ClearUtil.getProxyContent，官方是 259 条指令）",
+    "r 转成 M3u8ClearAdRule 列表（字段 name / hosts / regex）；r 为 null 或空列表 → M3u8ClearUtil.getProxyContent(u, headers) 用静态规则表 rules（设置里的 m3u8 去广告规则：initRules → loadSub → JSON.parseArray）",
+    "getProxyContent(url, headers, rules)：先看 url 的查询参数 url——非空且含 .m3u8 就递归处理它，结果非空且含 #EXTM3U 则返回；否则 hosts = 主机名(url) + \",\" + 主机名(查询参数 url)（都小写并 trim，取不到为空串）",
+    "按顺序遍历 rules，每条规则再遍历它的 hosts（规则没给 hosts 时相当于一条空串）：host 非空且不匹配就跳过。匹配 = hosts.contains(host) 或 hosts 整体 matches 正则 host，正则异常算不匹配。命中后用 HttpRequestUtil.getResponseString(url, headers) 取清单",
+    "取到的 body 为空 → 返回它（于是调用方原样返回 u）；不含 #EXTM3U → 返回 ''；按行：遇到 #EXT-X-STREAM-INF 且后面还有行，就跟到第一个子清单（UriUtil.resolve）递归处理并直接返回它的结果——主清单只跟第一个变体，没有层数上限",
+    "媒体清单每行：#EXT-X-KEY 行把 URI=\"…\" 换成绝对地址；相对地址行换成绝对地址；其它 # 标签行与 http 开头的行原样保留；每行后面补 \\n。最后 clean(结果, 该规则的 regex)",
+    "clean：regex 为空 → 原样。逐条 r：含 #EXTINF 的跳过（永远当不成数字）；含 #EXT-X-DISCONTINUITY 的跳过并记标记；其余 text.replaceAll(r, \"\")。有标记再 scan：按 #EXT-X-DISCONTINUITY…切段，分别求每段 #EXTINF 的时长和；每条 r 只要以「时长和的字符串」开头就删掉这一段，被删的段里有 #EXT-X-ENDLIST 就补回一行",
+    "写文件：getFilePath('hiker://files/_cache/' + md5(u) + '.m3u8')，FileUtil.stringToFile",
+    "官方没有 auto 规则、8 层上限、M3u8Enhancer.enhance、「含 #EXT-X-DISCONTINUITY 就不代理」的提前返回——都是改造包的",
+    "处理过程里任何异常只打日志并返回 ''，于是调用方原样返回 u"
    ],
    "opts": {
     "h": "{headers:{…}} 或 {header:{…}}，作请求头",
-    "r": "M3u8ClearAdRule 数组，每条 {name, hosts:[…], regex:[…]}；为空时自动加一条 name=auto 规则"
+    "r": "M3u8ClearAdRule 数组，每条 {name, hosts:[…], regex:[…]}；为空时用设置里的规则表"
    },
-   "deps": []
+   "deps": [
+    "M3u8ClearUtil",
+    "M3u8ClearAdRule",
+    "HttpRequestUtil.getResponseString",
+    "exoplayer UriUtil.resolve"
+   ]
   },
   "isVideoOrMusic": {
    "group": "G10",

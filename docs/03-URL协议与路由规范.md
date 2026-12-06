@@ -86,7 +86,7 @@ return str.replace("？？","?").replace("＆＆","&").replace("；；",";").rep
 | `hiker://rulesGroup@x` / `hiker://rule@<title>` | 规则分组 / 直开规则 | `RouteBlocker` |
 | `hiker://searchSetting` | **已下线**（toast） | — |
 | `hiker://files/...` | 文件区 | `UriUtils` |
-| `hiker://assets/...` | APK 资源 | `UriUtils` |
+| `hiker://assets/...` | APK 资源（白名单 6 项，见下表 `hiker-assets`） | `HikerRuleUtil.getAssetsFileByHiker` |
 | `hiker://images/<名>` | 内置图标（`ImageUrlMapEnum`） | `RouteBlocker` 首行判定 |
 | `hiker://jsfile/<名>` | 插件 JS | `JSEngine.getJsDir` |
 
@@ -102,7 +102,7 @@ return str.replace("？？","?").replace("＆＆","&").replace("；；",";").rep
 |---|---|---|
 | <a id="hiker-files"></a>`hiker://files/…`、`file://…` | 文件文本；文件不存在是 `''`。`toHex` 给十六进制；`inputStream` 给文件流 | `getFilePath` 映射后读文件 |
 | <a id="hiker-page"></a>`hiker://page/…` | 子页面规则求值结果的 JSON 串；`options` 须是规则对象或规则数组（取第 0 个）；解析异常是 `''` | `PageParser.parsePageRule` |
-| <a id="hiker-assets"></a>`hiker://assets/<名>` | APK `assets/<名>` 的文本；名字含 `..` 或为空、读取异常都是 `''` | `HikerRuleUtil.getAssetsFileByHiker` |
+| <a id="hiker-assets"></a>`hiker://assets/<名>` | APK `assets/<名>` 的文本，但**只放行白名单 6 项**：`home.js`、`beautify.js`、`crypto-java.js`、`wasm.js`、`translate/` 前缀、`localmanager.txt`；其余一律 `''`（官方指令已核对，[`12`](./12-宿主子系统官方核对.md) §0） | `HikerRuleUtil.getAssetsFileByHiker` |
 | <a id="hiker-home-title"></a>`hiker://home@<标题>` | 该标题规则的 JSON（分享过滤器）。规则不存在且不是隐私规则 → 字符串 `"null"`；是隐私规则 → 只含 `title` 的空规则 | `HikerRuleUtil.getRulesByHiker` |
 | <a id="hiker-home"></a>`hiker://home` | 全部规则的 JSON 数组（排序 + 分享过滤器）；隐私模式未解锁时不含隐私规则 | 同上 |
 | <a id="hiker-bookmark"></a>`hiker://bookmark` | 全部书签的 JSON 数组；隐私模式未解锁时不含 `privacy://` 开头的 | 同上 |

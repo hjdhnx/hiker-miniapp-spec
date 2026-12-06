@@ -1,5 +1,5 @@
 {
- "_about": "官方 APK（见 official-apk.json）assets/ 目录的 180 个文件：字节数与 sha256。规则能用 fetch('hiker://assets/<名>') 读到其中任何一个，所以这份清单就是 `hiker://assets/` 取数的全集。注意里面**没有** oom_guard.js / crypto_decrypt_kit.js / captcha_kit.js / safe_image_b64.js / SAFE_API.md",
+ "_about": "官方 APK（见 official-apk.json）assets/ 目录的 180 个文件：字节数与 sha256。注意 fetch('hiker://assets/<名>') 在官方里是白名单，只有 home.js、beautify.js、crypto-java.js、wasm.js、translate/ 前缀、localmanager.txt 这六项能读到；其余文件是宿主自己用的（内置脚本 plugin.js / Hikerurl.js / aes.js、网页编辑器 webs/、局域网播放页 dplayer/、首页 home/、帮助 help_*.json、字体、模板等）。里面**没有** oom_guard.js / crypto_decrypt_kit.js / captcha_kit.js / safe_image_b64.js / SAFE_API.md",
  "entries": [
   {
    "name": "dexopt/baseline.prof",
