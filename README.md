@@ -90,6 +90,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 ├── tools/                     ← 可执行工具
 │   ├── check_invariants.py    规则结构性校验器（23 类检查，可入 CI）
 │   ├── parse_jsengine.py      从反编译 JSEngine.java 提取 API 注册表
+│   ├── corpus_api_usage.py    查真实规则包里 API / Java 互操作的实际用法（只读 zip 内文本，不解压落盘；支持口令格式的 .hiker）
 │   ├── gen_api_doc.py         注册表 → Markdown 表格
 │   └── sample-*.json          正反例
 │
