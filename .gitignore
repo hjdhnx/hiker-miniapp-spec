@@ -1,0 +1,107 @@
+# ============================================================
+#  hiker-miniapp-spec · 忽略规则
+# ============================================================
+
+# ---------- 第三方专有物：原始素材包 ----------
+# 海阔/ 目录内含 APK 反编译产物、第三方规则，绝不入库
+海阔/
+*.apk
+*.aab
+*.dex
+
+# ---------- 反编译产物（jadx / apktool） ----------
+*.smali
+**/smali_classes*/
+**/sources/com/example/
+**/reference-smali/
+*.jar
+
+# ---------- 第三方规则文件（规则作者拥有著作权） ----------
+# 注意：extensions 下的演示规则是作者原创，下方有例外
+*.hk小程序.*
+*.hk合集.*
+*.hkpkg
+*.hkzip
+/tmp-rules/
+/tmp_*/
+
+# ---------- 用户数据 / 数据库 ----------
+*.db
+*.db-shm
+*.db-wal
+hiker.db*
+
+# ---------- 本地会话产物 ----------
+.playwright-mcp/
+**/.playwright-mcp/
+prototype-home.png
+
+# ---------- 构建产物 ----------
+build/
+dist/
+out/
+target/
+*.o
+*.so
+*.dll
+*.exe
+**/build-preview/
+
+# ---------- 依赖 ----------
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 环境与密钥 ----------
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.key
+secrets.*
+*.local
+
+# ---------- 日志 / 覆盖率 ----------
+*.log
+logs/
+coverage/
+.coverage
+htmlcov/
+*.lcov
+
+# ============================================================
+#  例外：以下属于原创内容，必须入库
+# ============================================================
+
+# 原型截图（体积可控，文档需要）
+!prototypes/shots/*.png
+
+# 扩展运行时的演示规则与示例资源（作者原创）
+!extensions/htmlui-src/rules/*.hiker
+!extensions/htmlui-src/examples/**
+# 扩展运行时的构建脚本（作者原创，注意目录名叫 build 但不是产物）
+!extensions/htmlui-src/build/
+!extensions/htmlui-src/build/*.py
+
+# 校验器正反例（作者原创）
+!tools/sample-*.json

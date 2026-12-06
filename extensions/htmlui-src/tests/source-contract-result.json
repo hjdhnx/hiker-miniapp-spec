@@ -1,0 +1,123 @@
+{
+  "suite": "actual Java source static contract",
+  "project": "/root/rev/work/html-ui-v1",
+  "classification": "STATIC_ONLY_NOT_ANDROID_RUNTIME",
+  "counts": {
+    "pass": 20,
+    "fail": 0,
+    "missing": 0,
+    "review": 2
+  },
+  "results": [
+    {
+      "name": "系统 WebView 和 Dialog",
+      "status": "PASS",
+      "detail": "源代码结构检查"
+    },
+    {
+      "name": "JavaScript 启用",
+      "status": "PASS",
+      "detail": "多文件脚本需要 JS"
+    },
+    {
+      "name": "禁用 file/content 访问",
+      "status": "PASS",
+      "detail": "静态检查非资源读取实测"
+    },
+    {
+      "name": "禁用 file URL 跨域",
+      "status": "PASS",
+      "detail": "不得为外部 JS 打开 file 万能访问"
+    },
+    {
+      "name": "不降级 addJavascriptInterface",
+      "status": "PASS",
+      "detail": "注释可提及旧接口，不能实际调用"
+    },
+    {
+      "name": "安全消息桥",
+      "status": "PASS",
+      "detail": "要求能力检查"
+    },
+    {
+      "name": "桥接 isMainFrame 参数位置正确",
+      "status": "PASS",
+      "detail": "标准 onPostMessage 参数下标 3；args[2] 为 sourceOrigin；不认识的实现需人工审阅"
+    },
+    {
+      "name": "桥接允许来源未传 JSONArray",
+      "status": "PASS",
+      "detail": "反射参数必须匹配 Set<String>；检查最初实现的已知错误"
+    },
+    {
+      "name": "本地文件 canonical 限定",
+      "status": "PASS",
+      "detail": "需配合设备的 ../、编码与 symlink 实测"
+    },
+    {
+      "name": "JS MIME",
+      "status": "PASS",
+      "detail": "资源实际响应尚需 WebView 测试"
+    },
+    {
+      "name": "CSS MIME",
+      "status": "PASS",
+      "detail": "资源实际响应尚需 WebView 测试"
+    },
+    {
+      "name": "明确 UTF-8",
+      "status": "PASS",
+      "detail": "中文页面编码"
+    },
+    {
+      "name": "JSON 序列化注入数据",
+      "status": "PASS",
+      "detail": "宽松结构检查；恶意载荷仍需实际脚本/设备测试"
+    },
+    {
+      "name": "具备 SDK ready 合同实现",
+      "status": "PASS",
+      "detail": "不是仅 message type 的占位处理"
+    },
+    {
+      "name": "具备 SDK ui.setTitle",
+      "status": "PASS",
+      "detail": "须存在 JS SDK 导出；不接受只有 Java setTitle 调用"
+    },
+    {
+      "name": "具备 SDK navigation.back",
+      "status": "PASS",
+      "detail": "不等于 Android onBackPressed"
+    },
+    {
+      "name": "具备 SDK storage get/set/remove",
+      "status": "PASS",
+      "detail": "需后续以真实调用确认返回 Promise/类型"
+    },
+    {
+      "name": "销毁 WebView",
+      "status": "PASS",
+      "detail": "只检查销毁调用存在"
+    },
+    {
+      "name": "远程资源策略",
+      "status": "REVIEW",
+      "detail": "必须实测 HTTPS origin 声明、同源多个路径、非法 HTTP/通配符/端口、重定向；仅 CSP 文本无法证明拦截安全"
+    },
+    {
+      "name": "注入与路径边界",
+      "status": "REVIEW",
+      "detail": "待真机执行 tests/DEVICE-ACCEPTANCE.md；本脚本不伪造宿主运行结果"
+    },
+    {
+      "name": "入口委托 HtmlPageDialog",
+      "status": "PASS",
+      "detail": "实际源码"
+    },
+    {
+      "name": "入口配置解析或转交",
+      "status": "PASS",
+      "detail": "兼容反射委托，签名仍须人工确认"
+    }
+  ]
+}

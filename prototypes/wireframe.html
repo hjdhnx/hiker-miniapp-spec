@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海阔视界小程序 · 渲染协议原型</title>
+<style>
+  :root{
+    --grid:60;
+    --bg:#fff; --fg:#1a1a1a; --muted:#8a8a8a;
+    --accent:#6354ef; --line:#ececec; --card:#fafafa;
+    --radius:4px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+       background:#eef0f4;color:var(--fg)}
+  .wrap{display:flex;gap:20px;padding:20px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+
+  /* 手机壳 */
+  .phone{width:360px;height:720px;background:var(--bg);border-radius:18px;overflow:hidden;
+         box-shadow:0 10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;position:relative}
+  .status{height:24px;display:flex;justify-content:space-between;align-items:center;
+          padding:0 14px;font-size:11px;color:#555;background:#f7f7f8}
+  .appbar{height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;
+          border-bottom:1px solid var(--line);background:#fff;flex:0 0 auto}
+  .appbar .back{font-size:20px;color:#333;cursor:pointer;user-select:none;width:22px}
+  .appbar .title{font-size:15px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appbar .more{color:#888;font-size:16px;cursor:pointer}
+
+  /* 列表 */
+  .list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(60,1fr);
+        align-content:start;padding:0 0 8px}
+  .list::-webkit-scrollbar{width:0}
+
+  .it{padding:6px 0}
+  .it .box{background:var(--card);border-radius:var(--radius);overflow:hidden}
+
+  /* ---- col_type ---- */
+  .text_1{grid-column:span 60;padding:0}
+  .text_1 .box{background:#fff;border-radius:0;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .text_1 .t{font-size:15px;line-height:1.45}
+  .text_1 .d{font-size:12px;color:var(--muted);margin-top:3px}
+
+  .text_3{grid-column:span 20;padding:4px 5px}
+  .text_3 .box{padding:10px 6px;text-align:center;font-size:13px}
+
+  .movie_3{grid-column:span 20;padding:6px 6px}
+  .movie_3 .box{background:transparent}
+  .movie_3 .ph{aspect-ratio:3/4;border-radius:6px;background:linear-gradient(135deg,#dfe4ff,#f4e6ff);
+               display:flex;align-items:center;justify-content:center;color:#9aa3c7;font-size:11px}
+  .movie_3 .t{font-size:12.5px;margin-top:5px;line-height:1.35;
+              display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .movie_3 .d{font-size:11px;color:var(--muted);margin-top:2px}
+
+  .movie_1{grid-column:span 60;padding:0}
+  .movie_1 .box{display:flex;gap:10px;padding:10px 14px;background:#fff;border-radius:0;
+                border-bottom:1px solid var(--line);align-items:center}
+  .movie_1 .ph{width:110px;height:70px;border-radius:6px;flex:0 0 auto;
+               background:linear-gradient(135deg,#d7f0ff,#e7fbe9);display:flex;
+               align-items:center;justify-content:center;color:#7fa8b8;font-size:11px}
+  .movie_1 .t{font-size:14.5px;line-height:1.4}
+  .movie_1 .d{font-size:12px;color:var(--muted);margin-top:4px}
+
+  .icon_4{grid-column:span 15;padding:8px 4px;text-align:center}
+  .icon_4 .ph{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;
+              background:linear-gradient(135deg,#ffe1e1,#fff1d6);display:flex;
+              align-items:center;justify-content:center;font-size:16px;color:#c98}
+  .icon_4 .t{font-size:11.5px;line-height:1.3;
+             display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+
+  .pic_3{grid-column:span 20;padding:3px}
+  .pic_3 .ph{aspect-ratio:1;border-radius:3px;background:linear-gradient(135deg,#e0f2f1,#fce4ec)}
+
+  .scroll_button{grid-column:span 60;padding:8px 0}
+  .btnrow{display:flex;gap:8px;overflow-x:auto;padding:0 12px}
+  .btnrow::-webkit-scrollbar{height:0}
+  .btn{padding:6px 14px;border-radius:16px;background:#f0f0f4;font-size:13px;white-space:nowrap;color:#444;cursor:pointer}
+  .btn.on{background:var(--accent);color:#fff}
+
+  .line{grid-column:span 60;padding:0}
+  .line hr{border:0;border-top:1px solid var(--line);margin:8px 14px}
+
+  .blank_block{grid-column:span 60;height:12px}
+
+  .long_text{grid-column:span 60;padding:12px 16px}
+  .long_text p{font-size:15px;line-height:1.8;margin:0 0 10px}
+
+  /* header（分类 tab） */
+  .header{grid-column:span 60;padding:10px 12px 6px;background:#fff}
+  .tabs{display:flex;gap:8px;overflow-x:auto}
+  .tabs::-webkit-scrollbar{height:0}
+  .tab{padding:5px 13px;border-radius:15px;font-size:13px;background:#f3f3f6;color:#555;white-space:nowrap;cursor:pointer}
+  .tab.on{background:var(--accent);color:#fff}
+
+  /* footer */
+  .footer{grid-column:span 60;padding:14px;text-align:center;color:var(--muted);font-size:12px}
+  .footer .sp{width:16px;height:16px;border:2px solid #ddd;border-top-color:var(--accent);
+              border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:6px;
+              animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 侧栏 */
+  .panel{width:420px;max-width:100%;background:#fff;border-radius:12px;padding:16px;
+         box-shadow:0 4px 20px rgba(0,0,0,.06);font-size:13px;line-height:1.7}
+  .panel h2{margin:0 0 6px;font-size:15px}
+  .panel h3{margin:16px 0 6px;font-size:13px;color:#333}
+  .panel .hint{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .chip{padding:4px 10px;border-radius:12px;background:#f1f0fb;color:#5b4bd6;font-size:12px;cursor:pointer;
+        border:1px solid transparent;user-select:none}
+  .chip:hover{border-color:#c9c2f5}
+  .chip.on{background:var(--accent);color:#fff}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{border-bottom:1px solid #f0f0f0;padding:5px 6px;text-align:left}
+  th{color:#666;font-weight:600}
+  code{background:#f4f4f8;padding:1px 5px;border-radius:3px;font-size:12px}
+  .toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:#555}
+  .toggle input{accent-color:var(--accent)}
+  .note{margin-top:12px;padding:10px;background:#f8f8fb;border-left:3px solid var(--accent);
+        border-radius:0 6px 6px 0;font-size:12px;color:#555}
+  .gridviz{display:grid;grid-template-columns:repeat(60,1fr);height:22px;border-radius:4px;
+           overflow:hidden;margin:8px 0;border:1px solid #e6e6ee}
+  .gridviz i{display:block;height:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 手机 ================= -->
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>▪▪▪ ⌁ ▮</span></div>
+    <div class="appbar">
+      <div class="back">‹</div>
+      <div class="title" id="pageTitle">示例小程序</div>
+      <div class="more">⋯</div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <!-- ================= 控制面板 ================= -->
+  <div class="panel">
+    <h2>渲染协议原型</h2>
+    <div class="hint">这个页面按 <code>04-渲染协议.md</code> 的 60 栅格实现。<br>切换下面的 col_type，观察跨度变化。</div>
+
+    <h3>布局</h3>
+    <div class="row">
+      <span class="chip" data-mode="home">首页列表</span>
+      <span class="chip" data-mode="detail">二级选集</span>
+      <span class="chip" data-mode="tool">工具面板</span>
+      <span class="chip" data-mode="read">阅读正文</span>
+    </div>
+
+    <h3>横竖屏（landSpanCount）</h3>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="land"> 模拟横屏（360px 视口不变，仅改列宽语义）</label>
+    </div>
+    <div class="gridviz" id="gridviz"></div>
+    <div class="hint" id="gridHint">当前：movie_3 span=20 → 3 列</div>
+
+    <h3>col_type 高度图例</h3>
+    <table>
+      <tr><th>code</th><th>span</th><th>列数</th><th>典型用途</th></tr>
+      <tr><td><code>text_1</code></td><td>60</td><td>1</td><td>说明 / 目录</td></tr>
+      <tr><td><code>text_3</code></td><td>20</td><td>3</td><td>章节列表</td></tr>
+      <tr><td><code>movie_1</code></td><td>60</td><td>1</td><td>左图右文</td></tr>
+      <tr><td><code>movie_3</code></td><td>20 / 10</td><td>3 / 6</td><td>影视网格（默认）</td></tr>
+      <tr><td><code>icon_4</code></td><td>15 / 10</td><td>4 / 6</td><td>工具宫格</td></tr>
+      <tr><td><code>pic_3</code></td><td>20</td><td>3</td><td>图集</td></tr>
+      <tr><td><code>flex_button</code></td><td>60</td><td>聚合</td><td>分类切换</td></tr>
+    </table>
+
+    <h3>不变量演示</h3>
+    <div class="row">
+      <span class="chip" data-demo="pages">pages 空值 = ""</span>
+      <span class="chip" data-demo="star">pic="*" → text_1</span>
+      <span class="chip" data-demo="conflict">？？ → ?</span>
+    </div>
+    <div class="note" id="demoOut">点击上面的 chip 查看对应不变量的行为。</div>
+
+    <div class="note">
+      <b>设计要点</b><br>
+      1. 单一扁平列表 + 60 栅格，不是「一个 col_type 一个容器」<br>
+      2. 每个 item 声明 <code>grid-column: span N</code><br>
+      3. 连续同类（按钮组）先聚合再渲染<br>
+      4. 横屏只改 span，不换组件
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   数据：三种典型页面
+   ============================================================ */
+const DATA = {
+  home: {
+    title: '示例小程序',
+    items: [
+      { type:'header', names:['全部','电影','剧集','动漫','综艺'], desc:'class' },
+      { type:'scroll_button', title:'推荐', on:true },
+      { type:'scroll_button', title:'热门' },
+      { type:'scroll_button', title:'最新' },
+      { type:'scroll_button', title:'高分' },
+      { type:'movie_3', title:'星际穿越', desc:'9.4分', ph:'海报' },
+      { type:'movie_3', title:'盗梦空间', desc:'9.3分', ph:'海报' },
+      { type:'movie_3', title:'时间简史', desc:'9.1分', ph:'海报' },
+      { type:'line' },
+      { type:'movie_1', title:'三体（全集）', desc:'国产科幻 · 30集 · 已完结', ph:'封面' },
+      { type:'movie_1', title:'流浪地球 2', desc:'科幻 · 173分钟', ph:'封面' },
+      { type:'line' },
+      { type:'text_1', title:'分类导航', desc:'点击进入全部频道' },
+      { type:'icon_4', title:'电影', ph:'🎬' },
+      { type:'icon_4', title:'剧集', ph:'📺' },
+      { type:'icon_4', title:'动漫', ph:'🎨' },
+      { type:'icon_4', title:'综艺', ph:'🎤' },
+      { type:'blank_block' },
+      { type:'footer', text:'正在加载更多…' }
+    ]
+  },
+  detail: {
+    title: '三体 · 选集',
+    items: [
+      { type:'movie_1', title:'三体', desc:'2008 · 刘慈欣 · 科幻', ph:'封面' },
+      { type:'text_1', title:'简介', desc:'文化大革命如火如荼进行的同时，军方探寻外星文明的绝秘计划“红岸工程”取得了突破性进展…' },
+      { type:'line' },
+      { type:'text_1', title:'选集（共 30 集）' },
+      { type:'text_3', title:'第1集' }, { type:'text_3', title:'第2集' }, { type:'text_3', title:'第3集' },
+      { type:'text_3', title:'第4集' }, { type:'text_3', title:'第5集' }, { type:'text_3', title:'第6集' },
+      { type:'text_3', title:'第7集' }, { type:'text_3', title:'第8集' }, { type:'text_3', title:'第9集' },
+      { type:'text_3', title:'第10集' }, { type:'text_3', title:'第11集' }, { type:'text_3', title:'第12集' },
+      { type:'footer', text:'— 已经到底了 —' }
+    ]
+  },
+  tool: {
+    title: '工具箱',
+    items: [
+      { type:'text_1', title:'本地资源', desc:'扫描 / 清理 / 导出' },
+      { type:'icon_4', title:'文件管理', ph:'📁' },
+      { type:'icon_4', title:'缓存清理', ph:'🧹' },
+      { type:'icon_4', title:'规则备份', ph:'💾' },
+      { type:'icon_4', title:'日志查看', ph:'📋' },
+      { type:'line' },
+      { type:'text_1', title:'网络工具', desc:'DNS / 代理 / 测速' },
+      { type:'icon_4', title:'DNS', ph:'🌐' },
+      { type:'icon_4', title:'代理', ph:'🔀' },
+      { type:'icon_4', title:'测速', ph:'⚡' },
+      { type:'icon_4', title:'抓包', ph:'🕸' },
+      { type:'line' },
+      { type:'long_text', text:['这是一个工具型小程序的示例。','工具型规则通常 <code>url</code> 为 <code>hiker://empty</code>，<code>find_rule</code> 全部由 <code>js:setResult()</code> 生成，不请求任何网页。','点击任意图标即可跳转子页面。'] },
+      { type:'footer', text:'工具面板 · 无需联网' }
+    ]
+  },
+  read: {
+    title: '阅读正文',
+    items: [
+      { type:'text_1', title:'第一章 · 科学边界', desc:'三体 · 刘慈欣' },
+      { type:'line' },
+      { type:'long_text', text:[
+        '汪淼觉得，来找他的这四个人是一个奇怪的组合：两名警察和两名军人。',
+        '如果那两个军人是武警，那么，他们到这个城市来干什么？',
+        '“汪教授，我们是市局刑侦队的，”为首的那个警察说，“这位是陆军少校史强，这位是……”',
+        '汪淼打断他：“我知道，这位是常伟思将军。”',
+        '常伟思微笑着点点头：“汪教授，久仰。”'
+      ]},
+      { type:'footer', text:'← 上一章　目录　下一章 →' }
+    ]
+  }
+};
+
+/* ============================================================
+   渲染
+   ============================================================ */
+const listEl = document.getElementById('list');
+const titleEl = document.getElementById('pageTitle');
+const landEl = document.getElementById('land');
+const vizEl = document.getElementById('gridviz');
+const hintEl = document.getElementById('gridHint');
+
+const SPAN = { text_1:60, text_2:30, text_3:20, text_4:15, text_5:12,
+  text_center_1:60, long_text:60, rich_text:60, avatar:60, text_icon:60,
+  movie_1:60, movie_2:30, movie_3:20, movie_1_left_pic:60,
+  movie_1_vertical_pic:60, movie_1_vertical_pic_blur:60, movie_3_marquee:20,
+  pic_1:60, pic_2:30, pic_3:20, pic_1_full:60, pic_1_center:60,
+  pic_3_square:20, pic_1_card:60, pic_2_card:30,
+  icon_1_search:60, icon_2:30, icon_2_round:30, icon_3_round_fill:20,
+  icon_3_fill:20, icon_small_3:20, icon_4:15, icon_4_card:15,
+  icon_small_4:15, icon_round_4:15, icon_round_small_4:15,
+  icon_5:12, icon_5_no_crop:12, icon_1_left_pic:60,
+  x5_webview_single:60, video:60, header:60, footer:60,
+  line:60, line_blank:60, blank_block:60, big_blank_block:60,
+  big_big_blank_block:60, flex_button:60, scroll_button:60,
+  card_pic_2:30, card_pic_3:20, card_pic_3_center:20, card_pic_1:60,
+  card_pic_2_2:30, card_pic_2_2_left:30, input:60 };
+const LAND_SPAN = { movie_3:10, movie_2:15, icon_4:10, icon_4_card:10,
+  icon_small_4:10, icon_round_4:10, icon_round_small_4:10, icon_2:15,
+  icon_2_round:15, pic_2:15, pic_2_card:15, card_pic_2:15,
+  card_pic_2_2:15, card_pic_2_2_left:15, card_pic_3:10, card_pic_3_center:10,
+  movie_3_marquee:10, text_2:15 };
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* title 颜色混排：严格复刻 TextViewUtils.setSpanText
+   - 只有含 ““ 或 ‘‘ 时才走富文本分支
+   - 否则纯文本直出（HTML 标签原样显示）
+   - 红色 #FF0000 / 橙色 #f0983c */
+function richText(s){
+  s = String(s);
+  const hasRed  = s.indexOf('““') >= 0;
+  const hasOrange = s.indexOf('‘‘') >= 0;
+  if(!hasRed && !hasOrange) return esc(s);          // 纯文本分支
+  let out;
+  if(hasRed){
+    const seg = s.split('““');
+    out = '<span>' + esc(seg[0]) + '</span>';
+    for(let i=1;i<seg.length;i++){
+      const p = seg[i].split('””');
+      out += `<span style="color:#FF0000">${esc(p[0])}</span>`;
+      if(p.length>1) out += `<span>${esc(p[1])}</span>`;
+    }
+  } else {
+    const seg = s.split('‘‘');
+    out = '<span>' + esc(seg[0]) + '</span>';
+    for(let i=1;i<seg.length;i++){
+      const p = seg[i].split('’’');
+      out += `<span style="color:#f0983c">${esc(p[0])}</span>`;
+      if(p.length>1) out += `<span>${esc(p[1])}</span>`;
+    }
+  }
+  return out;
+}
+
+function itemHTML(it, i){
+  const t = it.type;
+  switch(t){
+    case '__btn_group__': {
+      // 聚合后的按钮组：一次渲染整行
+      const cls = it.kind==='scroll_button' ? 'btnrow' : 'btnrow';
+      const btns = it.children.map((c,k)=>
+        `<div class="btn ${c.on?'on':''}">${esc(c.title)}</div>`).join('');
+      return `<div class="it" style="grid-column:span 60"><div class="${cls}">${btns}</div></div>`;
+    }
+    case 'header': {
+      const names = it.names || [];
+      const tabs = names.map((n,k)=>`<div class="tab ${k===0?'on':''}">${esc(n)}</div>`).join('');
+      return `<div class="it header"><div class="tabs">${tabs}</div></div>`;
+    }
+    case 'scroll_button':
+      // 单项时按普通按钮渲染（聚合逻辑见 aggregate()）
+      return `<div class="it" style="grid-column:span 60"><div class="btnrow">
+        <div class="btn ${it.on?'on':''}">${esc(it.title)}</div></div></div>`;
+    case 'flex_button':
+      return `<div class="it" style="grid-column:span 60"><div class="btnrow">
+        <div class="btn">${esc(it.title)}</div></div></div>`;
+    case 'text_1':
+      return `<div class="it text_1"><div class="box">
+        <div class="t">${richText(it.title||'')}</div>
+        ${it.desc?`<div class="d">${richText(it.desc)}</div>`:''}</div></div>`;
+    case 'text_3':
+      return `<div class="it text_3"><div class="box">${richText(it.title||'')}</div></div>`;
+    case 'movie_3':
+      return `<div class="it movie_3"><div class="box">
+        <div class="ph">${esc(it.ph||'')}</div>
+        <div class="t">${richText(it.title||'')}</div>
+        ${it.desc?`<div class="d">${esc(it.desc)}</div>`:''}</div></div>`;
+    case 'movie_1':
+      return `<div class="it movie_1"><div class="box">
+        <div class="ph">${esc(it.ph||'')}</div>
+        <div><div class="t">${richText(it.title||'')}</div>
+        ${it.desc?`<div class="d">${esc(it.desc)}</div>`:''}</div></div></div>`;
+    case 'icon_4':
+      return `<div class="it icon_4"><div class="ph">${esc(it.ph||'')}</div>
+        <div class="t">${esc(it.title||'')}</div></div>`;
+    case 'pic_3':
+      return `<div class="it pic_3"><div class="ph"></div></div>`;
+    case 'line':
+      return `<div class="it line"><hr></div>`;
+    case 'line_blank':
+      return `<div class="it line" style="height:8px"></div>`;
+    case 'blank_block':
+      return `<div class="it blank_block"></div>`;
+    case 'long_text': {
+      const arr = Array.isArray(it.text)?it.text:[it.text||''];
+      return `<div class="it long_text">${arr.map(p=>`<p>${p}</p>`).join('')}</div>`;
+    }
+    case 'footer':
+      return `<div class="it footer">${it.spin?'<span class="sp"></span>':''}${esc(it.text||'')}</div>`;
+    default:
+      return `<div class="it" style="grid-column:span 60;padding:8px 14px;color:#999">[${esc(t)}]</div>`;
+  }
+}
+
+/* 相邻聚合：连续的 flex_button / scroll_button 合并为一组
+   —— 对应 04-渲染协议.md §4 的 polyList 机制
+   （原实现返回 -1 让后续项不渲染；这里直接合并成一组，语义等价） */
+function aggregate(items){
+  const out = [];
+  const MERGE = new Set(['flex_button','scroll_button']);
+  for(let i=0;i<items.length;i++){
+    const it = items[i];
+    if(MERGE.has(it.type)){
+      let j = i+1;
+      while(j<items.length && items[j].type===it.type) j++;
+      if(j-i>1){
+        out.push({ type:'__btn_group__', kind:it.type, children:items.slice(i,j) });
+        i = j-1;
+        continue;
+      }
+    }
+    out.push(it);
+  }
+  return out;
+}
+
+function render(mode){
+  const d = DATA[mode] || DATA.home;
+  titleEl.textContent = d.title;
+  listEl.innerHTML = aggregate(d.items).map(itemHTML).join('');
+  document.querySelectorAll('[data-mode]').forEach(el=>
+    el.classList.toggle('on', el.dataset.mode===mode));
+  hintEl.dataset.mode = mode;
+}
+
+/* ============================================================
+   栅格可视化
+   ============================================================ */
+function paintGrid(span, color){
+  const n = Math.max(1, Math.round(60/span));
+  let html = '';
+  for(let i=0;i<n;i++){
+    html += `<i style="grid-column:span ${span};background:${i%2?color+'22':color+'55'};border-right:1px solid #fff"></i>`;
+  }
+  vizEl.innerHTML = html;
+}
+
+function updateSpan(){
+  const land = landEl.checked;
+  const span = land ? (LAND_SPAN.movie_3 || SPAN.movie_3) : SPAN.movie_3;
+  paintGrid(span, land?'#2e7d32':'#6354ef');
+  hintEl.textContent = land
+    ? `横屏：movie_3 span=${span} → ${Math.round(60/span)} 列（图标类也会变宽）`
+    : `竖屏：movie_3 span=${span} → ${Math.round(60/span)} 列`;
+}
+
+/* ============================================================
+   交互
+   ============================================================ */
+document.querySelectorAll('[data-mode]').forEach(el=>{
+  el.addEventListener('click', ()=>render(el.dataset.mode));
+});
+
+landEl.addEventListener('change', updateSpan);
+
+/* tab 点击 */
+listEl.addEventListener('click', e=>{
+  const tab = e.target.closest('.tab');
+  if(tab){
+    tab.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+    tab.classList.add('on');
+  }
+  const btn = e.target.closest('.btn');
+  if(btn && !btn.dataset.fixed){
+    const row = btn.parentElement;
+    if(row.children.length>1){
+      row.querySelectorAll('.btn').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      // 模拟「切分类 → 重新加载」
+      flashReload();
+    }
+  }
+});
+
+function flashReload(){
+  // 不真实重载，仅视觉提示
+  listEl.style.opacity = '.55';
+  setTimeout(()=>{ listEl.style.opacity = '1'; }, 180);
+}
+
+/* 不变量演示 */
+const DESTS = {
+  pages: {
+    title:'pages 空值 = ""',
+    html:`<b>正确</b><br>
+<code>"pages": ""</code> → getPageList() 返回空数组，首页正常。<br><br>
+<b>错误</b><br>
+<code>"pages": []</code> → 类型错误（字段是 String），导入可能失败。<br>
+<code>"pages": null</code> → 空指针风险。<br><br>
+<b>实现</b><br>
+<code>if (pages != null &amp;&amp; !pages.isEmpty() &amp;&amp; pages.startsWith("[")) parseArray(...)</code>`
+  },
+  star: {
+    title:'pic="*" → 降级 text_1',
+    html:`当解析结果 <code>pic</code> 为 <code>"*"</code>（表示无图）时，宿主强制把该条 <code>type</code> 设为 <code>text_1</code>，<br>
+即使规则声明的是 <code>movie_3</code>。<br><br>
+<b>原因</b>：避免 <code>"*"</code> 被当成真实图片 URL 去请求。<br><br>
+<b>源码</b><br>
+<code>if ("*".equals(pic)) type = TEXT_1</code>`
+  },
+  conflict: {
+    title:'冲突字符转义',
+    html:`URL 里需要字面量 <code>?</code> <code>&amp;</code> <code>;</code> <code>,</code> 时，用中文双写：<br><br>
+<code>？？</code> → <code>?</code><br>
+<code>＆＆</code> → <code>&amp;</code><br>
+<code>；；</code> → <code>;</code><br>
+<code>，，</code> → <code>,</code><br><br>
+<b>例：</b><br>
+参数值 <code>a？？b</code> → <code>getParam()</code> 返回 <code>a?b</code>`
+  }
+};
+
+document.querySelectorAll('[data-demo]').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    const d = DESTS[el.dataset.demo];
+    document.getElementById('demoOut').innerHTML = `<b style="color:#333">${d.title}</b><br><br>${d.html}`;
+    document.querySelectorAll('[data-demo]').forEach(x=>x.classList.remove('on'));
+    el.classList.add('on');
+  });
+});
+
+/* 初始 */
+render('home');
+updateSpan();
+paintGrid(SPAN.movie_3, '#6354ef');
+</script>
+</body>
+</html>

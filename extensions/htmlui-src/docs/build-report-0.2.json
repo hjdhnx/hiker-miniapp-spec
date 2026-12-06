@@ -1,0 +1,52 @@
+{
+  "mode": "preview",
+  "runtime": "0.2",
+  "apk": "/root/rev/work/html-ui-v1/hiker-htmlui-0.2-preview.apk",
+  "sha256": "20503220f119440f38ff0c1cf49758a1f3563ae7dbd73c05aad9661bbb050b72",
+  "baseline_sha256": "758b21b7773e76d7c2c19b74bf79ca7d85dccfb3b25f8b5e7a16090b884b7b15",
+  "certificate_sha256": "5621ca75e489e39c15d060a064c09344a3eb335655b2cd667968b0c768b26b1c",
+  "unchanged_entries": 2849,
+  "unchanged_dex15_classes": 83,
+  "unchanged_bridge_methods": 16,
+  "asset_sha256": {
+    "index.html": "0235871f47ee0718ab97d2c434862628b7d8b5d9a8bdf3fb62b6391ed686c3e9",
+    "styles/app.css": "c7e19d863b6bd0258042e8da9c94e606ca62e71143a36b08b7c1f3970ac19757",
+    "scripts/host.js": "da9f919ce982fd0a0a75f9049ef708f5167b4bb3add55438eb24103f4a194281",
+    "scripts/app.js": "696d1e1cc3df371fda2e453bf1b23544d3d900dbedc9f95acc3b716b0fe8978b"
+  },
+  "removed_signatures": [
+    "META-INF/JUYUE.SF",
+    "META-INF/JUYUE.RSA",
+    "META-INF/MANIFEST.MF"
+  ],
+  "added_entries": [
+    "classes16.dex",
+    "assets/html-ui-demo/index.html",
+    "assets/html-ui-demo/scripts/app.js",
+    "assets/html-ui-demo/scripts/host.js",
+    "assets/html-ui-demo/styles/app.css"
+  ],
+  "dex16_classes": [
+    "Lcom/juyue/htmlui/HtmlPageDialog$1;",
+    "Lcom/juyue/htmlui/HtmlPageDialog$2;",
+    "Lcom/juyue/htmlui/HtmlPageDialog$3;",
+    "Lcom/juyue/htmlui/HtmlPageDialog$4;",
+    "Lcom/juyue/htmlui/HtmlPageDialog$5;",
+    "Lcom/juyue/htmlui/HtmlPageDialog$6;",
+    "Lcom/juyue/htmlui/HtmlPageDialog$GuardClient;",
+    "Lcom/juyue/htmlui/HtmlPageDialog;",
+    "Lcom/juyue/htmlui/HtmlUi$1$1$1;",
+    "Lcom/juyue/htmlui/HtmlUi$1$1$2;",
+    "Lcom/juyue/htmlui/HtmlUi$1$1;",
+    "Lcom/juyue/htmlui/HtmlUi$1;",
+    "Lcom/juyue/htmlui/HtmlUi$2;",
+    "Lcom/juyue/htmlui/HtmlUi;"
+  ],
+  "source_sha256": {
+    "src/com/juyue/htmlui/HtmlPageDialog.java": "7d7c41e921c88a6e163c5069435bc56ffe4f20267f70f79345ac05e3f220cb1f",
+    "src/com/juyue/htmlui/HtmlUi.java": "f5ac4e736e132f8da53c81d2c84d1ea10693e5e005ca2f98cf628e99b51b9552"
+  },
+  "manifest_unchanged": true,
+  "installed": false,
+  "device_tested": false
+}

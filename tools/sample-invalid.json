@@ -1,0 +1,19 @@
+{
+  "title": "反例：几乎踩遍所有坑",
+  "version": "2",
+  "url": "https://example.com/list/fypage",
+  "col_type": "movie_33",
+  "class_name": "电影&剧集",
+  "class_url": "movie",
+  "preRule": "js:setItem('a','b');",
+  "pages": [
+    {"name": "子页", "path": "hiker://page/sub", "rule": {"a": 1}}
+  ],
+  "find_rule": "js:",
+  "searchFind": "body&&.i;a&&Text",
+  "detail_col_type": "text_1",
+  "proxy": "http://a.com=>http://b.com=>http://c.com",
+  "ua": "pcx",
+  "firstHeader": "region",
+  "last_chapter_rule": "a&&Text;b&&Text"
+}

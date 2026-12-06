@@ -1,0 +1,165 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  invariants:
+    name: 不变量校验器自检
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 合规样例应 0 失败 0 警告
+        run: |
+          python -I tools/check_invariants.py tools/sample-valid.json
+          # 断言输出里没有 FAIL 计数
+          python -I tools/check_invariants.py tools/sample-valid.json | grep -q "失败：0"
+
+      - name: 反例应被抓出（期望非零退出）
+        run: |
+          set +e
+          python -I tools/check_invariants.py tools/sample-invalid.json
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "::error::反例样例应返回退出码 1，实际为 $code"
+            exit 1
+          fi
+          echo "反例被正确拒绝（exit=$code）"
+
+  data-consistency:
+    name: 数据表一致性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: api-registry.json 结构校验
+        run: |
+          python -I - <<'PY'
+          import json, sys
+
+          rec = json.load(open("data/api-registry.json", encoding="utf-8"))
+
+          errors = []
+          if len(rec) != 169:
+              errors.append("记录数应为 169，实际 %d" % len(rec))
+
+          names = {r["jsName"] for r in rec}
+          if len(names) != 168:
+              errors.append("不重复 JS 名应为 168，实际 %d" % len(names))
+
+          required = {"jsName", "javaName", "returnType", "params", "line"}
+          for i, r in enumerate(rec):
+              missing = required - set(r)
+              if missing:
+                  errors.append("第 %d 条缺字段: %s" % (i, missing))
+
+          # 别名冲突应只有 refresh
+          from collections import Counter
+          dup = {k: v for k, v in Counter(r["jsName"] for r in rec).items() if v > 1}
+          if dup != {"refresh": 2}:
+              errors.append("别名冲突异常: %s" % dup)
+
+          if errors:
+              for e in errors:
+                  print("::error::" + e)
+              sys.exit(1)
+          print("api-registry.json OK: %d 条 / %d 名" % (len(rec), len(names)))
+          PY
+
+      - name: 文档数字与数据文件一致
+        run: |
+          python -I - <<'PY'
+          import json, re, sys, pathlib
+
+          rec = json.load(open("data/api-registry.json", encoding="utf-8"))
+          n_api = len(rec)
+
+          errors = []
+          for p in pathlib.Path("docs").glob("*.md"):
+              txt = p.read_text(encoding="utf-8")
+              # 检查是否残留旧计数 166
+              if re.search(r"\b166\s*(个)?\s*API", txt):
+                  errors.append("%s 仍含旧计数 166 API" % p)
+              if "169" in txt and n_api != 169:
+                  pass  # 由上面 api 检查处理
+
+          if errors:
+              for e in errors:
+                  print("::error::" + e)
+              sys.exit(1)
+          print("文档计数检查通过")
+          PY
+
+  links:
+    name: 相对链接有效性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 检查 markdown 相对链接
+        run: |
+          python -I - <<'PY'
+          import os, re, sys, pathlib
+
+          broken = []
+          files = list(pathlib.Path(".").rglob("*.md"))
+
+          for f in files:
+              if "node_modules" in str(f) or ".git" in str(f):
+                  continue
+              txt = f.read_text(encoding="utf-8", errors="replace")
+              for m in re.finditer(r"\[([^\]]*)\]\(([^)]+)\)", txt):
+                  ref = m.group(2).split("#")[0].strip()
+                  if not ref or ref.startswith(("http://", "https://", "mailto:")):
+                      continue
+                  target = (f.parent / ref).resolve()
+                  if not target.exists():
+                      broken.append("%s -> %s" % (f, ref))
+
+          if broken:
+              for b in broken:
+                  print("::error::broken link: " + b)
+              sys.exit(1)
+          print("所有相对链接有效（%d 个 md 文件）" % len(files))
+          PY
+
+  no-proprietary:
+    name: 禁止提交第三方专有物
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查是否混入 APK / 反编译产物 / 第三方规则
+        run: |
+          set -e
+          bad=$(git ls-files | grep -Ei '\.(apk|aab|dex|smali|jar)$' || true)
+          if [ -n "$bad" ]; then
+              echo "::error::发现二进制/反编译文件："
+              echo "$bad"
+              exit 1
+          fi
+
+          bad=$(git ls-files | grep -E 'sources/com/example|reference-smali/' || true)
+          if [ -n "$bad" ]; then
+              echo "::error::发现反编译源码目录："
+              echo "$bad"
+              exit 1
+          fi
+
+          echo "未发现专有物，符合 NOTICE.md 约定"

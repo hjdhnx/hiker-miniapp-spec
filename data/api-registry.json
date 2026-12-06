@@ -1,0 +1,5490 @@
+[
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String decodeImg(@Parameter(\"t\") Object obj) throws Exception {",
+  "line": 293,
+  "jsName": "decodeImg",
+  "javaName": "decodeImg",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "t",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"fcbw\", returnType = ReturnType.STRING)",
+  "sig": "public String fetchCodeByWebView(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj) {",
+  "line": 298,
+  "jsName": "fcbw",
+  "javaName": "fetchCodeByWebView",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "fcbw",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"fetchViaX5\", returnType = ReturnType.STRING)",
+  "sig": "public String fetchViaX5(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj) {",
+  "line": 303,
+  "jsName": "fetchViaX5",
+  "javaName": "fetchViaX5",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "fetchViaX5",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"getFetchViaX5Error\", returnType = ReturnType.STRING)",
+  "sig": "public String getFetchViaX5Error() {",
+  "line": 327,
+  "jsName": "getFetchViaX5Error",
+  "javaName": "getFetchViaX5Error",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "getFetchViaX5Error",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"getX5PageHtml\", returnType = ReturnType.STRING)",
+  "sig": "public String getX5PageHtml() {",
+  "line": 336,
+  "jsName": "getX5PageHtml",
+  "javaName": "getX5PageHtml",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "getX5PageHtml",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String hjImgBatchLoad(@Parameter(\"u\") Object obj, @Parameter(\"r\") Object obj2) throws Exception {",
+  "line": 345,
+  "jsName": "hjImgBatchLoad",
+  "javaName": "hjImgBatchLoad",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "r",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String hjImgCacheHit(@Parameter(\"u\") Object obj) throws Exception {",
+  "line": 358,
+  "jsName": "hjImgCacheHit",
+  "javaName": "hjImgCacheHit",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String hjImgDecode(@Parameter(\"t\") Object obj) throws Exception {",
+  "line": 367,
+  "jsName": "hjImgDecode",
+  "javaName": "hjImgDecode",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "t",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String hjImgLoad(@Parameter(\"u\") Object obj, @Parameter(\"r\") Object obj2) throws Exception {",
+  "line": 372,
+  "jsName": "hjImgLoad",
+  "javaName": "hjImgLoad",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "r",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String loadImg(@Parameter(\"u\") Object obj, @Parameter(\"r\") Object obj2) throws Exception {",
+  "line": 385,
+  "jsName": "loadImg",
+  "javaName": "loadImg",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "r",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"getCode\", returnType = ReturnType.STRING)",
+  "sig": "public String getResCode(@Parameter(\"callbackKey\") Object obj) {",
+  "line": 914,
+  "jsName": "getCode",
+  "javaName": "getResCode",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "getCode",
+  "params": [
+   {
+    "js": "callbackKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   }
+  ],
+  "injects": [
+   "callbackKey"
+  ],
+  "visibleCount": 0,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getUrl(@Parameter(\"urlKey\") Object obj) {",
+  "line": 919,
+  "jsName": "getUrl",
+  "javaName": "getUrl",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "urlKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_URL"
+   }
+  ],
+  "injects": [
+   "urlKey"
+  ],
+  "visibleCount": 0,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public Object getParam(@Parameter(\"key\") Object obj, @Parameter(\"defaultValue\") Object obj2, @Parameter(\"urlKey\") Object obj3) {",
+  "line": 924,
+  "jsName": "getParam",
+  "javaName": "getParam",
+  "javaReturn": "Object",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "key",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "defaultValue",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "urlKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_URL"
+   }
+  ],
+  "injects": [
+   "urlKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getJsPlugin() {",
+  "line": 934,
+  "jsName": "getJsPlugin",
+  "javaName": "getJsPlugin",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getJsLazyPlugin() {",
+  "line": 942,
+  "jsName": "getJsLazyPlugin",
+  "javaName": "getJsLazyPlugin",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getVar(@Parameter(\"o\") Object obj, @Parameter(\"defaultVal\") Object obj2) {",
+  "line": 950,
+  "jsName": "getVar",
+  "javaName": "getVar",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "defaultVal",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getCookie(@Parameter(\"o\") Object obj) {",
+  "line": 974,
+  "jsName": "getCookie",
+  "javaName": "getCookie",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getMyVar(@Parameter(\"o\") Object obj, @Parameter(\"defaultVal\") Object obj2, @Parameter(\"ruleTitleKey\") Object obj3) {",
+  "line": 979,
+  "jsName": "getMyVar",
+  "javaName": "getMyVar",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "defaultVal",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void putMyVar(@Parameter(\"o\") Object obj, @Parameter(\"o2\") Object obj2, @Parameter(\"ruleTitleKey\") Object obj3) {",
+  "line": 989,
+  "jsName": "putMyVar",
+  "javaName": "putMyVar",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String listMyVarKeys(@Parameter(\"ruleTitleKey\") Object obj) {",
+  "line": 998,
+  "jsName": "listMyVarKeys",
+  "javaName": "listMyVarKeys",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 0,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void clearMyVar(@Parameter(\"o\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 1019,
+  "jsName": "clearMyVar",
+  "javaName": "clearMyVar",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void putVar(@Parameter(\"o\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 1039,
+  "jsName": "putVar",
+  "javaName": "putVar",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void clearVar(@Parameter(\"o\") Object obj) {",
+  "line": 1054,
+  "jsName": "clearVar",
+  "javaName": "clearVar",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void showLoading(@Parameter(\"o\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 1062,
+  "jsName": "showLoading",
+  "javaName": "showLoading",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void hideLoading() {",
+  "line": 1072,
+  "jsName": "hideLoading",
+  "javaName": "hideLoading",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void putVar2(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 1077,
+  "jsName": "putVar2",
+  "javaName": "putVar2",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String decodeStr(@Parameter(\"o1\") Object obj, @Parameter(defaultValue = \"UTF-8\", value = \"o2\") Object obj2) {",
+  "line": 1093,
+  "jsName": "decodeStr",
+  "javaName": "decodeStr",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "UTF-8",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String encodeStr(@Parameter(\"o1\") Object obj, @Parameter(defaultValue = \"UTF-8\", value = \"o2\") Object obj2) {",
+  "line": 1109,
+  "jsName": "encodeStr",
+  "javaName": "encodeStr",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "UTF-8",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String base64Decode(@Parameter(\"o1\") Object obj) {",
+  "line": 1125,
+  "jsName": "base64Decode",
+  "javaName": "base64Decode",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String base64Encode(@Parameter(\"o1\") Object obj) {",
+  "line": 1134,
+  "jsName": "base64Encode",
+  "javaName": "base64Encode",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String aesDecode(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 1143,
+  "jsName": "aesDecode",
+  "javaName": "aesDecode",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getCryptoJS() {",
+  "line": 1156,
+  "jsName": "getCryptoJS",
+  "javaName": "getCryptoJS",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String aesEncode(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 1165,
+  "jsName": "aesEncode",
+  "javaName": "aesEncode",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@com.example.hikerview.service.parser.JSEngine.JSAnnotation(returnType = com.example.hikerview.service.parser.JSEngine.ReturnType.STRING)",
+  "sig": "public java.lang.String rsaEncrypt(@com.example.hikerview.service.parser.JSEngine.Parameter(\"data\") java.lang.Object r8, @com.example.hikerview.service.parser.JSEngine.Parameter(\"key\") java.lang.Object r9, @com.example.hikerview.service.parser.JSEngine.Parameter(\"options\") java.lang.Object r10) throws java.lang.Exception {",
+  "line": 1182,
+  "jsName": "rsaEncrypt",
+  "javaName": "rsaEncrypt",
+  "javaReturn": "java.lang.String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "data",
+    "javaParam": "r8",
+    "type": "java.lang.Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "key",
+    "javaParam": "r9",
+    "type": "java.lang.Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "r10",
+    "type": "java.lang.Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@com.example.hikerview.service.parser.JSEngine.JSAnnotation(returnType = com.example.hikerview.service.parser.JSEngine.ReturnType.STRING)",
+  "sig": "public java.lang.String rsaDecrypt(@com.example.hikerview.service.parser.JSEngine.Parameter(\"encryptBase64Data\") java.lang.Object r8, @com.example.hikerview.service.parser.JSEngine.Parameter(\"key\") java.lang.Object r9, @com.example.hikerview.service.parser.JSEngine.Parameter(\"options\") java.lang.Object r10) throws java.lang.Exception {",
+  "line": 1291,
+  "jsName": "rsaDecrypt",
+  "javaName": "rsaDecrypt",
+  "javaReturn": "java.lang.String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "encryptBase64Data",
+    "javaParam": "r8",
+    "type": "java.lang.Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "key",
+    "javaParam": "r9",
+    "type": "java.lang.Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "r10",
+    "type": "java.lang.Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void refreshX5WebView(@Parameter(\"url\") Object obj) {",
+  "line": 1396,
+  "jsName": "refreshX5WebView",
+  "javaName": "refreshX5WebView",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void refreshVideoSource(@Parameter(\"url\") Object obj, @Parameter(\"headers\") Object obj2) {",
+  "line": 1401,
+  "jsName": "refreshVideoSource",
+  "javaName": "refreshVideoSource",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "headers",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void refreshX5Desc(@Parameter(\"desc\") Object obj) {",
+  "line": 1414,
+  "jsName": "refreshX5Desc",
+  "javaName": "refreshX5Desc",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "desc",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"refresh\")",
+  "sig": "public void refreshPage(@Parameter(\"scrollTop\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 1419,
+  "jsName": "refresh",
+  "javaName": "refreshPage",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "refresh",
+  "params": [
+   {
+    "js": "scrollTop",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void toast(@Parameter(\"str\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) throws Exception {",
+  "line": 1427,
+  "jsName": "toast",
+  "javaName": "toast",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "str",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void back(@Parameter(\"refreshPage\") Object obj) {",
+  "line": 1438,
+  "jsName": "back",
+  "javaName": "back",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "refreshPage",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void backToHome() {",
+  "line": 1444,
+  "jsName": "backToHome",
+  "javaName": "backToHome",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setStrResult(@Parameter(\"o\") Object obj, @Parameter(\"callbackKey\") Object obj2, @Parameter(\"ruleKey\") Object obj3) {",
+  "line": 1453,
+  "jsName": "setStrResult",
+  "javaName": "setStrResult",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "callbackKey",
+   "ruleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void log(@Parameter(\"o\") Object obj, @Parameter(\"ruleKey\") Object obj2) {",
+  "line": 1475,
+  "jsName": "log",
+  "javaName": "log",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setLastChapterResult(@Parameter(\"o\") Object obj, @Parameter(\"callbackKey\") Object obj2, @Parameter(\"ruleKey\") Object obj3) {",
+  "line": 1501,
+  "jsName": "setLastChapterResult",
+  "javaName": "setLastChapterResult",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "callbackKey",
+   "ruleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setPreResult(@Parameter(\"o\") Object obj, @Parameter(\"callbackKey\") Object obj2, @Parameter(\"ruleKey\") Object obj3, @Parameter(\"typeKey\") Object obj4) {",
+  "line": 1506,
+  "jsName": "setPreResult",
+  "javaName": "setPreResult",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   },
+   {
+    "js": "typeKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TYPE"
+   }
+  ],
+  "injects": [
+   "callbackKey",
+   "ruleKey",
+   "typeKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setResult(@Parameter(\"o\") Object obj, @Parameter(\"callbackKey\") Object obj2, @Parameter(\"ruleKey\") Object obj3, @Parameter(\"typeKey\") Object obj4) {",
+  "line": 1514,
+  "jsName": "setResult",
+  "javaName": "setResult",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   },
+   {
+    "js": "typeKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TYPE"
+   }
+  ],
+  "injects": [
+   "callbackKey",
+   "ruleKey",
+   "typeKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"listen\")",
+  "sig": "public void addListener(@Parameter(\"event\") Object obj, @Parameter(\"listener\") Object obj2, @Parameter(\"callbackKey\") Object obj3) {",
+  "line": 1525,
+  "jsName": "listen",
+  "javaName": "addListener",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "listen",
+  "params": [
+   {
+    "js": "event",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "listener",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   }
+  ],
+  "injects": [
+   "callbackKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setHomeResult(@Parameter(\"o\") Object obj, @Parameter(\"callbackKey\") Object obj2, @Parameter(\"ruleKey\") Object obj3, @Parameter(\"typeKey\") Object obj4) {",
+  "line": 1538,
+  "jsName": "setHomeResult",
+  "javaName": "setHomeResult",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   },
+   {
+    "js": "typeKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TYPE"
+   }
+  ],
+  "injects": [
+   "callbackKey",
+   "ruleKey",
+   "typeKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setSearchResult(@Parameter(\"o\") Object obj, @Parameter(\"callbackKey\") Object obj2, @Parameter(\"ruleKey\") Object obj3, @Parameter(\"typeKey\") Object obj4) {",
+  "line": 1547,
+  "jsName": "setSearchResult",
+  "javaName": "setSearchResult",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   },
+   {
+    "js": "typeKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TYPE"
+   }
+  ],
+  "injects": [
+   "callbackKey",
+   "ruleKey",
+   "typeKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void updateItem(@Parameter(\"id\") Object obj, @Parameter(\"o\") Object obj2) throws Exception {",
+  "line": 1556,
+  "jsName": "updateItem",
+  "javaName": "updateItem",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "id",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void addItemAfter(@Parameter(\"id\") Object obj, @Parameter(\"o\") Object obj2) throws Exception {",
+  "line": 1584,
+  "jsName": "addItemAfter",
+  "javaName": "addItemAfter",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "id",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void addItemBefore(@Parameter(\"id\") Object obj, @Parameter(\"o\") Object obj2) throws Exception {",
+  "line": 1589,
+  "jsName": "addItemBefore",
+  "javaName": "addItemBefore",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "id",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void deleteItem(@Parameter(\"o\") Object obj, @Parameter(\"ruleKey\") Object obj2) throws Exception {",
+  "line": 1627,
+  "jsName": "deleteItem",
+  "javaName": "deleteItem",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void deleteItemByCls(@Parameter(\"o\") Object obj) throws Exception {",
+  "line": 1658,
+  "jsName": "deleteItemByCls",
+  "javaName": "deleteItemByCls",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public Object _findItem(@Parameter(\"o\") Object obj) throws Exception {",
+  "line": 1669,
+  "jsName": "_findItem",
+  "javaName": "_findItem",
+  "javaReturn": "Object",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public Object _findItemsByCls(@Parameter(\"o\") Object obj) throws Exception {",
+  "line": 1682,
+  "jsName": "_findItemsByCls",
+  "javaName": "_findItemsByCls",
+  "javaReturn": "Object",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"error\")",
+  "sig": "public void setError(@Parameter(\"o\") Object obj, @Parameter(\"callbackKey\") Object obj2, @Parameter(\"ruleKey\") Object obj3, @Parameter(\"evalKey\") Object obj4) {",
+  "line": 1834,
+  "jsName": "error",
+  "javaName": "setError",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "error",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "callbackKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "CALLBACK_KEY"
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   },
+   {
+    "js": "evalKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "eval"
+   }
+  ],
+  "injects": [
+   "callbackKey",
+   "ruleKey",
+   "evalKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void copy(@Parameter(\"o\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 1904,
+  "jsName": "copy",
+  "javaName": "copy",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "o",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void saveImage(@Parameter(\"url\") String str, @Parameter(\"path\") Object obj) {",
+  "line": 1915,
+  "jsName": "saveImage",
+  "javaName": "saveImage",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "path",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"exist\", returnType = ReturnType.BOOL)",
+  "sig": "public String fileExist(@Parameter(\"path\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 1926,
+  "jsName": "exist",
+  "javaName": "fileExist",
+  "javaReturn": "String",
+  "returnType": "BOOL",
+  "alias": "exist",
+  "params": [
+   {
+    "js": "path",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"bf\", returnType = ReturnType.JSON)",
+  "sig": "public String batchFetch(@Parameter(\"params\") Object obj, @Parameter(\"threadNum\") Object obj2, @Parameter(\"ruleKey\") Object obj3) {",
+  "line": 1994,
+  "jsName": "bf",
+  "javaName": "batchFetch",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "bf",
+  "params": [
+   {
+    "js": "params",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "threadNum",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public synchronized Object syncExecute(@Parameter(\"task\") Object obj) {",
+  "line": 2007,
+  "jsName": "syncExecute",
+  "javaName": "syncExecute",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "task",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"be\", returnType = ReturnType.VOID)",
+  "sig": "public void batchExecute(@Parameter(\"tasks\") Object obj, @Parameter(\"listener0\") Object obj2, @Parameter(defaultInt = 0, value = \"success\") Object obj3, @Parameter(\"ruleKey\") Object obj4) throws InterruptedException {",
+  "line": 2027,
+  "jsName": "be",
+  "javaName": "batchExecute",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "be",
+  "params": [
+   {
+    "js": "tasks",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "listener0",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "success",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 0,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 3,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void confirm(@Parameter(\"ev\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 2161,
+  "jsName": "confirm",
+  "javaName": "confirm",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "ev",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void showSelectOptions(@Parameter(\"ev\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 2171,
+  "jsName": "showSelectOptions",
+  "javaName": "showSelectOptions",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "ev",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public Object request(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj, @Parameter(\"ruleKey\") Object obj2) {",
+  "line": 2241,
+  "jsName": "request",
+  "javaName": "request",
+  "javaReturn": "Object",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public Object fetchPC(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj, @Parameter(\"ruleKey\") Object obj2) {",
+  "line": 2246,
+  "jsName": "fetchPC",
+  "javaName": "fetchPC",
+  "javaReturn": "Object",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String cacheM3u8(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj, @Parameter(defaultValue = \"a\", value = \"fileName\") String str2, @Parameter(\"ruleKey\") Object obj2) {",
+  "line": 2312,
+  "jsName": "cacheM3u8",
+  "javaName": "cacheM3u8",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "fileName",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "a",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 3,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String fixM3u8(@Parameter(\"url\") String str, @Parameter(\"content\") String str2) {",
+  "line": 2321,
+  "jsName": "fixM3u8",
+  "javaName": "fixM3u8",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "content",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"bcm\", returnType = ReturnType.JSON)",
+  "sig": "public String batchCacheM3u8(@Parameter(\"params\") Object obj, @Parameter(\"ruleKey\") Object obj2) {",
+  "line": 2326,
+  "jsName": "bcm",
+  "javaName": "batchCacheM3u8",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "bcm",
+  "params": [
+   {
+    "js": "params",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public Object post(String str, Object obj, Object obj2) {",
+  "line": 2340,
+  "jsName": "post",
+  "javaName": "post",
+  "javaReturn": "Object",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "arg0",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   },
+   {
+    "js": "arg1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   },
+   {
+    "js": "arg2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public Object postRequest(String str, Object obj, Object obj2) {",
+  "line": 2345,
+  "jsName": "postRequest",
+  "javaName": "postRequest",
+  "javaReturn": "Object",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "arg0",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   },
+   {
+    "js": "arg1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   },
+   {
+    "js": "arg2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public Object postPC(String str, Object obj, Object obj2) {",
+  "line": 2350,
+  "jsName": "postPC",
+  "javaName": "postPC",
+  "javaReturn": "Object",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "arg0",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   },
+   {
+    "js": "arg1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   },
+   {
+    "js": "arg2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String buildUrl(String str, Object obj) {",
+  "line": 2355,
+  "jsName": "buildUrl",
+  "javaName": "buildUrl",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "arg0",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   },
+   {
+    "js": "arg1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public Object fetch(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj, @Parameter(\"ruleKey\") Object obj2) {",
+  "line": 2379,
+  "jsName": "fetch",
+  "javaName": "fetch",
+  "javaReturn": "Object",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void closeMe(@Parameter(\"obj\") Object obj) throws IOException {",
+  "line": 2400,
+  "jsName": "closeMe",
+  "javaName": "closeMe",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "obj",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String fetchCookie(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj, @Parameter(\"ruleKey\") Object obj2) {",
+  "line": 2411,
+  "jsName": "fetchCookie",
+  "javaName": "fetchCookie",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_RULE"
+   }
+  ],
+  "injects": [
+   "ruleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@com.example.hikerview.service.parser.JSEngine.JSAnnotation(alias = \"ewr\", returnType = com.example.hikerview.service.parser.JSEngine.ReturnType.STRING)",
+  "sig": "public java.lang.String executeWebRule(@com.example.hikerview.service.parser.JSEngine.Parameter(\"url\") java.lang.String r6, @com.example.hikerview.service.parser.JSEngine.Parameter(\"rule\") java.lang.String r7, @com.example.hikerview.service.parser.JSEngine.Parameter(\"options\") java.lang.Object r8) {",
+  "line": 2454,
+  "jsName": "ewr",
+  "javaName": "executeWebRule",
+  "javaReturn": "java.lang.String",
+  "returnType": "STRING",
+  "alias": "ewr",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "r6",
+    "type": "java.lang.String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "rule",
+    "javaParam": "r7",
+    "type": "java.lang.String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "r8",
+    "type": "java.lang.Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void writeFile(@Parameter(\"filePath\") String str, @Parameter(\"content\") String str2, @Parameter(defaultInt = 1, value = \"mode\") Object obj) {",
+  "line": 2539,
+  "jsName": "writeFile",
+  "javaName": "writeFile",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "filePath",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "content",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "mode",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 1,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void writeHexFile(@Parameter(\"filePath\") String str, @Parameter(\"content\") String str2) throws IOException {",
+  "line": 2544,
+  "jsName": "writeHexFile",
+  "javaName": "writeHexFile",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "filePath",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "content",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getPath(@Parameter(\"filePath\") String str) {",
+  "line": 2554,
+  "jsName": "getPath",
+  "javaName": "getPath",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "filePath",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void saveFile(@Parameter(\"filePath\") String str, @Parameter(\"content\") String str2, @Parameter(defaultInt = 1, value = \"mode\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 2566,
+  "jsName": "saveFile",
+  "javaName": "saveFile",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "filePath",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "content",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "mode",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 1,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 3,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String readFile(@Parameter(\"filePath\") String str, @Parameter(defaultInt = 1, value = \"mode\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 2576,
+  "jsName": "readFile",
+  "javaName": "readFile",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "filePath",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "mode",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 1,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void deleteFile(@Parameter(\"filePath\") String str, @Parameter(\"ruleTitleKey\") Object obj) {",
+  "line": 2585,
+  "jsName": "deleteFile",
+  "javaName": "deleteFile",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "filePath",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setPageTitle(@Parameter(\"title\") String str) {",
+  "line": 2676,
+  "jsName": "setPageTitle",
+  "javaName": "setPageTitle",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "title",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getPageTitle() {",
+  "line": 2681,
+  "jsName": "getPageTitle",
+  "javaName": "getPageTitle",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setPagePicUrl(@Parameter(\"title\") String str) {",
+  "line": 2686,
+  "jsName": "setPagePicUrl",
+  "javaName": "setPagePicUrl",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "title",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setLastChapterRule(@Parameter(\"rule\") String str) {",
+  "line": 2691,
+  "jsName": "setLastChapterRule",
+  "javaName": "setLastChapterRule",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "rule",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setPageParams(@Parameter(\"t\") Object obj) {",
+  "line": 2696,
+  "jsName": "setPageParams",
+  "javaName": "setPageParams",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "t",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"pdfh\", returnType = ReturnType.STRING)",
+  "sig": "public String parseDomForHtml(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 2706,
+  "jsName": "pdfh",
+  "javaName": "parseDomForHtml",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "pdfh",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"pdfa\", returnType = ReturnType.JSON)",
+  "sig": "public String parseDomForArray(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 2713,
+  "jsName": "pdfa",
+  "javaName": "parseDomForArray",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "pdfa",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"pd\", returnType = ReturnType.STRING)",
+  "sig": "public String parseDom(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2, @Parameter(\"urlKey\") Object obj3) {",
+  "line": 2723,
+  "jsName": "pd",
+  "javaName": "parseDom",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "pd",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "urlKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_URL"
+   }
+  ],
+  "injects": [
+   "urlKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String _pdfh(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 2733,
+  "jsName": "_pdfh",
+  "javaName": "_pdfh",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String _pd(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2, @Parameter(\"o3\") Object obj3) {",
+  "line": 2740,
+  "jsName": "_pd",
+  "javaName": "_pd",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o3",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String _pdfa(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 2751,
+  "jsName": "_pdfa",
+  "javaName": "_pdfa",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String _pdfl(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2, @Parameter(\"o3\") Object obj3, @Parameter(\"o4\") Object obj4, @Parameter(\"o5\") Object obj5) {",
+  "line": 2761,
+  "jsName": "_pdfl",
+  "javaName": "_pdfl",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o3",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o4",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o5",
+    "javaParam": "obj5",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 5,
+  "totalCount": 5
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String joinUrl(@Parameter(\"o1\") Object obj, @Parameter(\"o2\") Object obj2) {",
+  "line": 2774,
+  "jsName": "joinUrl",
+  "javaName": "joinUrl",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "o1",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "o2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getUaObject() {",
+  "line": 2784,
+  "jsName": "getUaObject",
+  "javaName": "getUaObject",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public String hasHomeSub(@Parameter(\"url\") Object obj) {",
+  "line": 2792,
+  "jsName": "hasHomeSub",
+  "javaName": "hasHomeSub",
+  "javaReturn": "String",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String getHomeSub() {",
+  "line": 2813,
+  "jsName": "getHomeSub",
+  "javaName": "getHomeSub",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String getPastes() {",
+  "line": 2818,
+  "jsName": "getPastes",
+  "javaName": "getPastes",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String parsePaste(@Parameter(\"url\") Object obj) {",
+  "line": 2823,
+  "jsName": "parsePaste",
+  "javaName": "parsePaste",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String sharePaste(@Parameter(\"content\") Object obj, @Parameter(\"paste\") Object obj2) {",
+  "line": 2828,
+  "jsName": "sharePaste",
+  "javaName": "sharePaste",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "content",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "paste",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String getLastRules(@Parameter(\"c\") Object obj) {",
+  "line": 2837,
+  "jsName": "getLastRules",
+  "javaName": "getLastRules",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getRuleCount() {",
+  "line": 2859,
+  "jsName": "getRuleCount",
+  "javaName": "getRuleCount",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getItem(@Parameter(\"key\") Object obj, @Parameter(\"def\") Object obj2, @Parameter(\"ruleTitleKey\") Object obj3) {",
+  "line": 2864,
+  "jsName": "getItem",
+  "javaName": "getItem",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "key",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "def",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void clearItem(@Parameter(\"key\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) {",
+  "line": 2882,
+  "jsName": "clearItem",
+  "javaName": "clearItem",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "key",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setItem(@Parameter(\"key\") Object obj, @Parameter(\"v\") Object obj2, @Parameter(\"ruleTitleKey\") Object obj3) throws Exception {",
+  "line": 2900,
+  "jsName": "setItem",
+  "javaName": "setItem",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "key",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "v",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation",
+  "sig": "public void setPublicItem(@Parameter(\"key\") Object obj, @Parameter(\"v\") Object obj2) throws Exception {",
+  "line": 2905,
+  "jsName": "setPublicItem",
+  "javaName": "setPublicItem",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "key",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "v",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getPublicItem(@Parameter(\"key\") Object obj, @Parameter(\"v\") Object obj2) throws Exception {",
+  "line": 2921,
+  "jsName": "getPublicItem",
+  "javaName": "getPublicItem",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "key",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "v",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void clearPublicItem(@Parameter(\"key\") Object obj) throws Exception {",
+  "line": 2939,
+  "jsName": "clearPublicItem",
+  "javaName": "clearPublicItem",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "key",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.Num)",
+  "sig": "public String getAppVersion() {",
+  "line": 2983,
+  "jsName": "getAppVersion",
+  "javaName": "getAppVersion",
+  "javaReturn": "String",
+  "returnType": "Num",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String getColTypes() {",
+  "line": 2994,
+  "jsName": "getColTypes",
+  "javaName": "getColTypes",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public String isLogin() {",
+  "line": 2999,
+  "jsName": "isLogin",
+  "javaName": "isLogin",
+  "javaReturn": "String",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void requireDownload(@Parameter(\"u\") String str, @Parameter(\"p\") String str2, @Parameter(\"headers\") Object obj) throws Exception {",
+  "line": 3004,
+  "jsName": "requireDownload",
+  "javaName": "requireDownload",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "p",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "headers",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void downloadFile(@Parameter(\"u\") String str, @Parameter(\"p\") String str2, @Parameter(\"headers\") Object obj) throws Exception {",
+  "line": 3012,
+  "jsName": "downloadFile",
+  "javaName": "downloadFile",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "p",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "headers",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object loadJavaClass(@Parameter(\"p\") String str, @Parameter(\"c\") String str2, @Parameter(\"so\") String str3, @Parameter(\"ruleTitleKey\") Object obj) throws Exception {",
+  "line": 3076,
+  "jsName": "loadJavaClass",
+  "javaName": "loadJavaClass",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "p",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "c",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "so",
+    "javaParam": "str3",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 3,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object findJavaClass(@Parameter(\"p\") String str, @Parameter(\"c\") String str2, @Parameter(\"so\") String str3, @Parameter(\"ruleTitleKey\") Object obj) throws Exception {",
+  "line": 3103,
+  "jsName": "findJavaClass",
+  "javaName": "findJavaClass",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "p",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "c",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "so",
+    "javaParam": "str3",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 3,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object evalPrivateJS(@Parameter(\"c\") Object obj, @Parameter(\"evalKey\") Object obj2) throws Exception {",
+  "line": 3168,
+  "jsName": "evalPrivateJS",
+  "javaName": "evalPrivateJS",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "evalKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "eval"
+   }
+  ],
+  "injects": [
+   "evalKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object hexToBytes(@Parameter(\"c\") Object obj, @Parameter(\"evalKey\") Object obj2) throws Exception {",
+  "line": 3176,
+  "jsName": "hexToBytes",
+  "javaName": "hexToBytes",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "evalKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "eval"
+   }
+  ],
+  "injects": [
+   "evalKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String hexToBase64(@Parameter(\"c\") Object obj) throws Exception {",
+  "line": 3184,
+  "jsName": "hexToBase64",
+  "javaName": "hexToBase64",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object require(@Parameter(\"c\") Object obj, @Parameter(\"options\") Object obj2, @Parameter(defaultInt = 0, value = \"v\") Object obj3, @Parameter(\"ruleTitleKey\") Object obj4, @Parameter(\"evalKey\") Object obj5) throws Exception {",
+  "line": 3193,
+  "jsName": "require",
+  "javaName": "require",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "v",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 0,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   },
+   {
+    "js": "evalKey",
+    "javaParam": "obj5",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "eval"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey",
+   "evalKey"
+  ],
+  "visibleCount": 3,
+  "totalCount": 5
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void deleteCache(@Parameter(defaultValue = \"-1\", value = \"c\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) throws Exception {",
+  "line": 3198,
+  "jsName": "deleteCache",
+  "javaName": "deleteCache",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "-1",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"rc\", returnType = ReturnType.OBJECT)",
+  "sig": "public Object requireCache(@Parameter(\"c\") Object obj, @Parameter(\"h\") Object obj2, @Parameter(\"options\") Object obj3, @Parameter(defaultInt = 0, value = \"v\") Object obj4, @Parameter(\"ruleTitleKey\") Object obj5, @Parameter(\"evalKey\") Object obj6) throws Exception {",
+  "line": 3208,
+  "jsName": "rc",
+  "javaName": "requireCache",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "rc",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "h",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "v",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 0,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj5",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   },
+   {
+    "js": "evalKey",
+    "javaParam": "obj6",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "eval"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey",
+   "evalKey"
+  ],
+  "visibleCount": 4,
+  "totalCount": 6
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"fc\", returnType = ReturnType.STRING)",
+  "sig": "public String fetchCache(@Parameter(\"c\") Object obj, @Parameter(\"h\") Object obj2, @Parameter(\"options\") Object obj3, @Parameter(defaultInt = 0, value = \"v\") Object obj4, @Parameter(\"ruleTitleKey\") Object obj5, @Parameter(\"evalKey\") Object obj6) throws Exception {",
+  "line": 3238,
+  "jsName": "fc",
+  "javaName": "fetchCache",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "fc",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "h",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "options",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "v",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 0,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj5",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   },
+   {
+    "js": "evalKey",
+    "javaParam": "obj6",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "eval"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey",
+   "evalKey"
+  ],
+  "visibleCount": 4,
+  "totalCount": 6
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getIP() {",
+  "line": 3252,
+  "jsName": "getIP",
+  "javaName": "getIP",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String md5(@Parameter(\"c\") Object obj) throws Exception {",
+  "line": 3369,
+  "jsName": "md5",
+  "javaName": "md5",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getPrivateJS(@Parameter(\"c\") Object obj) throws Exception {",
+  "line": 3374,
+  "jsName": "getPrivateJS",
+  "javaName": "getPrivateJS",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object xpath(@Parameter(\"html\") Object obj, @Parameter(\"exp\") String str, @Parameter(defaultValue = \"string\", value = \"type\") String str2) throws Exception {",
+  "line": 3379,
+  "jsName": "xpath",
+  "javaName": "xpath",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "html",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "exp",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "type",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "string",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"xpa\", returnType = ReturnType.JSON)",
+  "sig": "public String xpathArray(@Parameter(\"html\") String str, @Parameter(\"exp\") String str2) throws Exception {",
+  "line": 3400,
+  "jsName": "xpa",
+  "javaName": "xpathArray",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "xpa",
+  "params": [
+   {
+    "js": "html",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "exp",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getHome(@Parameter(\"url\") String str, @Parameter(\"urlKey\") Object obj) {",
+  "line": 3414,
+  "jsName": "getHome",
+  "javaName": "getHome",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "urlKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_URL"
+   }
+  ],
+  "injects": [
+   "urlKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object buildWebDav(@Parameter(\"url\") String str, @Parameter(\"user\") String str2, @Parameter(\"pwd\") String str3) throws Exception {",
+  "line": 3426,
+  "jsName": "buildWebDav",
+  "javaName": "buildWebDav",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "url",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "user",
+    "javaParam": "str2",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "pwd",
+    "javaParam": "str3",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void cacheCode0(@Parameter(\"code\") String str) {",
+  "line": 3439,
+  "jsName": "cacheCode0",
+  "javaName": "cacheCode0",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "code",
+    "javaParam": "str",
+    "type": "String",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getCpuAbi() {",
+  "line": 3446,
+  "jsName": "getCpuAbi",
+  "javaName": "getCpuAbi",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.Num)",
+  "sig": "public String getSearchMode() {",
+  "line": 3451,
+  "jsName": "getSearchMode",
+  "javaName": "getSearchMode",
+  "javaReturn": "String",
+  "returnType": "Num",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void setSearchMode(@Parameter(defaultInt = 0, value = \"mode\") Object obj) throws IllegalAccessException, IllegalArgumentException, InvocationTargetException {",
+  "line": 3456,
+  "jsName": "setSearchMode",
+  "javaName": "setSearchMode",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "mode",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 0,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public String searchContains(@Parameter(\"text\") Object obj, @Parameter(\"key\") Object obj2, @Parameter(\"ignoreCase\") Object obj3) {",
+  "line": 3468,
+  "jsName": "searchContains",
+  "javaName": "searchContains",
+  "javaReturn": "String",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [
+   {
+    "js": "text",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "key",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ignoreCase",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String getEpubChapters(@Parameter(\"path\") Object obj) throws Exception {",
+  "line": 3474,
+  "jsName": "getEpubChapters",
+  "javaName": "getEpubChapters",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "path",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String getEpubContent0(@Parameter(\"path\") Object obj, @Parameter(\"url\") Object obj2) throws Exception {",
+  "line": 3479,
+  "jsName": "getEpubContent0",
+  "javaName": "getEpubContent0",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "path",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "url",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.JSON)",
+  "sig": "public String getEpubMetadata(@Parameter(\"path\") Object obj) throws Exception {",
+  "line": 3485,
+  "jsName": "getEpubMetadata",
+  "javaName": "getEpubMetadata",
+  "javaReturn": "String",
+  "returnType": "JSON",
+  "alias": "",
+  "params": [
+   {
+    "js": "path",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void registerDNS(@Parameter(\"options\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) throws Exception {",
+  "line": 3494,
+  "jsName": "registerDNS",
+  "javaName": "registerDNS",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "options",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String justTestSign(@Parameter(\"appId\") Object obj, @Parameter(\"devId\") Object obj2, @Parameter(\"userId\") Object obj3) throws Exception {",
+  "line": 3516,
+  "jsName": "justTestSign",
+  "javaName": "justTestSign",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "appId",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "devId",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "userId",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void registerTask(@Parameter(\"id\") Object obj, @Parameter(defaultInt = 10000, value = \"time\") Object obj2, @Parameter(\"js\") Object obj3) throws Exception {",
+  "line": 3535,
+  "jsName": "registerTask",
+  "javaName": "registerTask",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "id",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "time",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 10000,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "js",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void unRegisterTask(@Parameter(\"id\") Object obj) throws Exception {",
+  "line": 3559,
+  "jsName": "unRegisterTask",
+  "javaName": "unRegisterTask",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "id",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String startProxyServer(@Parameter(\"js\") Object obj) throws Exception {",
+  "line": 3568,
+  "jsName": "startProxyServer",
+  "javaName": "startProxyServer",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "js",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public boolean ipping(@Parameter(\"ip\") Object obj, @Parameter(defaultInt = 3000, value = \"h\") Object obj2) throws Exception {",
+  "line": 3601,
+  "jsName": "ipping",
+  "javaName": "ipping",
+  "javaReturn": "boolean",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [
+   {
+    "js": "ip",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "h",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": 3000,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.Num)",
+  "sig": "public int getPrivacyPasswordLen() throws Exception {",
+  "line": 3621,
+  "jsName": "getPrivacyPasswordLen",
+  "javaName": "getPrivacyPasswordLen",
+  "javaReturn": "int",
+  "returnType": "Num",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public boolean checkPrivacyPassword(@Parameter(\"p\") Object obj) throws Exception {",
+  "line": 3630,
+  "jsName": "checkPrivacyPassword",
+  "javaName": "checkPrivacyPassword",
+  "javaReturn": "boolean",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [
+   {
+    "js": "p",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void addWebProxyRule(@Parameter(\"c\") Object obj) throws Exception {",
+  "line": 3667,
+  "jsName": "addWebProxyRule",
+  "javaName": "addWebProxyRule",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void removeWebProxyRule(@Parameter(\"c\") Object obj) throws Exception {",
+  "line": 3680,
+  "jsName": "removeWebProxyRule",
+  "javaName": "removeWebProxyRule",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void refreshWebProxyRule() throws Exception {",
+  "line": 3689,
+  "jsName": "refreshWebProxyRule",
+  "javaName": "refreshWebProxyRule",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public String png2Ts(@Parameter(\"c\") Object obj, @Parameter(\"headers\") Object obj2) throws Exception {",
+  "line": 3694,
+  "jsName": "png2Ts",
+  "javaName": "png2Ts",
+  "javaReturn": "String",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "headers",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void refreshVideoUrl(@Parameter(\"c\") Object obj, @Parameter(\"r\") Object obj2) throws Exception {",
+  "line": 3719,
+  "jsName": "refreshVideoUrl",
+  "javaName": "refreshVideoUrl",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "r",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(alias = \"refresh\")",
+  "sig": "public void setPageReverse(@Parameter(\"reverse\") Object obj) {",
+  "line": 3735,
+  "jsName": "refresh",
+  "javaName": "setPageReverse",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "refresh",
+  "params": [
+   {
+    "js": "reverse",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void publishRule(@Parameter(\"c\") Object obj, @Parameter(\"ruleTitleKey\") Object obj2) throws Exception {",
+  "line": 3741,
+  "jsName": "publishRule",
+  "javaName": "publishRule",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "c",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 1,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public String openAppIntent(@Parameter(\"p\") Object obj, @Parameter(\"a\") Object obj2, @Parameter(\"param\") Object obj3, @Parameter(\"ruleTitleKey\") Object obj4) throws Exception {",
+  "line": 3760,
+  "jsName": "openAppIntent",
+  "javaName": "openAppIntent",
+  "javaReturn": "String",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [
+   {
+    "js": "p",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "a",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "param",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj4",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 3,
+  "totalCount": 4
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void createQRCode(@Parameter(\"text\") Object obj, @Parameter Object obj2) {",
+  "line": 3831,
+  "jsName": "createQRCode",
+  "javaName": "createQRCode",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "text",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "arg1",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": false,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String createQRCodeToFile(@Parameter(\"text\") Object obj) {",
+  "line": 3883,
+  "jsName": "createQRCodeToFile",
+  "javaName": "createQRCodeToFile",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "text",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void startQRScanPage() {",
+  "line": 3908,
+  "jsName": "startQRScanPage",
+  "javaName": "startQRScanPage",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [],
+  "injects": [],
+  "visibleCount": 0,
+  "totalCount": 0
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String toCorrectJSONString(@Parameter(\"text\") Object obj) throws Exception {",
+  "line": 3933,
+  "jsName": "toCorrectJSONString",
+  "javaName": "toCorrectJSONString",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "text",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.OBJECT)",
+  "sig": "public Object getCurrentActivity(@Parameter(\"ruleTitleKey\") Object obj) {",
+  "line": 3949,
+  "jsName": "getCurrentActivity",
+  "javaName": "getCurrentActivity",
+  "javaReturn": "Object",
+  "returnType": "OBJECT",
+  "alias": "",
+  "params": [
+   {
+    "js": "ruleTitleKey",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_TICKET"
+   }
+  ],
+  "injects": [
+   "ruleTitleKey"
+  ],
+  "visibleCount": 0,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void shareDirectory(@Parameter(\"p\") Object obj, @Parameter(defaultValue = \"\", value = \"p2\") Object obj2) throws Exception {",
+  "line": 3966,
+  "jsName": "shareDirectory",
+  "javaName": "shareDirectory",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "p",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "p2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 2,
+  "totalCount": 2
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.Num)",
+  "sig": "public int copyFiles(@Parameter(\"p\") Object obj, @Parameter(\"p2\") Object obj2, @Parameter(\"dirKey\") Object obj3) throws Exception {",
+  "line": 4017,
+  "jsName": "copyFiles",
+  "javaName": "copyFiles",
+  "javaReturn": "int",
+  "returnType": "Num",
+  "alias": "",
+  "params": [
+   {
+    "js": "p",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "p2",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "dirKey",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": "MY_DIR"
+   }
+  ],
+  "injects": [
+   "dirKey"
+  ],
+  "visibleCount": 2,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void refreshReadData(@Parameter(\"p\") Object obj) throws Exception {",
+  "line": 4053,
+  "jsName": "refreshReadData",
+  "javaName": "refreshReadData",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "p",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+  "sig": "public String proxyClearM3u8(@Parameter(\"u\") Object obj, @Parameter(\"h\") Object obj2, @Parameter(\"r\") Object obj3) throws Exception {",
+  "line": 4061,
+  "jsName": "proxyClearM3u8",
+  "javaName": "proxyClearM3u8",
+  "javaReturn": "String",
+  "returnType": "STRING",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "h",
+    "javaParam": "obj2",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   },
+   {
+    "js": "r",
+    "javaParam": "obj3",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 3,
+  "totalCount": 3
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public String isVideoOrMusic(@Parameter(\"u\") Object obj) throws Exception {",
+  "line": 4093,
+  "jsName": "isVideoOrMusic",
+  "javaName": "isVideoOrMusic",
+  "javaReturn": "String",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.VOID)",
+  "sig": "public void initChaquopy(@Parameter(\"u\") Object obj) throws Exception {",
+  "line": 4101,
+  "jsName": "initChaquopy",
+  "javaName": "initChaquopy",
+  "javaReturn": "void",
+  "returnType": "VOID",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ },
+ {
+  "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+  "sig": "public String isShorthand(@Parameter(\"u\") Object obj) throws Exception {",
+  "line": 4124,
+  "jsName": "isShorthand",
+  "javaName": "isShorthand",
+  "javaReturn": "String",
+  "returnType": "BOOL",
+  "alias": "",
+  "params": [
+   {
+    "js": "u",
+    "javaParam": "obj",
+    "type": "Object",
+    "defaultValue": "",
+    "defaultInt": null,
+    "hasAnn": true,
+    "injected": null
+   }
+  ],
+  "injects": [],
+  "visibleCount": 1,
+  "totalCount": 1
+ }
+]

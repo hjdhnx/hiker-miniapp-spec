@@ -1,0 +1,110 @@
+{
+  "suite": "extracted actual sdkScript + csp + mime",
+  "source": "/root/rev/work/html-ui-v1/src/com/juyue/htmlui/HtmlPageDialog.java",
+  "sha256": "7d7c41e921c88a6e163c5069435bc56ffe4f20267f70f79345ac05e3f220cb1f",
+  "classification": "REAL_GENERATED_JS_IN_NODE_VM_NOT_ANDROID_WEBVIEW",
+  "counts": {
+    "pass": 23,
+    "fail": 0
+  },
+  "results": [
+    {
+      "name": "初始数据保持对象和危险字符且不执行注入",
+      "status": "PASS"
+    },
+    {
+      "name": "ready 方法真实发送消息并接收 ACK",
+      "status": "PASS"
+    },
+    {
+      "name": "自动 ready 时钟触发",
+      "status": "PASS"
+    },
+    {
+      "name": "ui.setTitle 参数和返回 Promise",
+      "status": "PASS"
+    },
+    {
+      "name": "navigation.back 消息",
+      "status": "PASS"
+    },
+    {
+      "name": "storage.set 对象真实 JSON 序列化",
+      "status": "PASS"
+    },
+    {
+      "name": "storage.get 支持对象返回",
+      "status": "PASS"
+    },
+    {
+      "name": "storage.remove",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown reply id 安全忽略",
+      "status": "PASS"
+    },
+    {
+      "name": "宿主 error 变为 Promise reject",
+      "status": "PASS"
+    },
+    {
+      "name": "15 秒无应答超时并可继续请求",
+      "status": "PASS"
+    },
+    {
+      "name": "128 pending 上限且超限不发送",
+      "status": "PASS"
+    },
+    {
+      "name": "同步回复不丢失回调",
+      "status": "PASS"
+    },
+    {
+      "name": "传输异常立刻拒绝并清理",
+      "status": "PASS"
+    },
+    {
+      "name": "循环对象不发送并拒绝",
+      "status": "PASS"
+    },
+    {
+      "name": "pagehide 拒绝未完成请求并清理计时器",
+      "status": "PASS"
+    },
+    {
+      "name": "真实 CSP 在页面脚本之前注入 SDK",
+      "status": "PASS"
+    },
+    {
+      "name": "内联脚本获得 nonce，外链脚本不改写",
+      "status": "PASS"
+    },
+    {
+      "name": "allowInline 开关只影响显式配置",
+      "status": "PASS"
+    },
+    {
+      "name": "页面用真实虚拟源加载而非 base URL 数据页",
+      "status": "PASS"
+    },
+    {
+      "name": "真实 MIME 分发（含大小写与禁止未知格式）",
+      "status": "PASS"
+    },
+    {
+      "name": "未知 native action 明确回复错误（静态，不是 Android 执行）",
+      "status": "PASS"
+    },
+    {
+      "name": "CSP 恶意输入页面不能抢先执行内联 script（文本策略）",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "传输与计时器为测试替身；不会宣称 JNI/Android WebView 可用",
+    "unknown action 仅检查真实 Java 源码分支，未执行 Android handleMessage",
+    "Uri/文件 canonical/网络重定向须真机与资源策略测试",
+    "CSP 此处执行真实生成方法但未由 Node 模拟浏览器执行 CSP"
+  ]
+}

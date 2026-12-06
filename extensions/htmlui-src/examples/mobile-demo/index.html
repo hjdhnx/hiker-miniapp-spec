@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>慢岛 · 给生活留一点空白</title>
+  <link rel="stylesheet" href="styles/app.css">
+  <script defer src="scripts/host.js"></script>
+  <script defer src="scripts/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到内容</a>
+  <div class="app">
+    <header class="header">
+      <div><p class="eyebrow">SLOW ISLAND / 慢一点也很好</p><h1>你好，欢迎来到慢岛<span class="dot">.</span></h1></div>
+      <button id="theme" class="icon-button" aria-label="切换夜间主题" aria-pressed="false">☾</button>
+    </header>
+    <div class="runtime"><span class="status-dot"></span><span id="bridge-status">纯网页模式 · 未调用宿主 SDK</span></div>
+    <main id="content">
+      <section id="view-home" class="view" aria-labelledby="home-heading">
+        <div class="banner">
+          <div class="banner-copy"><span class="pill">本周灵感 / VOL. 01</span><h2 id="home-heading">把日子过成<br>喜欢的样子</h2><p>一杯手冲，一段散步。<br>在小事里，找到自己的节奏。</p><button id="explore" class="light-button">发现今日灵感 <span>↗</span></button></div>
+          <div class="banner-art" aria-hidden="true"><span class="sun"></span><span class="hill hill-back"></span><span class="hill hill-front"></span><span class="house"></span><span class="trail"></span></div>
+        </div>
+        <div class="section-title"><div><p class="eyebrow">FIND YOUR LITTLE JOY</p><h2>今天，想做点什么？</h2></div><span class="small-tag">本地原创内容</span></div>
+        <div id="categories" class="categories" role="group" aria-label="灵感分类"></div>
+        <form id="search-form" class="search" role="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索标题、标签或一句灵感" aria-label="搜索灵感" autocomplete="off"><button type="submit">搜索</button></form>
+        <div class="list-toolbar"><h3>为你精选 <span id="result-count"></span></h3><button id="sort" class="text-button" aria-pressed="false">用时从短到长 ↕</button></div>
+        <div id="cards" class="cards" aria-live="polite"></div><p id="empty" class="empty" hidden>暂时没有匹配的灵感，换个关键词试试吧。</p>
+      </section>
+      <section id="view-saved" class="view" hidden aria-labelledby="saved-heading"><p class="eyebrow">YOUR LITTLE COLLECTION</p><h2 id="saved-heading">我的收藏</h2><p class="muted">喜欢的事，留到有空慢慢做。</p><div id="saved-cards" class="cards"></div><p id="saved-empty" class="empty">还没有收藏。在灵感详情中点一下「收藏灵感」吧。</p></section>
+      <section id="view-notes" class="view" hidden aria-labelledby="notes-heading"><p class="eyebrow">A NOTE TO YOURSELF</p><h2 id="notes-heading">写给今天的自己</h2><p class="muted">不必很特别，小小的开心也值得记录。</p><form id="note-form" class="note-panel"><label for="note">今天让你开心的一件小事</label><textarea id="note" maxlength="200" rows="5" placeholder="比如：路过的花店，送了我一枝小雏菊。" required></textarea><div class="note-footer"><span id="note-count">0 / 200</span><button class="primary-button" type="submit">收好这份心情</button></div></form><p class="privacy">仅保存在当前页面会话；不上传，也不调用未确认的 storage 接口。</p><ul id="notes" class="notes"></ul></section>
+      <section id="view-about" class="view" hidden aria-labelledby="about-heading"><div class="about-mark" aria-hidden="true">岛</div><p class="eyebrow">MADE OF HTML / CSS / JS</p><h2 id="about-heading">一座完全由网页构成的小岛</h2><p class="muted">没有外部依赖，没有站点数据。分类、筛选、收藏与手记，全部在本地运行。</p><div class="about-box"><h3>运行说明</h3><p>页面使用本地原创数据，不调用网络或播放器。已检测宿主时，可发送 ready、标题与独立的存储往返测试；手记仍仅在内存。</p><p id="sdk-detail"></p><button id="sdk-title" class="primary-button" disabled>宿主标题能力不可用</button> <button id="sdk-storage" class="primary-button" disabled>存储往返测试</button><p id="sdk-result" role="status"></p><p class="privacy">浏览器地址追加 ?preview=1 可启用明确标识的 Mock；Mock 不代表 Android 真机通过。</p></div></section>
+    </main>
+    <footer class="bottom-nav" aria-label="底部导航"><button class="nav-item active" data-view="home" aria-current="page"><span aria-hidden="true">⌂</span>发现</button><button class="nav-item" data-view="saved"><span aria-hidden="true">♡</span>收藏</button><button class="nav-item" data-view="notes"><span aria-hidden="true">✎</span>手记</button><button class="nav-item" data-view="about"><span aria-hidden="true">◌</span>关于</button></footer>
+  </div>
+  <div id="modal" class="modal" hidden><div class="scrim" data-close="true"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1"><button id="close-detail" class="close-button" aria-label="关闭详情">×</button><div id="detail-art" class="detail-art" aria-hidden="true"></div><p id="detail-meta" class="eyebrow"></p><h2 id="detail-title"></h2><p id="detail-description" class="detail-description"></p><h3>试着这样开始</h3><ol id="detail-steps"></ol><button id="save" class="primary-button full">收藏灵感</button><p class="privacy">内容为演示原创建议，无外链、无音视频调用。</p></section></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
