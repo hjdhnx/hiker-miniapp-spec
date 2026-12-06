@@ -199,7 +199,20 @@ def check_data():
     for fn, f in bs["files"].items():
         if not re.fullmatch(r"[0-9a-f]{64}", f["sha256"]):
             problem("data/builtin-scripts.json", "%s 的 sha256 不是 64 位十六进制" % fn)
+    # --- records returned by hiker:// pseudo-URLs
+    recs = load("records.json")["records"]
+    if [r["model"] for r in recs] != ["ViewHistory", "ViewCollection", "Bookmark", "DownloadRecord"]:
+        problem("data/records.json", "应恰好是 ViewHistory / ViewCollection / Bookmark / DownloadRecord 四张表")
+    for r in recs:
+        calc = [f["name"] for f in r["fields"] if f["persisted"] and not f["debugOnly"]]
+        if calc != r["releaseKeys"]:
+            problem("data/records.json", "%s 的 releaseKeys 与字段表不一致" % r["model"])
+        anchor = "hiker-" + r["url"].split("://")[1]
+        if anchor not in anchors_of(DOC_PATH["03"]):
+            problem("data/records.json", "%s 对应的 03 §2.1 行锚点 #%s 不存在" % (r["model"], anchor))
+
     n_bapi = len({a for r in rows for a in r["apis"]})
+    STATS.append("伪地址记录表 %d 张（发布版键 %s）" % (len(recs), " / ".join(str(len(r["releaseKeys"])) for r in recs)))
     STATS.append("内置脚本：$ 成员 %d 个、plugin.js 导出 %d 个、成员体依赖 %d 个 API、加载期依赖 %d 个" % (
         len(h["statics"]) + len(h["fn"]) + len(h["attrs"]), len(enames), n_bapi, len(set(h["loadTimeApiCalls"] + p["loadTimeApiCalls"] + p["loadTimeRefs"]))))
 

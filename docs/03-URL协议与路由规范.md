@@ -112,6 +112,7 @@ return str.replace("？？","?").replace("＆＆","&").replace("；；",";").rep
 | 其它 `hiker://…`（如 `hiker://empty`、`hiker://search?s=`） | `''` | 同上 |
 
 > 与上面「点击路由」是两回事：点 `hiker://home` 打开管理页，`fetch('hiker://home')` 拿到的是规则库 JSON。复刻时两边都要有。
+> 书签 / 下载记录 / 收藏 / 历史四张表的记录字段（发布版会序列化的键）在 `data/records.json`；规则对象的字段见 [`02`](./02-数据契约.md) §1。
 
 ### 2.2 能力调用（弹窗/文件/分享）
 

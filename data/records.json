@@ -1,0 +1,467 @@
+{
+ "_about": "fetch('hiker://bookmark') / hiker://download / hiker://collection / hiker://history 返回的 JSON 数组里，每条记录有哪些键。来源是 HikerRuleUtil.getRulesByHiker：JSON.toJSONString(list, JSONPreFilter.getShareFilter())，分享过滤器只排除 pageList（JSONPreFilter.java L7–13）。",
+ "source": "com.example.hikerview.model.{ViewHistory,ViewCollection,Bookmark,DownloadRecord}（core 反编译产物）；按行扫描注解与字段声明得到",
+ "releaseKeys": "发布版（BuildConfig.DEBUG = false）会序列化的键：字段没标 @Column(ignore = true)，也没标 @JSONField(serialize = BuildConfig.DEBUG)。复刻以发布版为准。debug 包还会多出 fields 里 debugOnly 为真的那些键",
+ "caveats": [
+  "键名按 fastjson 从 getter 推导，多数就是字段名；ViewCollection 的 CUrl / MITitle / MTitle 是大写开头的字段名，实际键名未在运行期实证",
+  "LitePalSupport 基类的 getId / getBaseObjId 会推导出 id、baseObjId 两个键（未实证）",
+  "boolean 字段的 getter 形如 isXxx()，fastjson 推导出的键是去掉 is 的名字；这类字段都是运行期状态，不在 releaseKeys 里"
+ ],
+ "shape": "都是 JSON 数组的文本（空表是 []）。规则对象（hiker://home / hiker://home@<标题>）不在此列：字段见 docs/02 §1",
+ "records": [
+  {
+   "model": "ViewHistory",
+   "url": "hiker://history",
+   "what": "浏览历史",
+   "sort": "`ViewHistory.compareTo`（`Collections.sort` 后）",
+   "releaseKeys": [
+    "extraData",
+    "group",
+    "lastClick",
+    "params",
+    "picUrl",
+    "ruleBaseUrl",
+    "time",
+    "title",
+    "type",
+    "url",
+    "videoUrl"
+   ],
+   "fields": [
+    {
+     "name": "extraData",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "group",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "lastClick",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "params",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "picUrl",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "ruleBaseUrl",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "selected",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "selecting",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "time",
+     "type": "Date",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "title",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "type",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "url",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "videoUrl",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    }
+   ]
+  },
+  {
+   "model": "ViewCollection",
+   "url": "hiker://collection",
+   "what": "收藏的页面",
+   "sort": "`ViewCollection.compareTo`（`Collections.sort` 后）",
+   "releaseKeys": [
+    "CUrl",
+    "MITitle",
+    "MTitle",
+    "desc",
+    "extraData",
+    "group",
+    "lastClick",
+    "params",
+    "picUrl",
+    "time",
+    "videoUrl"
+   ],
+   "fields": [
+    {
+     "name": "CUrl",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "MITitle",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "MTitle",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "desc",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "extraData",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "group",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "isUpdating",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": false
+    },
+    {
+     "name": "lastClick",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "params",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "picUrl",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "time",
+     "type": "Date",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "videoUrl",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    }
+   ]
+  },
+  {
+   "model": "Bookmark",
+   "url": "hiker://bookmark",
+   "what": "书签（含分组）",
+   "sort": "`BookmarkModel.sort`；隐私模式未解锁时剔除 `url` 以 `privacy://` 开头的",
+   "releaseKeys": [
+    "group",
+    "icon",
+    "order",
+    "parentId",
+    "title",
+    "url"
+   ],
+   "fields": [
+    {
+     "name": "childSize",
+     "type": "int",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "dir",
+     "type": "int",
+     "persisted": true,
+     "debugOnly": true
+    },
+    {
+     "name": "dirTag",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": false
+    },
+    {
+     "name": "group",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "icon",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "order",
+     "type": "int",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "parent",
+     "type": "Bookmark",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "parentId",
+     "type": "long",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "privacyModeUnlocked",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "selected",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "selecting",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "title",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "url",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    }
+   ]
+  },
+  {
+   "model": "DownloadRecord",
+   "url": "hiker://download",
+   "what": "下载记录",
+   "sort": "表序（不排序）",
+   "releaseKeys": [
+    "currentSpeed",
+    "failedReason",
+    "fileExtension",
+    "fileName",
+    "film",
+    "finishedTime",
+    "lastClearSpeedTime",
+    "order",
+    "playPos",
+    "rootPath",
+    "saveTime",
+    "size",
+    "sourcePageTitle",
+    "sourcePageUrl",
+    "status",
+    "subtitle",
+    "taskId",
+    "totalDownloaded",
+    "url",
+    "videoType"
+   ],
+   "fields": [
+    {
+     "name": "currentSpeed",
+     "type": "long",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "failedReason",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "fileExtension",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "fileName",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "film",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "finishedTime",
+     "type": "long",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "lastClearSpeedTime",
+     "type": "long",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "lastPlay",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": true
+    },
+    {
+     "name": "order",
+     "type": "int",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "playPos",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "rootPath",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "saveTime",
+     "type": "long",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "selected",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": false
+    },
+    {
+     "name": "showTime",
+     "type": "boolean",
+     "persisted": false,
+     "debugOnly": false
+    },
+    {
+     "name": "size",
+     "type": "long",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "sourcePageTitle",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "sourcePageUrl",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "status",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "subtitle",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "taskId",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "totalDownloaded",
+     "type": "long",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "url",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    },
+    {
+     "name": "videoType",
+     "type": "String",
+     "persisted": true,
+     "debugOnly": false
+    }
+   ]
+  }
+ ]
+}
