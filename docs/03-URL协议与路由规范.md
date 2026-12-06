@@ -96,6 +96,23 @@ return str.replace("？？","?").replace("＆＆","&").replace("；；",";").rep
 > ```
 > 意思是：`empty`、非 hiker、`hiker://page/`、内置图标 —— 这四类**不归 RouteBlocker 管**，必须先由其他处理器接走。复刻时若把 `hiker://page/` 交给通用路由，会造成递归。
 
+**同一批 `hiker://` 地址被 `fetch` / `request` / `post` 取数时的行为**（不发网络请求，走 `JSEngine.fetchByHiker`，L1940–1988。`HttpHelper.fetch0` 的主体未反编译，「`hiker://` 前缀才走这条分支」是由此推断的；逐条语义见 [`11`](./11-API语义详解.md#api-fetch)）：
+
+| 地址 | 得到什么 | 实现 |
+|---|---|---|
+| <a id="hiker-files"></a>`hiker://files/…`、`file://…` | 文件文本；文件不存在是 `''`。`toHex` 给十六进制；`inputStream` 给文件流 | `getFilePath` 映射后读文件 |
+| <a id="hiker-page"></a>`hiker://page/…` | 子页面规则求值结果的 JSON 串；`options` 须是规则对象或规则数组（取第 0 个）；解析异常是 `''` | `PageParser.parsePageRule` |
+| <a id="hiker-assets"></a>`hiker://assets/<名>` | APK `assets/<名>` 的文本；名字含 `..` 或为空、读取异常都是 `''` | `HikerRuleUtil.getAssetsFileByHiker` |
+| <a id="hiker-home-title"></a>`hiker://home@<标题>` | 该标题规则的 JSON（分享过滤器）。规则不存在且不是隐私规则 → 字符串 `"null"`；是隐私规则 → 只含 `title` 的空规则 | `HikerRuleUtil.getRulesByHiker` |
+| <a id="hiker-home"></a>`hiker://home` | 全部规则的 JSON 数组（排序 + 分享过滤器）；隐私模式未解锁时不含隐私规则 | 同上 |
+| <a id="hiker-bookmark"></a>`hiker://bookmark` | 全部书签的 JSON 数组；隐私模式未解锁时不含 `privacy://` 开头的 | 同上 |
+| <a id="hiker-download"></a>`hiker://download` | 全部下载记录的 JSON 数组 | 同上 |
+| <a id="hiker-collection"></a>`hiker://collection` | 浏览收藏的 JSON 数组（排序） | 同上 |
+| <a id="hiker-history"></a>`hiker://history` | 浏览历史的 JSON 数组（排序） | 同上 |
+| 其它 `hiker://…`（如 `hiker://empty`、`hiker://search?s=`） | `''` | 同上 |
+
+> 与上面「点击路由」是两回事：点 `hiker://home` 打开管理页，`fetch('hiker://home')` 拿到的是规则库 JSON。复刻时两边都要有。
+
 ### 2.2 能力调用（弹窗/文件/分享）
 
 | Scheme | 语法 | 行为 |

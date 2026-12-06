@@ -9,7 +9,17 @@ Inputs (data/)
     col-types.json        57 col_types           -> docs/04 §2
     script-assembly.json  preamble protocol      -> docs/05 §3
     injected-globals.json 27 globals + 7 keys    -> docs/05 §4, §5
+    builtin-scripts.json  Hikerurl.js / plugin.js -> docs/05 §10, §11
     api-registry.json     (counts for §5)
+
+Row anchors (stable IDs that other repos link to; tools/check_spec.py verifies them)
+    docs/00 §7   #inv-01 … #inv-17
+    docs/04 §2   #c1 … #c7, #col-<code>
+    docs/05 §3   #asm-<id 小写>
+    docs/05 §4   #var-<变量名（保留大小写，MY_RULE 与 my_rule 是两个变量）>, #obj-<作用域对象名>
+    docs/05 §5   #key-<注入键 小写>
+    docs/05 §10  #js-<$ 成员名 小写>
+    docs/05 §11  #plugin-<导出名 小写>
 
 Blocks sit between <!-- BEGIN GENERATED:<name> --> and <!-- END GENERATED:<name> -->;
 everything outside the markers is hand-written and never touched.
@@ -64,8 +74,8 @@ def render_invariants(inv):
     A("| ID | 不变量 | 违反后果 | 规格出处 |")
     A("|---|---|---|---|")
     for it in inv["invariants"]:
-        A("| `%s` | %s | %s | %s |" % (
-            it["id"], it["statement"].replace("|", "\\|"), it["violation"],
+        A("| <a id=\"%s\"></a>`%s` | %s | %s | %s |" % (
+            it["id"].lower(), it["id"], it["statement"].replace("|", "\\|"), it["violation"],
             "、".join(link(s) for s in it["evidence"]["spec"])))
     A("")
     return "\n".join(L)
@@ -87,13 +97,13 @@ def render_col_types(ct):
     A("- 「聚合」列：`row` = 相邻同类的连续项并成一行；`pair` = 恰好连续 2 个合成一张大图；`dense` = 连续 ≥4 个换更密的布局（span 不变）；见 §4。")
     A("")
     for i, cat in enumerate(ct["categories"], 1):
-        A("### 2.%d %s（%d）" % (i, cat["name"], len(cat["types"])))
+        A("### 2.%d <a id=\"c%d\"></a>%s（%d）" % (i, i, cat["name"], len(cat["types"])))
         A("")
         A("| code | itemType | 竖 | 横 | LR | 聚合 | 结构 / 说明 |")
         A("|---|---|---|---|---|---|---|")
         for t in cat["types"]:
-            A("| `%s` | %d | %d | %d | %d | %s | %s |" % (
-                t["code"], t["itemType"], t["spanPortrait"], t["spanLand"], t["leftRight"],
+            A("| <a id=\"col-%s\"></a>`%s` | %d | %d | %d | %d | %s | %s |" % (
+                t["code"], t["code"], t["itemType"], t["spanPortrait"], t["spanLand"], t["leftRight"],
                 t["grouping"], t["desc"].replace("|", "\\|")))
         A("")
     return "\n".join(L)
@@ -106,7 +116,7 @@ def render_assembly(asm):
     A("> 每个入口列出前导代码的**拼接顺序**（自上而下）与对应用户脚本；行号是 `JSEngine.java` 里拼装语句的位置。")
     A("")
     for i, e in enumerate(asm["entries"], 1):
-        A("#### 3.%d %s（`%s`，L%d）— `%s`" % (i, e["name"], e["method"], e["line"], e["id"]))
+        A("#### 3.%d <a id=\"asm-%s\"></a>%s（`%s`，L%d）— `%s`" % (i, e["id"].lower(), e["name"], e["method"], e["line"], e["id"]))
         A("")
         A("```js")
         for k, s in enumerate(e["steps"]):
@@ -150,14 +160,15 @@ def render_globals(g):
     A("| 变量 | 类型 | 注入时机 | 语义 |")
     A("|---|---|---|---|")
     for it in g["globals"]:
-        A("| `%s` | %s | %s | %s |" % (it["name"], it["type"], it["when"], it["meaning"].replace("|", "\\|")))
+        A("| <a id=\"var-%s\"></a>`%s` | %s | %s | %s |" % (
+            it["name"], it["name"], it["type"], it["when"], it["meaning"].replace("|", "\\|")))
     A("")
     A("作用域里另有几个非 `MY_` 命名的对象（`evalJS` 求值前放入，%s）：" % g["scopeObjects"]["_about"])
     A("")
     A("| 名字 | 是什么 |")
     A("|---|---|")
     for k, v in g["scopeObjects"]["objects"].items():
-        A("| `%s` | %s |" % (k, v))
+        A("| <a id=\"obj-%s\"></a>`%s` | %s |" % (k.lower().lstrip("_"), k, v))
     A("")
     A("**负清单**（不存在，别造）：%s。" % "；".join("`%s` %s" % (k, v) for k, v in g["notExisting"].items()))
     A("")
@@ -173,10 +184,77 @@ def render_inject_keys(g, reg):
     A("|---|---|---|---|")
     for k in g["hiddenInjectKeys"]:
         n = sum(1 for r in reg for p in r["params"] if p.get("hasAnn") and p["js"] == k["key"])
-        A("| `%s` | `%s` | %d | `%s` |" % (k["key"], k["target"], n, k["js"]))
+        A("| <a id=\"key-%s\"></a>`%s` | `%s` | %d | `%s` |" % (k["key"].lower(), k["key"], k["target"], n, k["js"]))
     total = sum(1 for r in reg for p in r["params"] if p.get("injected"))
     A("")
     A("合计 **%d** 处。「强制」的 5 个键无条件覆盖；`urlKey` / `dirKey` 用 `||` 兜底（调用方显式传了值就用传的）。" % total)
+    A("")
+    return "\n".join(L)
+
+
+def api_links(apis, by_java):
+    """`[name](./11…#api-<java>)` list; JS name shown too when it differs from the Java name."""
+    out = []
+    for j in apis:
+        r = by_java.get(j)
+        label = j if not r or r["jsName"] == j else "%s（JS 名 `%s`）" % (j, r["jsName"])
+        out.append("[%s](./11-API语义详解.md#api-%s)" % (label, j))
+    return "、".join(out) if out else "—"
+
+
+def lines_of(r):
+    a, b = r["lines"]
+    return "L%d" % a if a == b else "L%d–%d" % (a, b)
+
+
+def render_hikerurl(bs, by_java):
+    f, h = bs["files"]["Hikerurl.js"], bs["hikerurl"]
+    L = []
+    A = L.append
+    A("> 本表由 `tools/gen_spec_data.py` 从 `data/builtin-scripts.json` 生成，**勿手改**。")
+    A("> 指纹：%d 字节 / %d 行，sha256 `%s`。「用到的 API」是源码段里直接引用的 API（Java 名）。" % (f["bytes"], f["lines"], f["sha256"]))
+    A("")
+    A("| 成员 | 行 | 做什么 | 用到的 API |")
+    A("|---|---|---|---|")
+    for r in h["statics"]:
+        A("| 静态方法 <a id=\"js-%s\"></a>`$.%s` | %s | %s | %s |" % (
+            r["name"].lower(), r["name"], lines_of(r), r["what"].replace("|", "\\|"), api_links(r["apis"], by_java)))
+    for r in h["attrs"]:
+        A("| 静态属性 <a id=\"js-%s\"></a>`$.%s` | %s | %s | %s |" % (
+            r["name"].lower(), r["name"], lines_of(r), r["what"].replace("|", "\\|"), api_links(r["apis"], by_java)))
+    for r in h["fn"]:
+        A("| 实例方法 <a id=\"js-%s\"></a>`$().%s` | %s | %s | %s |" % (
+            r["name"].lower(), r["name"], lines_of(r), r["what"].replace("|", "\\|"), api_links(r["apis"], by_java)))
+    A("")
+    m = h["moduleSystem"]
+    A("`$require` 模块系统（%s）用到的 API：%s。" % ("L%d–%d" % tuple(m["lines"]), api_links(m["apis"], by_java)))
+    A("")
+    A("**Java 互操作点（%d 处）**：" % len(h["javaInterop"]))
+    A("")
+    A("| 行 | 原文 | 什么时候执行 |")
+    A("|---|---|---|")
+    for p in h["javaInterop"]:
+        A("| %s | %s | %s |" % (p["lines"], p["what"], p["when"]))
+    A("")
+    return "\n".join(L)
+
+
+def render_plugin(bs, by_java):
+    f, p = bs["files"]["plugin.js"], bs["plugin"]
+    cond = [r["name"] for r in p["exports"] if r.get("kind") == "条件导出"]
+    L = []
+    A = L.append
+    A("> 本表由 `tools/gen_spec_data.py` 从 `data/builtin-scripts.json` 生成，**勿手改**。")
+    A("> 指纹：`%s` 变体，%d 字节 / %d 行，sha256 `%s`。" % (f["variant"], f["bytes"], f["lines"], f["sha256"]))
+    A("> `windows.X = …` 共 **%d** 个名字：%d 个无条件导出 + %d 个条件导出（%s）。「用到的 API」是源码段里直接引用的 API（Java 名）。" % (
+        len(p["exports"]), len(p["exports"]) - len(cond), len(cond), "、".join("`%s`" % c for c in cond)))
+    A("")
+    A("| 导出 | 类型 | 行 | 说明 | 用到的 API |")
+    A("|---|---|---|---|---|")
+    for r in p["exports"]:
+        A("| <a id=\"plugin-%s\"></a>`%s` | %s | %s | %s | %s |" % (
+            r["name"].lower(), r["name"], r.get("kind", ""), lines_of(r),
+            r["what"].replace("|", "\\|"), api_links(r["apis"], by_java)))
     A("")
     return "\n".join(L)
 
@@ -193,7 +271,9 @@ def replace_block(text, name, body):
 
 def build():
     reg = json.load(io.open(os.path.join(BASE, "data", "api-registry.json"), encoding="utf-8"))
+    by_java = {r["javaName"]: r for r in reg}
     g = data("injected-globals.json")
+    bs = data("builtin-scripts.json")
     out = {}
     out[DOC00] = replace_block(io.open(DOC00, encoding="utf-8").read(), "invariants", render_invariants(data("invariants.json")))
     out[DOC04] = replace_block(io.open(DOC04, encoding="utf-8").read(), "col-types", render_col_types(data("col-types.json")))
@@ -201,6 +281,8 @@ def build():
     t = replace_block(t, "assembly", render_assembly(data("script-assembly.json")))
     t = replace_block(t, "injected-globals", render_globals(g))
     t = replace_block(t, "inject-keys", render_inject_keys(g, reg))
+    t = replace_block(t, "hikerurl-members", render_hikerurl(bs, by_java))
+    t = replace_block(t, "plugin-exports", render_plugin(bs, by_java))
     out[DOC05] = t
     return out
 

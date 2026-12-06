@@ -326,6 +326,7 @@
 - 语义：= fetch，另给 headers 补默认移动端 UA（仅当未显式给 User-Agent）
 - 返回：响应体字符串
 - 细节：
+  - 与 `fetch` 共用 `HttpHelper.fetch0`：`hiker://` 系地址同样本地处理（见 `fetch` 条目的前两条备注）
   - = fetch(url, generateRequestOptions(options, false), ruleKey)：仅当 headers 没有 User-Agent 时注入默认移动端 UA
 
 <a id="api-fetchPC"></a>
@@ -375,9 +376,11 @@
 ### `fetch`（L2379）
 
 - 签名：`fetch(url, options)`　返回类型：STRING
-- 语义：fetch(url, options)：hiker:// 系地址先走本地处理（hiker://files、hiker://page、hiker://assets），否则发 HTTP 请求并返回响应体；选项见 opts；任何异常吞成空串 ''
+- 语义：fetch(url, options)：`hiker://` 系地址全部本地处理（文件 / 子页面 / APK 资源 / 规则库与历史等，见备注），其余地址发 HTTP 请求并返回响应体；选项键见「参数对象里的键」，返回信封见「返回」；任何异常吞成空串 ''
 - 返回：响应体字符串；withHeaders / withStatusCode / onlyHeaders 为真时是 JSON 信封 {body, headers, url, statusCode, error}
 - 细节：
+  - `hiker://` 系地址不发网络请求，由 `fetchByHiker`（JSEngine.java:L1940–1988）本地处理：`hiker://files/…` 与 `file://…` 读文件（不存在得 ''；toHex 给十六进制，inputStream 给文件流）；`hiker://page/…` 把 `options` 当规则对象（或数组取第 0 个）求值子页面，返回 JSON 串；`hiker://assets/<名>` 读 APK `assets/<名>` 的文本（名字含 `..` 或为空、读取异常都得 ''）
+  - `hiker://home`、`hiker://home@<标题>`、`hiker://bookmark`、`hiker://download`、`hiker://collection`、`hiker://history` 返回规则库 / 书签 / 下载记录 / 收藏 / 历史的 JSON（`HikerRuleUtil.getRulesByHiker`，带隐私过滤）；其它 `hiker://` 地址得 ''。`HttpHelper.fetch0` 的主体未反编译，「`hiker://` 前缀才走这条分支」是由此推断的；逐地址对照表见 `03` §2.1
   - 不存在的选项键（全库检索确认）：ua、proxy、dns、chunk、cache、retry、binary、blockRules
   - UA 只能通过 headers['User-Agent'] 设置；规则的 proxy 字段是 URL 重写（旧串=>新串，按行多条），不是 HTTP 代理
   - 默认：跟随重定向；超时 10000ms；重试 0 次

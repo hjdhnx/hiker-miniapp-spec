@@ -46,7 +46,7 @@
 | `post` | `post` | arg0, arg1, arg2 | STRING | post(url, options)：options.body 非 String 时对象转表单串/JSON；强制 method=POST；移动端 UA；与 postRequest 逐字相同 | L2340 |
 | `postRequest` | `postRequest` | arg0, arg1, arg2 | STRING | 8.83 与 post 完全相同（返回响应体字符串） | L2345 |
 | `postPC` | `postPC` | arg0, arg1, arg2 | STRING | = post，但注入 PC UA | L2350 |
-| `fetch` | `fetch` | url, options | STRING | fetch(url, options)：hiker:// 系地址先走本地处理（hiker://files、hiker://page、hiker://assets），否则发 HTTP 请求并返回响应体；选项见 opts；任何异常吞成空串 '' | L2379 |
+| `fetch` | `fetch` | url, options | STRING | fetch(url, options)：`hiker://` 系地址全部本地处理（文件 / 子页面 / APK 资源 / 规则库与历史等，见备注），其余地址发 HTTP 请求并返回响应体；选项键见「参数对象里的键」，返回信封见「返回」；任何异常吞成空串 '' | L2379 |
 | `fetchCookie` | `fetchCookie` | url, options | STRING | headers 缺 Cookie 时填哨兵 #noCookie#；强制 withHeaders；返回响应头里 set-cookie 数组的 JSON 字符串；无 cookie 返回 '' | L2411 |
 | `executeWebRule` | `executeWebRule`、`ewr` | url, rule, options | STRING | (url, rule, options)：隐藏 WebView 加载 url，页面内轮询 eval(rule)（≤120 次）取非空结果；timeout 仅 1000–30000ms 生效否则 30s；超时/异常返回 '' | L2454 |
 | `getIP` | `getIP` | — | STRING | 本机局域网 IP（会话建立时刷新；可能为 '0.0.0.0'） | L3252 |

@@ -5,16 +5,19 @@
 Usage:
     python -I tools/check_spec.py            # run everything, non-zero on any problem
     python -I tools/check_spec.py --verbose  # also list what was checked
+    python -I tools/check_spec.py --assets <dir>   # + re-verify fingerprints of Hikerurl.js / plugin.js
 
 What it checks
   1  data integrity      api-registry / api-semantics / invariants / injected-globals /
-                         script-assembly / col-types agree with each other
+                         script-assembly / col-types / builtin-scripts agree with each other
   2  generated docs      gen_api_doc.py --check and gen_spec_data.py --check pass
   3  links               every relative markdown link in docs/, README.md, CONTRIBUTING.md,
                          prototypes/README.md resolves (file and anchor)
   4  section references  every "05 §7.3" style reference points at a heading that exists
-  5  index coverage      docs/README.md mentions every file in docs/, data/, tools/
-  6  stale phrases       wording that is known to be wrong must not come back
+  5  row anchors         every ID (INV-*, G*, ASM-*, col_type, injected global, inject key,
+                         built-in script member) has its anchor — other repos link to them
+  6  index coverage      docs/README.md mentions every file in docs/, data/, tools/
+  7  stale phrases       wording that is known to be wrong must not come back
 
 Why it exists: the spec is consumed by machines and by another repo's generator.
 A number drifting (185 vs 189 visible names) or a group name meaning two things
@@ -22,6 +25,7 @@ costs far more to find downstream than here.
 """
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -167,6 +171,38 @@ def check_data():
         problem("data/invariants.json", "没有一条不变量声明 col_type 缺省回落 movie_3")
     STATS.append("col_type %d 个（导出 %d），不变量 %d，注入变量 %d" % (len(flat), len(exported), len(ids), len(gnames)))
 
+    # --- builtin scripts (Hikerurl.js / plugin.js)
+    bs = load("builtin-scripts.json")
+    h, p = bs["hikerurl"], bs["plugin"]
+    if (len(h["statics"]), len(h["fn"]), len(h["attrs"])) != (8, 10, 3):
+        problem("data/builtin-scripts.json", "$ 的成员应为 8 个静态方法 / 10 个实例方法 / 3 个静态属性")
+    enames = [e["name"] for e in p["exports"]]
+    cond = [e["name"] for e in p["exports"] if e.get("kind") == "条件导出"]
+    if len(enames) != 33 or len(set(enames)) != 33 or cond != ["captcha"]:
+        problem("data/builtin-scripts.json", "plugin.js 应有 33 个不重复的导出名，其中唯一的条件导出是 captcha；实际 %d 个，条件导出 %s" % (len(enames), cond))
+    rows = h["statics"] + h["fn"] + h["attrs"] + p["exports"] + [{"name": "$require", "apis": h["moduleSystem"]["apis"]}]
+    for r in rows:
+        for a in r["apis"]:
+            if a not in by_java:
+                problem("data/builtin-scripts.json", "%s 用到的 %s 不是注册表里的 API（要用 Java 名）" % (r["name"], a))
+    for a in h["loadTimeApiCalls"] + p["loadTimeApiCalls"] + p["loadTimeRefs"]:
+        if a not in by_java:
+            problem("data/builtin-scripts.json", "加载期依赖 %s 不是注册表里的 API" % a)
+    rebound = sorted(x["name"] for x in p["rebinds"])
+    for x in rebound:
+        if x not in names and x != "requirejs":
+            problem("data/builtin-scripts.json", "改写的绑定 %s 既不是 API 名，也不是 CommonJS 的 requirejs" % x)
+    # 导出名里与 API 同名的，必须恰好就是被改写的那几个（漏一个就意味着有一处改写没记录）
+    clash = sorted(set(enames) & names)
+    if clash != sorted(x for x in rebound if x in names):
+        problem("data/builtin-scripts.json", "与 API 同名的导出 %s 与改写表 %s 对不上" % (clash, rebound))
+    for fn, f in bs["files"].items():
+        if not re.fullmatch(r"[0-9a-f]{64}", f["sha256"]):
+            problem("data/builtin-scripts.json", "%s 的 sha256 不是 64 位十六进制" % fn)
+    n_bapi = len({a for r in rows for a in r["apis"]})
+    STATS.append("内置脚本：$ 成员 %d 个、plugin.js 导出 %d 个、成员体依赖 %d 个 API、加载期依赖 %d 个" % (
+        len(h["statics"]) + len(h["fn"]) + len(h["attrs"]), len(enames), n_bapi, len(set(h["loadTimeApiCalls"] + p["loadTimeApiCalls"] + p["loadTimeRefs"]))))
+
 
 # ---------------------------------------------------------------- 2. generated
 
@@ -182,6 +218,23 @@ def check_generated():
 
 MD_FILES = [D("README.md"), D("CONTRIBUTING.md"), D("prototypes", "README.md")] + \
            [D("docs", f) for f in sorted(os.listdir(D("docs"))) if f.endswith(".md")]
+
+# ---------------------------------------------------------------- 2b. assets (optional)
+
+def check_assets(dirpath):
+    """--assets <dir>: recompute the fingerprints of Hikerurl.js / plugin.js (read as bytes only)."""
+    for name, f in load("builtin-scripts.json")["files"].items():
+        path = os.path.join(dirpath, name)
+        if not os.path.isfile(path):
+            problem("--assets", "目录里没有 %s" % name)
+            continue
+        raw = io.open(path, "rb").read()
+        if len(raw) != f["bytes"] or hashlib.sha256(raw).hexdigest() != f["sha256"]:
+            problem("--assets", "%s 与 data/builtin-scripts.json 的指纹不一致：换过文件就要重算机读事实" % name)
+    STATS.append("内置脚本指纹 2 个")
+
+
+# ---------------------------------------------------------------- 3/4. docs
 
 
 def read_lines(path):
@@ -293,6 +346,33 @@ def check_section_refs():
     STATS.append("章节引用 %d 处" % n)
 
 
+def check_anchors():
+    """Every stable ID has a row anchor: other repos link to them (docs/README.md「ID 与术语」)."""
+    want = {"00": [], "04": [], "05": []}
+    want["00"] += [it["id"].lower() for it in load("invariants.json")["invariants"]]
+    ct = load("col-types.json")
+    want["04"] += ["c%d" % i for i in range(1, len(ct["categories"]) + 1)]
+    want["04"] += ["col-%s" % t["code"] for c in ct["categories"] for t in c["types"]]
+    want["05"] += ["asm-%s" % e["id"].lower() for e in load("script-assembly.json")["entries"]]
+    g = load("injected-globals.json")
+    want["05"] += ["var-%s" % x["name"] for x in g["globals"]]
+    want["05"] += ["obj-%s" % k.lower().lstrip("_") for k in g["scopeObjects"]["objects"]]
+    want["05"] += ["key-%s" % k["key"].lower() for k in g["hiddenInjectKeys"]]
+    bs = load("builtin-scripts.json")
+    h = bs["hikerurl"]
+    want["05"] += ["js-%s" % r["name"].lower() for r in h["statics"] + h["fn"] + h["attrs"]]
+    want["05"] += ["plugin-%s" % r["name"].lower() for r in bs["plugin"]["exports"]]
+    for docnum, ids in want.items():
+        have = anchors_of(DOC_PATH[docnum])
+        miss = [i for i in ids if i not in have]
+        if miss:
+            problem("docs/%s" % os.path.basename(DOC_PATH[docnum]), "缺逐条锚点：%s" % miss[:6])
+        dup = sorted({i for i in ids if ids.count(i) > 1})
+        if dup:
+            problem("data/", "重复的 ID：%s" % dup)
+    STATS.append("逐条锚点 %d 个" % sum(len(v) for v in want.values()))
+
+
 # ---------------------------------------------------------------- 5. index
 
 def check_index():
@@ -314,13 +394,20 @@ def check_index():
 STALE = [
     (r"\b189\b\s*个\s*(JS\s*)?可见名", "可见名是 185（189 是 alias 声明数，不是可见名数）"),
     (r"\b168\b[^。\n]{0,12}185\b[^。\n]{0,20}\b184\b", "可见名算术写错"),
+    (r"导出 \*\*33 个\*\*|固定导出 33 个|plugin\.js` 的 33 个导出\*\*都存在", "33 个导出名里有 1 个是条件导出（captcha）"),
+    (r"storage0[^\n|]{0,40}hasVar", "storage0 只有 8 个 get / put / set 方法，has / clear 在 globalMap0"),
 ]
 
 
 def check_stale():
     for path in MD_FILES:
         rel = os.path.relpath(path, BASE).replace("\\", "/")
-        for ln, l in prose_lines(read_lines(path)):
+        lines = read_lines(path)
+        # 08 §11 的清单左列故意引用错误说法，不参与过时表述检查
+        skip_from = next((i for i, l in enumerate(lines, 1) if l.startswith("## 11. 常见误判清单")), None)             if os.path.basename(path).startswith("08-") else None
+        for ln, l in prose_lines(lines):
+            if skip_from and ln > skip_from and l.startswith("| "):
+                continue
             for rx, why in STALE:
                 if re.search(rx, l):
                     problem("%s:%d" % (rel, ln), "过时表述（%s）：%s" % (why, l.strip()[:60]))
@@ -329,11 +416,15 @@ def check_stale():
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--assets", help="Hikerurl.js / plugin.js 所在目录；给了就按字节重算指纹，与 data/builtin-scripts.json 对照")
     args = ap.parse_args(argv)
     check_data()
     check_generated()
+    if args.assets:
+        check_assets(args.assets)
     check_links()
     check_section_refs()
+    check_anchors()
     check_index()
     check_stale()
     if args.verbose:

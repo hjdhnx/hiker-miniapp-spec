@@ -157,6 +157,16 @@ git push -u origin fix/col-type-fallback
 
 ---
 
+### 锚点是 ID，别的仓库在用
+
+生成块里的逐条锚点是跨仓库链接的目标：移植项目用 `…/blob/main/docs/<文件>#<锚点>` 直接指到某一条 API、某一条不变量、某一个 col_type。
+完整的锚点清单在 [`docs/README.md`](docs/README.md)「ID 与术语」。所以：
+
+- **不改** Java 名、`INV-*`、`G*`、`ASM-*`、col_type 的 code、内置脚本的成员名与导出名；
+- 确有必要改时，在提交信息里写明「锚点变更」及新旧对照，让下游能跟着改；新增条目不受此限；
+- 生成块里的锚点由 `tools/gen_spec_data.py` / `tools/gen_api_doc.py` 产出，不要手改生成块；`$` 工具的成员用 `js-<成员名>`，`plugin.js` 的导出用 `plugin-<导出名>`；
+- `tools/check_spec.py` 会核对每个 ID 都有对应的锚点。
+
 ## 校对清单
 
 提交前自查：

@@ -67,7 +67,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 |---|---|
 | 查某个 API 做什么 | [`docs/11-API语义详解.md`](docs/11-API语义详解.md)（按 Java 名找，锚点 `api-<Java 名>`）或 `data/api-semantics.json` |
 | 查规则字段 / col_type / URL 协议 / 选择器语法 | [`docs/README.md`](docs/README.md) 的「怎么查」表 |
-| 知道哪些地方容易做错 | [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11「常见误判清单」（32 条） |
+| 知道哪些地方容易做错 | [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11「常见误判清单」（39 条） |
 
 文档之间用一套稳定的 ID 互相引用：架构层 `A0–A5`、兼容等级 `CL0–CL5`、不变量 `INV-01…17`、API 分组 `G01–G14`、API 用 Java 名。定义见 [`docs/README.md`](docs/README.md)「ID 与术语」。
 
@@ -194,7 +194,7 @@ python -I tools/gen_api_doc.py
 | JS API | **169** 个方法（168 个不重复 Java 名，`refresh` 别名冲突）→ **185** 个 JS 可见名，分 14 组 |
 | 注入全局变量 | 27（另有场景对象 `h5` / `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`） |
 | 隐形注入键 | 7 类，共 68 处 |
-| `$` 工具 / `plugin.js` | 8 + 10 个方法 / 33 个导出 |
+| `$` 工具 / `plugin.js` | 8 + 10 个方法 / 33 个导出名（32 个无条件 + `captcha`） |
 | URL scheme | 30+ |
 | `#tag#` 白名单 | 25 |
 | 路由分发步骤 | 13 |

@@ -1,0 +1,887 @@
+{
+  "_about": "内置脚本（assets/Hikerurl.js、assets/plugin.js）的机读事实。bytes / sha256 是逐字节实测；成员、导出、行号是从脚本源码逐项数出的；每个成员 apis 列的是它的源码段里引用到的 API（按 Java 名）。docs/05 §10–§11 的表格由 tools/gen_spec_data.py 从这里生成。",
+  "source": {
+    "app": "海阔视界 8.83",
+    "where": "core 提取包 `hiker-8.83-original-core-java/assets/`",
+    "assetsInCorePack": [
+      "Hikerurl.js",
+      "help_film_list_rules.json",
+      "help_js.json",
+      "help_rules.json",
+      "litepal.xml",
+      "plugin.js"
+    ],
+    "note": "提取包里的 plugin.js 是 8.83-safe10 变体；别的构建可能不同，换文件时必须重算本文件的每一项"
+  },
+  "files": {
+    "Hikerurl.js": {
+      "role": "`getJsPlugin()` 返回它的全文",
+      "bytes": 27355,
+      "lines": 721,
+      "sha256": "7c058e240f203d31fe1fc2d742b7bdd2e3304be1dbaec51bb0e2b604a521ec56",
+      "iife": "L6 `!(function(windows) {` … L520 `})(this);`",
+      "installs": "$"
+    },
+    "plugin.js": {
+      "role": "`getJsLazyPlugin()` 返回它的全文",
+      "bytes": 32891,
+      "lines": 893,
+      "sha256": "96b1061c7bc76893da92fc8c77c05aa91031271ae6eeaa51e2fb1e0e9b88b837",
+      "variant": "8.83-safe10",
+      "iife": "L10 `(function(windows) {` … L892 `})(this);`",
+      "beforeIife": "L4–8：`MY_RULE` 存在且 `_displayName` 已定义时，`MY_RULE._title = MY_RULE.title; MY_RULE.title = _displayName || MY_RULE.title;`"
+    }
+  },
+  "scope": {
+    "_about": "两个脚本的入参 `windows` 都是脚本顶层的 `this`，也就是本次求值的脚本作用域对象",
+    "rules": [
+      "脚本顶层的 `var` / `function` 声明是作用域对象的属性；`let` / `const` 是词法绑定。169 个 API 的包装是 `function xxx(…)` 声明，所以它们是作用域对象的属性",
+      "内置脚本通过 `windows.X = …` 改写作用域对象上的属性；用户脚本按名字调用时拿到的就是改写后的绑定",
+      "作用域对象随本次求值结束而丢弃：脚本写进作用域的名字不会泄漏到下一次求值"
+    ],
+    "portRequirement": "换了引擎复刻时，API 绑定与 `var` 型注入变量必须是「作用域对象属性」而不是求值包装函数里的词法声明，否则 plugin.js 对 API 绑定的改写会被词法声明遮蔽"
+  },
+  "hikerurl": {
+    "statics": [
+      {
+        "name": "toString",
+        "lines": [
+          239,
+          245
+        ],
+        "apis": [],
+        "what": "`$.toString()` 返回 `'$'`；`$.toString(fn, ...args)` 把函数与参数序列化成 `(函数源码)(参数…)`"
+      },
+      {
+        "name": "require",
+        "lines": [
+          246,
+          246
+        ],
+        "apis": [
+          "request",
+          "fileExist",
+          "fetchCache",
+          "writeFile",
+          "getPath",
+          "joinUrl",
+          "md5"
+        ],
+        "what": "即 `$require`（L56–236）：`require(modulePath, importParam, headers, time)`，CommonJS 风格的模块系统，解析规则见 docs/05 §10.4"
+      },
+      {
+        "name": "importRequire",
+        "lines": [
+          247,
+          264
+        ],
+        "apis": [
+          "request",
+          "fileExist",
+          "fetchCache",
+          "writeFile",
+          "getPath",
+          "joinUrl",
+          "md5"
+        ],
+        "what": "`importRequire(path, importParam, scope)`：把模块的全部导出拷到 `scope`（默认 `$.hiker`，即变成全局名）"
+      },
+      {
+        "name": "type",
+        "lines": [
+          265,
+          270
+        ],
+        "apis": [],
+        "what": "`$.type(obj)`：`null` / `undefined` / `boolean` / `number` / `string` / `function` / `array` / `date` / `regexp` / `error` / `promise`…"
+      },
+      {
+        "name": "dateFormat",
+        "lines": [
+          271,
+          288
+        ],
+        "apis": [],
+        "what": "`$.dateFormat(date, text)`：`new java.text.SimpleDateFormat(text)`，按 `text` 缓存格式器"
+      },
+      {
+        "name": "stringify",
+        "lines": [
+          289,
+          316
+        ],
+        "apis": [],
+        "what": "`$.stringify(data)`：函数取 `__toString__()`，数组 / 对象递归，其它 `JSON.stringify`"
+      },
+      {
+        "name": "log",
+        "lines": [
+          317,
+          334
+        ],
+        "apis": [
+          "log"
+        ],
+        "what": "`$.log(fmt, ...args)`：首参是字符串且参数多于一个时用 `java.lang.String.format` 格式化；否则非字符串先 `$.stringify`；返回首参"
+      },
+      {
+        "name": "extend",
+        "lines": [
+          335,
+          353
+        ],
+        "apis": [
+          "clearMyVar",
+          "putMyVar"
+        ],
+        "what": "`$.extend(obj)`：把 `obj` 的键并入 `$`（与静态名同名的置 `undefined`），并用 `putMyVar(\"$:extend\", …)` 持久化；无参调用是重置"
+      }
+    ],
+    "attrs": [
+      {
+        "name": "hiker",
+        "lines": [
+          356,
+          356
+        ],
+        "apis": [],
+        "what": "**脚本作用域对象本身**（IIFE 的入参 `windows` = 顶层 `this`）"
+      },
+      {
+        "name": "exports",
+        "lines": [
+          357,
+          357
+        ],
+        "apis": [],
+        "what": "模块加载期间临时换成该模块的 `exports`"
+      },
+      {
+        "name": "inputParam",
+        "lines": [
+          358,
+          358
+        ],
+        "apis": [],
+        "what": "模块加载期间临时换成该模块的 `importParam`"
+      }
+    ],
+    "fn": [
+      {
+        "name": "b64",
+        "lines": [
+          454,
+          458
+        ],
+        "apis": [],
+        "what": "切换「js 段包成 base64」状态（`base64Encode` 后 `eval(base64Decode(…))`），返回自身"
+      },
+      {
+        "name": "rule",
+        "lines": [
+          459,
+          461
+        ],
+        "apis": [],
+        "what": "`param1 + '@rule=' + (param2 || 'js:' + 序列化的函数调用)`"
+      },
+      {
+        "name": "lazyRule",
+        "lines": [
+          462,
+          464
+        ],
+        "apis": [],
+        "what": "`param1 + '@lazyRule=' + param2 + '.js:' + 序列化的函数调用`"
+      },
+      {
+        "name": "x5Rule",
+        "lines": [
+          465,
+          467
+        ],
+        "apis": [],
+        "what": "`'x5WebView://' + 'javascript:var input=' + JSON.stringify(param) + ';' + 函数调用`（`param` 为空串时没有前缀）"
+      },
+      {
+        "name": "input",
+        "lines": [
+          468,
+          474
+        ],
+        "apis": [],
+        "what": "`'input://' + JSON.stringify({value, hint, js})`"
+      },
+      {
+        "name": "confirm",
+        "lines": [
+          475,
+          477
+        ],
+        "apis": [
+          "confirm"
+        ],
+        "what": "`'confirm://' + param + '.js:' + 序列化的函数调用`"
+      },
+      {
+        "name": "x5Lazy",
+        "lines": [
+          478,
+          480
+        ],
+        "apis": [],
+        "what": "`'x5Rule://' + param + '@' + 函数调用`"
+      },
+      {
+        "name": "webLazy",
+        "lines": [
+          481,
+          483
+        ],
+        "apis": [],
+        "what": "`'webRule://' + param + '@' + 函数调用`"
+      },
+      {
+        "name": "select",
+        "lines": [
+          484,
+          492
+        ],
+        "apis": [],
+        "what": "`'select://' + JSON.stringify({title, selectedIndex, options, col, js})`"
+      },
+      {
+        "name": "image",
+        "lines": [
+          493,
+          507
+        ],
+        "apis": [],
+        "what": "图片地址 +（`@headers={…}`）+ `@js=$.hiker.MY_TITLE = <标题>;` + 函数调用。标题取 `$.hiker.MY_RULE ? $.hiker.MY_RULE.title : undefined`"
+      }
+    ],
+    "loadOrder": [
+      "① `Function.prototype.toString` / `__toString__` 补丁（L8–28）：源码以 `(` 开头、有名字、无原型且 API `isShorthand` 为真时补上名字",
+      "② `$require` 模块系统（L56–236）。**L57 在加载期取 `com.example.hikerview.ui.rules.service.require.RequireUtils`**，拿不到整个 `$` 都加载不了",
+      "③ `$extend = eval.call(null, getMyVar(\"$:extend\", \"({})\"))`（L361–371）。**加载期调用 API `getMyVar`**；出错则 `clearMyVar(\"$:extend\")`",
+      "④ `Object.assign($, $extend, $staticFunc, $staticAttrs)`；静态方法设为不可写、不可配置，静态属性可写（L372–384）",
+      "⑤ `$.fn` 对象字面量，`HikerUrl.prototype = $.prototype = $.fn`（L452–509）",
+      "⑥ `Object.defineProperty(windows, '$', {value, writable: true, enumerable: true, configurable: false})`（L510–515）",
+      "⑦ `goPreRule()`（L516、L406–438）：`MY_RULE.preRule` 的 `@include` 块",
+      "⑧ `typeof $.initHiker === 'function'` 则调用（L517–519）：`$.extend` 留下的用户钩子",
+      "⑨ 尾部增强补丁挂在 globalThis 上，`__qjsEnh` 防重复（L520–720）"
+    ],
+    "loadTimeApiCalls": [
+      "getMyVar",
+      "clearMyVar"
+    ],
+    "javaInterop": [
+      {
+        "lines": "57、147",
+        "what": "`com.example.hikerview.ui.rules.service.require.RequireUtils.generateRequireMap(title, modulePath, '', getPath(module.id).slice(7))`",
+        "when": "L57 加载期；L147 网络模块加载后（在 try 里）"
+      },
+      {
+        "lines": "283",
+        "what": "`new java.text.SimpleDateFormat(text)` + `.format(date)`",
+        "when": "`$.dateFormat`"
+      },
+      {
+        "lines": "321、326",
+        "what": "`new java.util.Date(p)`、`java.lang.String.format.apply(...)`",
+        "when": "`$.log`"
+      },
+      {
+        "lines": "668–675",
+        "what": "`java.lang.Class.forName(n, true, javaLoader)` / `javaLoader.loadClass(n)` / `java.lang.Class.forName(n)` 取 `com.juyue.qjs.ImgProxy` / `Crypto`",
+        "when": "加载期；类拿不到时 `__imgProxy` 原样返回 URL"
+      }
+    ],
+    "requireResolve": [
+      {
+        "prefix": "`./` 或 `../`",
+        "resolvesTo": "`hiker://files/data/<MY_RULE.title>/…`（`joinUrl('file:///files/data/' + MY_RULE.title + '/', modulePath)` 再把 `file:///` 换成 `hiker://`）"
+      },
+      {
+        "prefix": "`http://` 或 `https://`",
+        "resolvesTo": "`hiker://files/libs/<md5(url)>.js`"
+      },
+      {
+        "prefix": "不以 `hiker://`、`file://` 开头的其它",
+        "resolvesTo": "`hiker://page/<modulePath>`（把该子页面的规则当模块源码）"
+      },
+      {
+        "prefix": "其它（已是 `hiker://` 或 `file://`）",
+        "resolvesTo": "原样"
+      }
+    ],
+    "includeBlock": {
+      "where": "`MY_RULE.preRule` 以 `/*<$>` 开头且含 `<$>*/`",
+      "lines": "L406–438",
+      "syntax": [
+        "`@include start` 与 `@include end` 之间的每个非空行是一条引入",
+        "`路径 => 名字`：`$.hiker[名字] = $.require(路径)`",
+        "`路径`：`$.importRequire(路径)`，把模块的全部导出拷到 `$.hiker`（即成为全局名）"
+      ],
+      "onError": "`throw Error(\"引入预处理插件失败\\nat \" + e)`：插件加载失败，整个脚本失败"
+    },
+    "enhancePatch": {
+      "lines": "L520–720",
+      "rule": "`def(obj, name, fn)` 只在 `obj[name]` 不存在时才定义；这些方法现代引擎大多原生就有，不会覆盖原生实现",
+      "polyfills": [
+        "Array.prototype.includes/find/findIndex/flat/flatMap/at",
+        "Array.from",
+        "Object.values/fromEntries",
+        "String.prototype.padEnd/trimStart/trimEnd/at",
+        "Number.isFinite/parseFloat",
+        "Promise.allSettled/finally",
+        "globalThis.atob/btoa",
+        "globalThis.structuredClone"
+      ],
+      "imageBridge": [
+        "__imgProxy",
+        "__imgProxySpec",
+        "__imgProxyReady",
+        "__fetchBytes",
+        "__toDataUri",
+        "__crypt",
+        "__cryptReady"
+      ]
+    },
+    "moduleSystem": {
+      "lines": [
+        56,
+        236
+      ],
+      "apis": [
+        "request",
+        "fileExist",
+        "fetchCache",
+        "writeFile",
+        "getPath",
+        "joinUrl",
+        "md5"
+      ]
+    }
+  },
+  "plugin": {
+    "exports": [
+      {
+        "name": "MY_NAME",
+        "lines": [
+          11,
+          11
+        ],
+        "apis": [],
+        "what": "`'海阔视界'`。规则会拿它判断宿主",
+        "kind": "常量"
+      },
+      {
+        "name": "initConfig",
+        "lines": [
+          12,
+          25
+        ],
+        "apis": [
+          "getMyVar",
+          "putMyVar"
+        ],
+        "what": "`initConfig(obj)`：读 `getMyVar('initConfig', '{}')` 里的旧配置，用 `obj` 的键覆盖，`putMyVar` 写回并赋给 `config`；`obj` 为空或 `{}` 时只是把旧配置写回",
+        "kind": "函数"
+      },
+      {
+        "name": "config",
+        "lines": [
+          27,
+          53
+        ],
+        "apis": [
+          "getMyVar",
+          "log"
+        ],
+        "what": "getter 懒加载：`config0` 为空时从 `getMyVar('initConfig', '{}')` 读；setter 写 `config0`。落在内存变量里，不持久",
+        "kind": "访问器属性"
+      },
+      {
+        "name": "config0",
+        "lines": [
+          40,
+          40
+        ],
+        "apis": [],
+        "what": "`config` 的缓存（首次读取 `config` 时赋值）",
+        "kind": "属性"
+      },
+      {
+        "name": "console",
+        "lines": [
+          55,
+          63
+        ],
+        "apis": [
+          "log"
+        ],
+        "what": "`log` / `info` / `error` / `debug` / `warn` 都映射到 API `log`；`clear` 是空函数",
+        "kind": "对象"
+      },
+      {
+        "name": "http",
+        "lines": [
+          65,
+          163
+        ],
+        "apis": [
+          "fetch",
+          "post",
+          "request",
+          "postRequest",
+          "fetchCookie"
+        ],
+        "what": "`http.fetch / post / request / postRequest / fetchCookie(url, options)` 返回可链式对象：`.headers(h)` `.success(fn)` `.error(fn)` `.func(f)` `.start()`。回调是**同步**的：结果为空串或以 `error:` 开头走 error；是带 `url`、`headers` 的信封时 `error` 非空走 error，否则 body 形如 JSON 对象会先解析再走 success",
+        "kind": "对象"
+      },
+      {
+        "name": "window0",
+        "lines": [
+          168,
+          236
+        ],
+        "apis": [],
+        "what": "只有 `btoa` / `atob`",
+        "kind": "对象"
+      },
+      {
+        "name": "convertBase64Image",
+        "lines": [
+          239,
+          256
+        ],
+        "apis": [
+          "downloadFile",
+          "getPath"
+        ],
+        "what": "`(url, headers)`：`downloadFile` 到 `hiker://files/cache/cbi_<毫秒时间戳>.img`，返回 `file://` 路径",
+        "kind": "函数"
+      },
+      {
+        "name": "findItem",
+        "lines": [
+          259,
+          267
+        ],
+        "apis": [
+          "_findItem"
+        ],
+        "what": "包 API `_findItem`：结果里的 `extra` 是 JSON 串时解析成对象",
+        "kind": "函数"
+      },
+      {
+        "name": "findItemsByCls",
+        "lines": [
+          269,
+          281
+        ],
+        "apis": [
+          "_findItemsByCls"
+        ],
+        "what": "包 API `_findItemsByCls`：逐项解析 `extra`",
+        "kind": "函数"
+      },
+      {
+        "name": "storage0",
+        "lines": [
+          310,
+          347
+        ],
+        "apis": [
+          "getItem",
+          "setItem",
+          "getPublicItem",
+          "setPublicItem",
+          "getVar",
+          "putVar",
+          "getMyVar",
+          "putMyVar"
+        ],
+        "what": "存储类 API 的对象版，值自动 JSON 化。**只有 8 个方法**：`getItem` `setItem` `getPublicItem` `setPublicItem` `getVar` `putVar` `getMyVar` `putMyVar`",
+        "kind": "对象"
+      },
+      {
+        "name": "addListener",
+        "lines": [
+          348,
+          355
+        ],
+        "apis": [
+          "addListener"
+        ],
+        "what": "包 API `addListener`：第 2 参不是字符串时先 `$.toString(param1)`，所以可以直接传函数",
+        "kind": "改写 API 绑定"
+      },
+      {
+        "name": "confirm",
+        "lines": [
+          357,
+          366
+        ],
+        "apis": [
+          "confirm"
+        ],
+        "what": "包 API `confirm`：`param0.confirm` / `param0.cancel` 不是字符串时先 `$.toString`",
+        "kind": "改写 API 绑定"
+      },
+      {
+        "name": "cacheCode",
+        "lines": [
+          368,
+          374
+        ],
+        "apis": [
+          "cacheCode0"
+        ],
+        "what": "包 API `cacheCode0`：参数不是字符串时先 `$.toString`（`cacheCode` 本身不是 API）",
+        "kind": "函数"
+      },
+      {
+        "name": "requirejs",
+        "lines": [
+          376,
+          384
+        ],
+        "apis": [
+          "md5",
+          "fetchCache"
+        ],
+        "what": "包 CommonJS `requirejs`：参数以 `http` 开头时模块名取 `md5(url)`，并先 `fetchCache(url, -1)` 预取",
+        "kind": "改写 API 绑定"
+      },
+      {
+        "name": "require",
+        "lines": [
+          385,
+          391
+        ],
+        "apis": [
+          "require"
+        ],
+        "what": "包 API `require`：参数不含 `://` 时转给 `requirejs(param0)`",
+        "kind": "改写 API 绑定"
+      },
+      {
+        "name": "getEpubContent",
+        "lines": [
+          393,
+          402
+        ],
+        "apis": [
+          "getEpubContent0",
+          "md5",
+          "base64Encode"
+        ],
+        "what": "包 API `getEpubContent0`：去掉 `div` 标签、`<p>` 段落前加两个全角空格并接 `<br>`、图片 `src` 追加 `?pid=<md5(path)>@@<base64(c)>`（`getEpubContent` 本身不是 API）",
+        "kind": "函数"
+      },
+      {
+        "name": "findReachableIP",
+        "lines": [
+          404,
+          431
+        ],
+        "apis": [
+          "ipping",
+          "batchExecute"
+        ],
+        "what": "`(arr, timeout)`：对每个 IP 调 API `ipping`，经 API `batchExecute`（JS 名 `be`）执行，第一个成功即 `'break'`；全部失败返回 null",
+        "kind": "函数"
+      },
+      {
+        "name": "clearM3u8Ad",
+        "lines": [
+          433,
+          460
+        ],
+        "apis": [
+          "proxyClearM3u8",
+          "cacheM3u8",
+          "readFile",
+          "writeFile"
+        ],
+        "what": "`(url, options, rules)`：有 `rules` 走 API `proxyClearM3u8`；否则 `cacheM3u8` 后读索引，按 `#EXT-X-DISCONTINUITY` 换行切段，段数为 4 / 6 / 8 / 10 时丢弃第 2、4…段后重写",
+        "kind": "函数"
+      },
+      {
+        "name": "clearM3u8AdLazy",
+        "lines": [
+          461,
+          463
+        ],
+        "apis": [],
+        "what": "`$().lazyRule(...)` 包一层，点击时才执行 `clearM3u8Ad`",
+        "kind": "函数"
+      },
+      {
+        "name": "convertM3u8WithPngProxy",
+        "lines": [
+          464,
+          488
+        ],
+        "apis": [
+          "startProxyServer",
+          "base64Decode",
+          "png2Ts",
+          "base64Encode"
+        ],
+        "what": "`(c, options)`：把 m3u8 文本里非 m3u8 / key 的 http 行换成 `startProxyServer` 起的本地代理地址（回调里 `png2Ts`），302 到 `file://` 或 http",
+        "kind": "函数"
+      },
+      {
+        "name": "cacheM3u8WithPngProxy",
+        "lines": [
+          489,
+          499
+        ],
+        "apis": [
+          "cacheM3u8",
+          "readFile",
+          "writeFile"
+        ],
+        "what": "`cacheM3u8` 后对索引文件做上一条的转换",
+        "kind": "函数"
+      },
+      {
+        "name": "isPageReversed",
+        "lines": [
+          500,
+          502
+        ],
+        "apis": [],
+        "what": "返回 `MY_PARAMS['hiker_reverse']`",
+        "kind": "函数"
+      },
+      {
+        "name": "globalMap0",
+        "lines": [
+          503,
+          594
+        ],
+        "apis": [],
+        "what": "建在作用域对象 `_globalMap` 之上的 8 个方法：`getVar` `putVar` `hasVar` `clearVar` `getMyVar` `putMyVar` `hasMyVar` `clearMyVar`。`MyVar` 系键前缀是**加载时**取的 `MY_RULE.title + '@'`。`put` 不存 `undefined`；`get` 把 Java 的 String / Double / Boolean 转回 JS 原始值",
+        "kind": "对象"
+      },
+      {
+        "name": "getRule",
+        "lines": [
+          596,
+          598
+        ],
+        "apis": [],
+        "what": "返回 `JSON.stringify(MY_RULE)`",
+        "kind": "函数"
+      },
+      {
+        "name": "getReadContentData",
+        "lines": [
+          600,
+          729
+        ],
+        "apis": [
+          "executeWebRule",
+          "parseDomForHtml",
+          "parseDomForArray"
+        ],
+        "what": "`(url, options)`：用 API `executeWebRule` 跑一段 Readability 网页脚本（Readability 库取自 `hiker://files/Readability.js`），再用 `pdfh` / `pdfa` 拆段落并过滤脏词，返回 `{data, next, nextPage, title}`。`options.jsLoadingInject` 默认 true，`blockRules` 追加 `.gif .png .jpg .jpeg .svg google`",
+        "kind": "函数"
+      },
+      {
+        "name": "loadReadContentPage",
+        "lines": [
+          731,
+          842
+        ],
+        "apis": [
+          "getParam",
+          "setResult",
+          "log",
+          "refreshReadData",
+          "fetch",
+          "parseDom",
+          "executeWebRule",
+          "addItemAfter"
+        ],
+        "what": "`(url0, options)`：`setResult` 输出 `rich_text` 段落列表。`options.fromReader` 为真是阅读模式（`refreshReadData`，找不到下一页就再用 `pd` / 网页脚本兜底）；否则 while 循环 `addItemAfter` 自动追加下一页",
+        "kind": "函数"
+      },
+      {
+        "name": "isFromHistoryPage",
+        "lines": [
+          844,
+          849
+        ],
+        "apis": [],
+        "what": "`FROM_HISTORY` 未定义返回 false，否则返回它",
+        "kind": "函数"
+      },
+      {
+        "name": "captcha",
+        "lines": [
+          865,
+          873
+        ],
+        "apis": [
+          "fetch"
+        ],
+        "what": "仅当 `hiker://assets/captcha_kit.js` 取得到（长度 > 50）且求值后定义了 `captcha` 时导出",
+        "kind": "条件导出"
+      },
+      {
+        "name": "__HIKER_SAFE_BUILD__",
+        "lines": [
+          880,
+          880
+        ],
+        "apis": [],
+        "what": "`'8.83-safe10'`",
+        "kind": "常量"
+      },
+      {
+        "name": "safeApi",
+        "lines": [
+          881,
+          887
+        ],
+        "apis": [],
+        "what": "`{port: 52020, doc: 'hiker://assets/SAFE_API.md', hint: 'App启动后局域网 http://IP:52020/test 与 /ruleEdit'}`。只是描述信息；52020 的 Web 编辑服务是 App 的功能，不是规则运行所需",
+        "kind": "常量"
+      },
+      {
+        "name": "__HIKER_ENGINE__",
+        "lines": [
+          889,
+          889
+        ],
+        "apis": [],
+        "what": "`'rhino+java-power'`。规则若据此走 Java 互操作路径，在别的宿主上会失败",
+        "kind": "常量"
+      },
+      {
+        "name": "__HIKER_SAFE_BOOTSTRAPPED__",
+        "lines": [
+          890,
+          890
+        ],
+        "apis": [],
+        "what": "`true`",
+        "kind": "常量"
+      }
+    ],
+    "rebinds": [
+      {
+        "name": "addListener",
+        "original": "API addListener",
+        "change": "第 2 参不是字符串时 `$.toString(param1)`"
+      },
+      {
+        "name": "confirm",
+        "original": "API confirm",
+        "change": "`param0.confirm` / `param0.cancel` 不是字符串时 `$.toString`"
+      },
+      {
+        "name": "requirejs",
+        "original": "`initRequire` 放进作用域的 CommonJS 加载器",
+        "change": "`http` 开头 → 模块名取 `md5(url)` 并 `fetchCache(url, -1)`"
+      },
+      {
+        "name": "require",
+        "original": "API require",
+        "change": "不含 `://` → `requirejs(param0)`"
+      }
+    ],
+    "loadTimeRefs": [
+      "fetch",
+      "post",
+      "request",
+      "postRequest",
+      "fetchCookie",
+      "log"
+    ],
+    "loadTimeApiCalls": [
+      "fetch"
+    ],
+    "optionalAssets": [
+      {
+        "asset": "hiker://assets/oom_guard.js",
+        "guard": "`!windows.__OOM_GUARD_LOADED__`",
+        "then": "`eval`"
+      },
+      {
+        "asset": "hiker://assets/crypto_decrypt_kit.js",
+        "guard": "`!windows.__CRYPTO_DECRYPT_KIT__`",
+        "then": "`eval`"
+      },
+      {
+        "asset": "hiker://assets/captcha_kit.js",
+        "guard": "`!windows.captcha || typeof windows.captcha.solve !== 'function'`",
+        "then": "`eval` 后若定义了 `captcha` 则 `windows.captcha = captcha`"
+      },
+      {
+        "asset": "hiker://assets/safe_image_b64.js",
+        "guard": "`typeof safeImageDecrypt !== 'function'`",
+        "then": "`eval`"
+      }
+    ],
+    "optionalAssetsRule": "每段都在 try / catch 里；取回内容长度 ≤ 50 视为不存在、跳过。所以缺这些 asset 时插件照常加载，只是少了对应的增强",
+    "javaInterop": [
+      {
+        "lines": "241–247",
+        "what": "`java.io.File`、`new JavaImporter()` + `importPackage(Packages.com.example.hikerview.utils)`、`java.lang.System.currentTimeMillis()`",
+        "where": "convertBase64Image"
+      },
+      {
+        "lines": "530–534",
+        "what": "`instanceof java.lang.String / Double / Boolean`",
+        "where": "globalMap0 的 get0"
+      },
+      {
+        "lines": "571–593",
+        "what": "作用域对象 `_globalMap`（Java `HashMap`）的 `containsKey` / `get` / `put` / `remove`",
+        "where": "globalMap0"
+      }
+    ],
+    "quirks": [
+      "`storage0` 只有 8 个方法（没有 `hasVar` / `clearVar` / `hasMyVar` / `clearMyVar`，那 4 个在 `globalMap0`）",
+      "`cacheCode`、`getEpubContent` 不是 API：API 的 Java 名是 `cacheCode0`、`getEpubContent0`，前者是 plugin.js 加的新名字"
+    ]
+  },
+  "absentFromCorePack": [
+    {
+      "asset": "aes.js",
+      "usedBy": "API `getCryptoJS`",
+      "needed": "规则调用 `getCryptoJS()` 时返回的内容"
+    },
+    {
+      "asset": "oom_guard.js",
+      "usedBy": "plugin.js bootstrap",
+      "needed": "可选增强，缺失时自动跳过"
+    },
+    {
+      "asset": "crypto_decrypt_kit.js",
+      "usedBy": "plugin.js bootstrap",
+      "needed": "可选增强，缺失时自动跳过"
+    },
+    {
+      "asset": "captcha_kit.js",
+      "usedBy": "plugin.js bootstrap",
+      "needed": "缺失时没有 `captcha` 导出"
+    },
+    {
+      "asset": "safe_image_b64.js",
+      "usedBy": "plugin.js bootstrap",
+      "needed": "可选增强，缺失时自动跳过"
+    },
+    {
+      "asset": "SAFE_API.md",
+      "usedBy": "只是 `safeApi.doc` 里的一个路径字符串",
+      "needed": "不需要"
+    }
+  ]
+}

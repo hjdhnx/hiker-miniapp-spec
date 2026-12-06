@@ -47,7 +47,9 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | 某个别名指向谁（`fcbw`、`rc`、`refresh`…） | [`05`](./05-JS运行时与API规范.md) 附录 B | `api-registry.json` 的 `alias` |
 | 规则脚本运行时能看到哪些变量 | [`05`](./05-JS运行时与API规范.md) §4 | `data/injected-globals.json` |
 | 每种入口（首页 / 搜索 / 预处理 / 二级…）的前导代码顺序 | [`05`](./05-JS运行时与API规范.md) §3 | `data/script-assembly.json` |
-| `$` 工具、`plugin.js` 提供了什么 | [`05`](./05-JS运行时与API规范.md) §10–§11 | — |
+| `$` 工具、`plugin.js` 提供了什么 | [`05`](./05-JS运行时与API规范.md) §10–§11 | `data/builtin-scripts.json` |
+| 内置脚本改写了哪些 API、加载期依赖什么、缺哪些 asset | [`05`](./05-JS运行时与API规范.md) §11.2–§11.3 | `data/builtin-scripts.json` |
+| `fetch('hiker://…')` 这类伪地址取数时得到什么 | [`03`](./03-URL协议与路由规范.md) §2.1 的第二张表 | — |
 | 选择器怎么写、怎么求值 | [`06`](./06-解析器规范.md) §1–§2（`pdfh` 系）、§9（`_pdfh` 系） | — |
 | 某个 col_type 的跨度 / 布局 / 聚合 | [`04`](./04-渲染协议.md) §2、§4 | `data/col-types.json` |
 | 规则有哪些字段 | [`02`](./02-数据契约.md) §1 | — |
@@ -79,6 +81,27 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | col_type 类别 | `C1`–`C7` | `C4` 图标类 | [`04`](./04-渲染协议.md) §2 |
 | col_type | code | `movie_3` | 同上 |
 | 里程碑（语言无关） | `M0`–`M8` | `M4` JS 运行时 | [`08`](./08-复刻实施指南.md) §2 |
+| 注入变量 | 变量名 | `MY_URL` | [`05`](./05-JS运行时与API规范.md) §4 |
+| 隐形注入键 | `@Parameter` 的 value | `ruleKey` | [`05`](./05-JS运行时与API规范.md) §5 |
+| 内置脚本的成员 / 导出 | 名字 | `$.lazyRule`（`$` 工具）、`storage0`（`plugin.js`） | [`05`](./05-JS运行时与API规范.md) §10、§11 |
+
+**逐条锚点**（跨仓库链接直接指到某一条；`tools/check_spec.py` 核对每个 ID 都有锚点）：
+
+| 对象 | 锚点 | 所在文档 |
+|---|---|---|
+| API | `api-<Java 名>` | [`11`](./11-API语义详解.md) |
+| API 分组 | `g01` … `g14` | [`11`](./11-API语义详解.md) |
+| 不变量 | `inv-01` … `inv-17` | [`00`](./00-设计理念与总纲.md) §7 |
+| col_type 类别 / col_type | `c1` … `c7` / `col-<code>` | [`04`](./04-渲染协议.md) §2 |
+| 拼装入口 | `asm-<入口 id 小写>` | [`05`](./05-JS运行时与API规范.md) §3 |
+| 注入变量 / 作用域对象 | `var-<变量名>`（保留大小写）/ `obj-<对象名>` | [`05`](./05-JS运行时与API规范.md) §4 |
+| 隐形注入键 | `key-<键名 小写>` | [`05`](./05-JS运行时与API规范.md) §5 |
+| `$` 工具的成员 | `js-<成员名 小写>` | [`05`](./05-JS运行时与API规范.md) §10 |
+| `plugin.js` 的导出 | `plugin-<导出名 小写>` | [`05`](./05-JS运行时与API规范.md) §11 |
+| `hiker://` 取数 | `hiker-<名>`（如 `hiker-home`） | [`03`](./03-URL协议与路由规范.md) §2.1 |
+
+> 这些锚点是**稳定 ID**：移植项目用 `…/blob/main/docs/<文件>#<锚点>` 做跨仓库链接。不要改 Java 名、`INV-*`、`ASM-*`、col_type 的 code、内置脚本的成员名；
+> 确要改时在提交信息里写明「锚点变更」。约定见 [`CONTRIBUTING.md`](../CONTRIBUTING.md)「锚点是 ID，别的仓库在用」。
 
 **API 一律用 Java 名引用。** 别名（alias）是追加出来的第二个名字（`pdfh` = `parseDomForHtml`），同一个函数可能有两个名字，Java 名是唯一的那个。
 
@@ -180,7 +203,7 @@ data/                                   ← 机读数据（文档表格的来源
 | 注入全局变量 | 27 个名字（另有场景对象 `h5` / `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`） | `data/injected-globals.json` |
 | 隐形注入键 | 7 类，共 68 处 | `data/api-registry.json` |
 | `$` 工具 | 8 个静态方法 + 10 个实例方法 | [`05`](./05-JS运行时与API规范.md) §10 |
-| `plugin.js` | 33 个导出 | [`05`](./05-JS运行时与API规范.md) §11 |
+| `plugin.js` | 33 个导出名（32 个无条件 + 条件导出 `captcha`） | [`05`](./05-JS运行时与API规范.md) §11 |
 | URL scheme | 30+ | [`03`](./03-URL协议与路由规范.md) §2 |
 | `#tag#` 白名单 | 25（24 字符串 + 1 正则） | [`03`](./03-URL协议与路由规范.md) §3 |
 | 路由分发步骤 | 13（编号 1–13；0 是前置判空） | [`03`](./03-URL协议与路由规范.md) §5 |
@@ -240,6 +263,7 @@ data/                                   ← 机读数据（文档表格的来源
 | `col-types.json` | [`04`](./04-渲染协议.md) §2 | `tools/gen_spec_data.py` |
 | `script-assembly.json` | [`05`](./05-JS运行时与API规范.md) §3 | `tools/gen_spec_data.py` |
 | `injected-globals.json` | [`05`](./05-JS运行时与API规范.md) §4、§5 | `tools/gen_spec_data.py` |
+| `builtin-scripts.json` | [`05`](./05-JS运行时与API规范.md) §10、§11 的成员 / 导出表 | `tools/gen_spec_data.py` |
 
 **要修正一条 API 语义 / 一个分组 / 一条不变量**：
 
@@ -260,6 +284,9 @@ python -I tools/gen_api_doc.py
 ```
 
 改了 `api-registry.json` 之后，`check_spec.py` 会要求 `api-semantics.json` 同步（每条的行号、别名、返回类型都要对得上）。
+
+`builtin-scripts.json` 里的指纹（字节数、sha256）对应的是 core 提取包里的两个 asset；asset 不随仓库分发，要重算核对时用
+`python -I tools/check_spec.py --assets <Hikerurl.js 与 plugin.js 所在目录>`（只按字节读，不执行）。
 
 ---
 
