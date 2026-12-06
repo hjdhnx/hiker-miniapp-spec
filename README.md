@@ -67,7 +67,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 |---|---|
 | 查某个 API 做什么 | [`docs/11-API语义详解.md`](docs/11-API语义详解.md)（按 Java 名找，锚点 `api-<Java 名>`）或 `data/api-semantics.json` |
 | 查规则字段 / col_type / URL 协议 / 选择器语法 | [`docs/README.md`](docs/README.md) 的「怎么查」表 |
-| 知道哪些地方容易做错 | [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11「常见误判清单」（40 条） |
+| 知道哪些地方容易做错 | [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11「常见误判清单」（42 条） |
 
 文档之间用一套稳定的 ID 互相引用：架构层 `A0–A5`、兼容等级 `CL0–CL5`、不变量 `INV-01…17`、API 分组 `G01–G14`、API 用 Java 名。定义见 [`docs/README.md`](docs/README.md)「ID 与术语」。
 
