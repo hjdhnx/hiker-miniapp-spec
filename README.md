@@ -159,12 +159,12 @@ python -I tools/gen_api_doc.py
 
 | 指标 | 值 |
 |---|---|
-| Rule 字段 | 42（35 个可导出） |
+| Rule 字段 | 42（41 实例字段 + pageList 计算属性；**实际导出 33 个**） |
 | PageRule / Item 字段 | 7 / 7 |
 | Extra 子类 | 11 |
 | col_type | 57（+ `custom`） |
 | JS API | **169**（168 个不重复名，`refresh` 别名冲突） |
-| 注入全局变量 | 21 |
+| 注入全局变量 | 27（+ 场景注入 `MY_ACCOUNT`/`MY_PASSWORD`/`MY_PATH`） |
 | URL scheme | 30+ |
 | `#tag#` 白名单 | 25 |
 | 路由分发步骤 | 13 |

@@ -144,6 +144,9 @@ if (PageParser.isPageUrl(str3)) { toNextPage(i, str3); return; }
 ```
 
 > 解码只做**一次**，不递归。
+> **注意**：解码后是「从中断点继续」（`isPageUrl` → `fileSelect` → `dealUrlSimply`…），
+> 步骤 0-2（空判/debug/RouteBlocker 首查）**不重跑**。
+> RouteBlocker 仍可达只因 `dealUrlSimply` 内部 6.14 有一道。
 
 ---
 
@@ -363,8 +366,10 @@ clickItem(url)
 14. 方法 == POST                         → OTHER
 15. 含 haikuoshijie.cn                   → HTML
 16. 含 captcha/check_code/check-code     → OTHER
-17. 含 /api/ 或 /api?                    → ？（后续逻辑）
-18. 默认                                 → HTML
+17. 含 /api/ 或 /api?                    → OTHER（type="api"）
+18. 含 /login                            → OTHER（type="login"）
+19. isVideo(url, headers) 内容嗅探       → 命中则返回 VIDEO
+20. 默认                                 → OTHER（type=""）
 ```
 
 **videos 后缀全集**：`.mp4 .MP4 .m3u8 .M3U8 .flv .avi .3gp mpeg .wmv .mov .MOV rmvb .dat .mkv qqBFdownload mime=video%2F =video_mp4`
@@ -372,7 +377,10 @@ clickItem(url)
 **images**：`.ico .png .PNG .jpg .JPG .jpeg .JPEG .gif .GIF .webp .svg .avif`
 **htmls**：`.css .html .js .apk .exe`
 
-> **复刻要点**：这是**字符串后缀匹配**，不是 MIME 探测。顺序高度敏感（image 判定在 video 之前，所以 `.mp4.png` 会先命中 image）。
+> **复刻要点**：这是**字符串后缀匹配**，不是 MIME 探测。顺序高度敏感。
+> - `.mp4.png` 在第 5 步就被 `makeSureNotVideoRules`（`.mp4.jp` `.mp4.png` `.avif`）拦下返回 **OTHER**，根本到不了 images 循环。
+> - images 循环确实在 videos 之前（`UrlDetector.java:133-155`），但那只影响 `.png` 这类纯图片后缀。
+> - **默认分支不是 HTML**：先做 `isVideo` 内容嗅探，嗅探不出才是 `OTHER`。
 
 ---
 
@@ -483,7 +491,8 @@ detailDispatch(url, ctx) -> Action | CONTINUE:
 
 | 错误实现 | 症状 | 正确做法 |
 |---|---|---|
-| 用 `split("#")` 剥离所有 tag | 自定义 `#` 参数丢失 | 只剥离 25 个白名单 |
+| 用 `split("#")` 剥离所有 tag | 自定义 `#` 参数丢失 | 只剥离 24 字符串 + 1 正则 |
+| `base64://` 解码后从头重跑分发 | 空/`hiker://debug` 判断重复执行 | 从中断点继续（见 §2.4） |
 | 先切 `@lazyRule` 再切 `@rule` | 某些串联规则 payload 错位 | 先 `@rule` |
 | `hiker://page/x` 交给通用路由 | 无限递归 / 崩溃 | RouteBlocker 首行就排除 |
 | Base64 解码后不重新分发 | `base64://hiker://page/x` 打不开 | 解码后从头走一遍 |

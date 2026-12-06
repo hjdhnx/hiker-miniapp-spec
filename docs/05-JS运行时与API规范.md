@@ -37,7 +37,15 @@ if (isNotEmpty(alias)) {
 
 因为 `getDeclaredMethods()` 顺序未定义，最终哪个生效取决于 JVM 实现。改造包实测中 `refresh` 更接近 `setPageReverse`（切换倒序）。
 
-> **复刻建议**：把 `refresh` 实现为「刷新当前页面」（更符合直觉），同时保留 `refreshPage` 与 `setPageReverse` 两个明确名字。
+> **复刻建议（二选一，明确取向）**：
+>
+> | 取向 | `refresh` 绑定到 | 适用 |
+> |---|---|---|
+> | **兼容取向**（推荐） | `setPageReverse` | 目标是跑通存量规则；与改造包实测行为一致 |
+> | 直觉取向 | `refreshPage` | 只在新规则上使用，接受存量规则行为偏差 |
+>
+> 无论选哪个，**`refreshPage` 与 `setPageReverse` 两个明确名字都必须保留**。
+> §7.1 的「100% 兼容需绑 `setPageReverse`」是**兼容取向**下的结论，与本节不矛盾。
 
 ### 0.3 返回值类型分布（169 条实测）
 
