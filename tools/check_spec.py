@@ -482,6 +482,22 @@ def check_index():
         for ln, l in prose_lines(read_lines(path)):
             if "官方行为待核对" in l or "取数的全集" in l:
                 problem("%s:%d" % (os.path.relpath(path, BASE).replace("\\", "/"), ln), "过时表述（已按官方 dex 指令核对）：%s" % l.strip()[:60])
+    # assets 的 scope 分类：每个文件都要归类，核心清单要与 docs/12 §8.3 的表一致
+    aa = load("apk-assets.json")
+    scopes = [e.get("scope") for e in aa["entries"]]
+    if None in scopes or set(scopes) - {"core", "peripheral"}:
+        problem("data/apk-assets.json", "每个文件都要有 scope（core / peripheral）")
+    core = {e["name"] for e in aa["entries"] if e.get("scope") == "core"}
+    doc12 = io.open(D("docs", "12-宿主子系统官方核对.md"), encoding="utf-8").read()
+    sec = doc12[doc12.index("### 8.3"):]
+    listed = set(re.findall(r"^\| `([^`]+)` \| \d+ \| ", sec, re.M))
+    if core != listed:
+        problem("docs/12 §8.3", "核心 asset 清单与 data/apk-assets.json 的 scope=core 不一致：差 %s" % sorted(core ^ listed)[:6])
+    if len(core) != 13:
+        problem("data/apk-assets.json", "核心 asset 应为 13 个，实际 %d" % len(core))
+    ss = aa.get("scopeSummary", {})
+    if ss.get("core") != len(core) or ss.get("coreBytes") != sum(e["bytes"] for e in aa["entries"] if e.get("scope") == "core"):
+        problem("data/apk-assets.json", "scopeSummary 的核心个数 / 字节数与条目对不上")
     n_docs = len([f for f in os.listdir(D("docs")) if re.match(r"^\d{2}-", f)])
     for m in re.finditer(r"(\d+)\s*篇", root):
         if int(m.group(1)) != n_docs:

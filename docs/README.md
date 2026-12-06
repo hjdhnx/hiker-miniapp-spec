@@ -15,6 +15,7 @@
 | 想先看结论 | [`00-设计理念与总纲.md`](./00-设计理念与总纲.md)（一页纸结论 + 17 条不变量） |
 | 要动手写代码 | [`08-复刻实施指南.md`](./08-复刻实施指南.md) → [`04-渲染协议.md`](./04-渲染协议.md) → [`06-解析器规范.md`](./06-解析器规范.md) |
 | 要实现 JS 运行时 / 某个 API | [`05-JS运行时与API规范.md`](./05-JS运行时与API规范.md)（机制）+ [`11-API语义详解.md`](./11-API语义详解.md)（逐条语义） |
+| 哪些是小程序核心、哪些是海阔 App 的周边功能；`assets/` 里哪些文件要内置 | [`12`](./12-宿主子系统官方核对.md#hs-scope) §7–§8 |
 | API 背后的宿主行为：`fetch` 的客户端、DoH、局域网服务、广告拦截、两包逐方法对照 | [`12-宿主子系统官方核对.md`](./12-宿主子系统官方核对.md)，锚点 `hs-http` `hs-doh` `hs-lan` `hs-adblock` `hs-x5` `hs-misc` `hs-port` | `data/modified-apk.json` → `strictDiff` |
 | 要理解数据结构 | [`02-数据契约.md`](./02-数据契约.md)（含 TypeScript / Rust 现成定义） |
 | 要做 UI | [`prototypes/wireframe.html`](../prototypes/wireframe.html)（浏览器直接打开，可交互） |
