@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  PYTHONIOENCODING: utf-8
+
 jobs:
   invariants:
     name: 不变量校验器自检
@@ -115,28 +118,30 @@ jobs:
       - name: 检查 markdown 相对链接
         run: |
           python -I - <<'PY'
-          import os, re, sys, pathlib
+          import re, subprocess, sys, pathlib
+
+          # 只检查 git 跟踪的 md（避免扫描本地未入库素材）
+          tracked = [t for t in subprocess.run(
+              ["git", "ls-files", "*.md"],
+              capture_output=True, text=True, encoding="utf-8"
+          ).stdout.split("\n") if t.strip()]
 
           broken = []
-          files = list(pathlib.Path(".").rglob("*.md"))
-
-          for f in files:
-              if "node_modules" in str(f) or ".git" in str(f):
-                  continue
+          for t in tracked:
+              f = pathlib.Path(t)
               txt = f.read_text(encoding="utf-8", errors="replace")
               for m in re.finditer(r"\[([^\]]*)\]\(([^)]+)\)", txt):
                   ref = m.group(2).split("#")[0].strip()
                   if not ref or ref.startswith(("http://", "https://", "mailto:")):
                       continue
-                  target = (f.parent / ref).resolve()
-                  if not target.exists():
-                      broken.append("%s -> %s" % (f, ref))
+                  if not (f.parent / ref).resolve().exists():
+                      broken.append("%s -> %s" % (t, ref))
 
           if broken:
               for b in broken:
                   print("::error::broken link: " + b)
               sys.exit(1)
-          print("所有相对链接有效（%d 个 md 文件）" % len(files))
+          print("所有相对链接有效（%d 个 md）" % len(tracked))
           PY
 
   no-proprietary:

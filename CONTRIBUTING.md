@@ -170,6 +170,48 @@ git push -u origin fix/col-type-fallback
 
 ---
 
+## 本地复现 CI
+
+GitHub Actions 需要可用的计费额度。若 Actions 不可用，可本地逐条跑：
+
+```bash
+# job 1: 不变量
+python -I tools/check_invariants.py tools/sample-valid.json   # 期望 exit 0
+python -I tools/check_invariants.py tools/sample-invalid.json # 期望 exit 1
+
+# job 2: 数据一致性
+python -I -c "
+import json
+r=json.load(open('data/api-registry.json',encoding='utf-8'))
+assert len(r)==169 and len({x['jsName'] for x in r})==168
+print('OK')
+"
+
+# job 3: 相对链接（只查 git 跟踪的 md）
+git config core.quotepath false
+python -I - <<'PY'
+import re,subprocess,pathlib,sys
+tracked=[t for t in subprocess.run(['git','ls-files','*.md'],capture_output=True,
+         text=True,encoding='utf-8').stdout.split('
+') if t.strip()]
+bad=[]
+for t in tracked:
+    f=pathlib.Path(t)
+    for m in re.finditer(r'\[([^\]]*)\]\(([^)]+)\)', f.read_text(encoding='utf-8',errors='replace')):
+        ref=m.group(2).split('#')[0].strip()
+        if ref and not ref.startswith(('http://','https://','mailto:')) and not (f.parent/ref).resolve().exists():
+            bad.append('%s -> %s'%(t,ref))
+print('BROKEN:', bad if bad else 'none'); sys.exit(1 if bad else 0)
+PY
+
+# job 4: 专有物
+git ls-files | grep -Ei '\.(apk|aab|dex|smali|jar)$' && echo "FAIL" || echo "OK"
+```
+
+> Windows 下若遇到 `UnicodeEncodeError`，先 `set PYTHONIOENCODING=utf-8`。
+
+---
+
 ## 行为准则
 
 - 对事不对人。指出错误时聚焦证据，不评价作者。
