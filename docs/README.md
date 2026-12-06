@@ -50,7 +50,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | `$` 工具、`plugin.js` 提供了什么 | [`05`](./05-JS运行时与API规范.md) §10–§11 | `data/builtin-scripts.json` |
 | 内置脚本改写了哪些 API、加载期依赖什么 | [`05`](./05-JS运行时与API规范.md) §11.2–§11.3 | `data/builtin-scripts.json` |
 | 某条 API 是不是官方 APK 里的；core 提取包与原版的差异 | [`05`](./05-JS运行时与API规范.md) §0.4 | `data/official-apk.json` |
-| 改造包（Safe 8.83）比官方多了什么：API、内置脚本、asset、被改过的方法、新增的类 | [`05`](./05-JS运行时与API规范.md) §0.5 | `data/modified-apk.json` |
+| 改造包（Safe 8.83）比官方多了什么：API、内置脚本、asset、被改过的方法、新增的类 | [`05`](./05-JS运行时与API规范.md) §0.5 | `data/modified-apk.json`、`data/modified-only-apis.json`（10 个 API 的语义） |
 | 官方 APK 的 `assets/` 里有哪些文件、各多大 | — | `data/apk-assets.json`（`hiker://assets/` 取数的全集） |
 | 条目地址 `download://`、长按菜单的「下载资源 / 批量下载」、下载记录页 | [`03`](./03-URL协议与路由规范.md) §10 | `data/records.json`（DownloadRecord） |
 | `fetch('hiker://…')` 这类伪地址取数时得到什么 | [`03`](./03-URL协议与路由规范.md) §2.1 的第二张表 | `data/records.json`（书签 / 下载 / 收藏 / 历史的字段） |
@@ -134,13 +134,13 @@ docs/                                   ← 你在这里（核心规格）
 ├── 02-数据契约.md                       Rule(42) / PageRule(7) / Item(7) / Extra(11) / 数据库 / 文件系统
 ├── 03-URL协议与路由规范.md              scheme 全集 · 修饰符 · 13 步分发 · 25 tag 白名单
 ├── 04-渲染协议.md                       57 col_type 精确跨度 · 60 栅格 · 相邻聚合 · 跨平台映射
-├── 05-JS运行时与API规范.md              脚本拼装协议 · 注入变量 · 隐形参数 · 169 API 全表 · $ / plugin.js
+├── 05-JS运行时与API规范.md              脚本拼装协议 · 注入变量 · 隐形参数 · 159 API 全表 · $ / plugin.js
 ├── 06-解析器规范.md                     选择器形式文法 · 求值伪代码 · fypage 算式 · 两套选择器实现
 ├── 07-分发与打包格式.md                 口令 v1/v2 · rule:// · .hiker · zip 包 · 订阅 · 合集
 ├── 08-复刻实施指南.md                   选型矩阵 · M0–M8 里程碑 · 陷阱 · 常见误判清单
 ├── 09-扩展运行时.md                     Java 小程序(未启用) · HTML UI · Web 编辑 API
 ├── 10-可复刻性自检.md                   完备性检验 · 机器校验 · 成熟度模型 · 审查清单
-└── 11-API语义详解.md                    169 个 API 逐条语义（生成物，勿手改）
+└── 11-API语义详解.md                    159 个 API 逐条语义（生成物，勿手改）
 
 prototypes/
 ├── README.md                           15 张原型图（Mermaid + ASCII）
@@ -157,8 +157,9 @@ tools/                                  ← 全部是纯 Python，无第三方�
 └── sample-valid.json / sample-invalid.json   正反例
 
 data/                                   ← 机读数据（文档表格的来源）
-├── api-registry.json                   169 条 API 的签名与参数注解（机器提取）
-├── api-semantics.json                  169 条 API 的分组、语义、返回、坑、选项键（人工整理）
+├── api-registry.json                   159 条 API 的签名与参数注解（机器提取）
+├── api-semantics.json                  159 条 API 的分组、语义、返回、坑、选项键（人工整理）
+├── modified-only-apis.json            改造包专有的 10 个 API（注册表条目 + 语义，仅参考）
 ├── api-tables.md                       API 表格视图（生成物）
 ├── invariants.json                     17 条不变量
 ├── injected-globals.json               27 个注入变量 + 7 类隐形注入键
@@ -180,7 +181,7 @@ data/                                   ← 机读数据（文档表格的来源
 
 ### 2. JS 能力是「注入」而非「绑定」，且 alias 是追加
 
-169 个 API 是在进入 JS 上下文前，**把 Java 方法反射包装成 JS 函数拼成字符串 `eval` 进去**。
+159 个 API 是在进入 JS 上下文前，**把 Java 方法反射包装成 JS 函数拼成字符串 `eval` 进去**。
 
 其中 7 类参数是**隐形注入**的（`ruleTitleKey`→`MY_TICKET`、`ruleKey`→`MY_RULE` 等），JS 调用者看不到、也传不了。
 
@@ -203,12 +204,13 @@ data/                                   ← 机读数据（文档表格的来源
 | PageRule / Item 字段 | 7 / 7 | [`02`](./02-数据契约.md) |
 | Extra 子类 | 11 | [`02`](./02-数据契约.md) §4 |
 | col_type | 57 个常量（另有静态 `custom`）；`getColTypes()` 导出 55 个 | `data/col-types.json` |
-| JS API | **169** 个方法 → **185** 个 JS 可见名（168 个不重复 Java 名 + 16 个净新增 alias），分 14 组 | `data/api-registry.json`、`data/api-semantics.json` |
+| JS API | **159** 个方法（官方 APK）→ **175** 个 JS 可见名（159 个 Java 名 + 16 个净新增 alias），分 14 组 | `data/api-registry.json`、`data/api-semantics.json` |
 | 注入全局变量 | 27 个名字（另有场景对象 `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`；`h5` 仅改造包有） | `data/injected-globals.json` |
 | 隐形注入键 | 7 类，共 68 处 | `data/api-registry.json` |
 | `$` 工具 | 8 个静态方法 + 10 个实例方法 | [`05`](./05-JS运行时与API规范.md) §10 |
 | `plugin.js` | 28 个导出（官方原件） | [`05`](./05-JS运行时与API规范.md) §11 |
-| 官方 APK 的 JS 表面 | 159 个方法 / 17 条 alias / 175 个可见名（注册表 169 = 官方 159 + 改动版 10） | [`05`](./05-JS运行时与API规范.md) §0.4、`data/official-apk.json` |
+| 官方 APK（复刻目标） | 159 个方法 / 17 条 alias / 175 个可见名；注册表与它逐条一致 | [`05`](./05-JS运行时与API规范.md) §0.4、`data/official-apk.json` |
+| 改造包 APK（仅参考） | 169 个方法 / 185 个可见名 = 官方 159 + 改造包专有 10（不在复刻范围） | [`05`](./05-JS运行时与API规范.md) §0.5、`data/modified-only-apis.json` |
 | URL scheme | 30+ | [`03`](./03-URL协议与路由规范.md) §2 |
 | `#tag#` 白名单 | 25（24 字符串 + 1 正则） | [`03`](./03-URL协议与路由规范.md) §3 |
 | 路由分发步骤 | 13（编号 1–13；0 是前置判空） | [`03`](./03-URL协议与路由规范.md) §5 |
@@ -245,7 +247,7 @@ data/                                   ← 机读数据（文档表格的来源
 | 选择器解析 | ✅ 完全可移植 | 两套实现都有求值规则 |
 | URL 协议 | ✅ 完全可移植 | 13 步顺序 + 全部 scheme |
 | 打包 / 订阅 | ✅ 完全可移植 | 格式与清洗规则明确 |
-| 169 个 JS API | ✅ 可移植 | 平台专有的几个（Intent / apk 挂载 / 反射加载）在具备能力的平台上按源码实现，其余平台走原版的失败路径 |
+| 159 个 JS API | ✅ 可移植 | 平台专有的几个（Intent / apk 挂载 / 反射加载）在具备能力的平台上按源码实现，其余平台走原版的失败路径 |
 | HTML UI | ✅ 可移植 | 虚拟源 + CSP + postMessage |
 | Web 编辑 API | ✅ 可移植 | HTTP 契约完整 |
 | **Java 小程序**（运行时编译 Java 源码） | ❌ **不可移植** | Android 无 `javax.tools.JavaCompiler`；且自身 3 条约束互相矛盾构成死锁，原包中无任何调用点 |
@@ -270,6 +272,7 @@ data/                                   ← 机读数据（文档表格的来源
 | `injected-globals.json` | [`05`](./05-JS运行时与API规范.md) §4、§5 | `tools/gen_spec_data.py` |
 | `builtin-scripts.json` | [`05`](./05-JS运行时与API规范.md) §10、§11 的成员 / 导出表（以官方原件为准） | `tools/gen_spec_data.py` |
 | `official-apk.json` | （从官方 APK 的 dex 解析出来，不生成）[`05`](./05-JS运行时与API规范.md) §0.4 | `check_spec.py` 拿它与注册表对账 |
+| `modified-only-apis.json` | （手写维护，不生成）从主数据移出的 10 个改造包专有 API，只是参考 | `check_spec.py` 核对它与注册表、改造包 APK 的对账 |
 | `modified-apk.json` | （从改造包 APK 的 dex 与 assets 解析出来，不生成）[`05`](./05-JS运行时与API规范.md) §0.5 | `check_spec.py` 拿它与注册表对账（应完全一致） |
 | `apk-assets.json` | （官方 APK 的 `assets/` 清单，不生成） | `check_spec.py` 拿它核对内置脚本指纹 |
 | `records.json` | （手写维护，不生成）[`03`](./03-URL协议与路由规范.md) §2.1 的 `hiker://bookmark` 等四行 | — |
@@ -316,7 +319,7 @@ python -I tools/gen_api_doc.py
 
 | 原始材料 | 本目录的增量 |
 |---|---|
-| `research/`（4 篇调研） | 补齐了 169 API 的签名**与逐条语义**、57 col_type 精确跨度、解析器形式文法、跨平台映射 |
+| `research/`（4 篇调研） | 补齐了 159 API 的签名**与逐条语义**、57 col_type 精确跨度、解析器形式文法、跨平台映射 |
 | 反编译 Java 源码（3885 个） | 逐类核实并给出行号引用；修正了原文若干错误（如 `col_type` 兜底 `text_1` → 实为 `movie_3`；`putMyVar` 持久化 → 实为内存变量） |
 | Java 小程序模块 | 确认其为**未启用能力**（无调用点），并解释为何不可移植 |
 | `extensions/htmlui-src/`（HTML UI 0.2） | 提炼安全模型与跨平台等价方案 |

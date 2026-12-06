@@ -29,15 +29,24 @@
 ❌ JSEngine 大概有一百多个 API
    （错误：必须给出精确数字与统计方法）
 
-✅ JSEngine 注册了 169 个方法 / 168 个不重复 JS 名
+✅ 官方 APK 的 JSEngine 有 159 个 @JSAnnotation 方法（注册表与它逐条一致；改造包的 169 个里多出的 10 个已移出主数据）
    （`getFunctionStr` 扫描；3 个方法用全限定注解，见 docs/05 §0）
 ```
 
 ---
 
-### 「原版」指什么
+### 复刻目标与两个 APK
 
-原版 = 用户提供的官方 APK（`海阔视界_V8.83_C5598_db53-64位.apk`，sha256 与解析结果在 `data/official-apk.json`）。仓库里的 `海阔/_x_core/` 提取包**不是原版**：它是 `8.83-safe10` 改动版，反编译 Java 比官方多 10 个 `@JSAnnotation` 方法，`assets/Hikerurl.js` 与 `plugin.js` 被注入了补丁。引用 API 数量时分清「注册表 169」与「官方 159」；内置脚本一律以 APK 原件为准。
+**复刻目标是官方 APK**（用户 2026-12-06 拍板：全部功能按官方包对齐；改造包新加的东西不适配，只作参考）。
+
+| | 官方 | 改造包（仅参考） |
+|---|---|---|
+| 文件 | `海阔视界_V8.83_C5598_db53-64位.apk`（sha256 与解析结果在 `data/official-apk.json`） | `海阔视界 Safe_hiker-8.83.apk`（`8.83-safe10`，`data/modified-apk.json`） |
+| JS API | 159 个，注册表与它逐条一致 | 169 个，多出的 10 个在 `data/modified-only-apis.json` |
+| 内置脚本 | 原件（`data/builtin-scripts.json`） | 被注入补丁，不要用 |
+| `h5`、4 个 kit、`/safeEval`、MCP、远程调试桥 | 没有 | 有，不在复刻范围 |
+
+仓库里的 `海阔/_x_core/` 提取包来自改造包：它是**唯一可读的反编译源码**，注册表的行号与语义核对都以它为准，但其中被改造包改过的方法已在 [`docs/11`](docs/11-API语义详解.md) 标注。引用数量时用官方口径：159 个 API、175 个可见名。想加回改造包的东西，先问用户，再改 `data/`。
 
 ## 可以贡献什么
 
@@ -176,7 +185,7 @@ git push -u origin fix/col-type-fallback
 提交前自查：
 
 - [ ] 新增结论有来源标注（类名 + 行号 / 推断说明 / 待验证方法）
-- [ ] 数字与 `docs/README.md` 的总表一致（169 API / 57 col_type / 17 不变量）
+- [ ] 数字与 `docs/README.md` 的总表一致（159 API / 57 col_type / 17 不变量）
 - [ ] 交叉引用的文档路径存在
 - [ ] 没有提交被 `.gitignore` 排除的内容
 - [ ] 代码块有语言标注
@@ -197,7 +206,7 @@ python -I tools/check_invariants.py tools/sample-invalid.json # 期望 exit 1
 python -I -c "
 import json
 r=json.load(open('data/api-registry.json',encoding='utf-8'))
-assert len(r)==169 and len({x['jsName'] for x in r})==168
+assert len(r)==159
 print('OK')
 "
 

@@ -13,7 +13,7 @@ Each pattern is a case-insensitive substring (not a regex). For every hit the
 script prints the archive, the member, the rule title and a context window
 with JSON string escapes decoded to real newlines so the JS is readable.
 
---list prints, per rule, which of the 169 JS API names the rule text calls
+--list prints, per rule, which of the 159 JS API names (official APK) the rule text calls
 (word-boundary match), which is how docs/miniapp/CORPUS.md was produced.
 """
 

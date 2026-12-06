@@ -3,7 +3,7 @@
 > 由 `tools/gen_api_doc.py` 从 `data/api-registry.json` + `data/api-semantics.json` 生成，勿手改。
 > 逐条的返回结构 / 选项键 / 坑见 [`../docs/11-API语义详解.md`](../docs/11-API语义详解.md)。
 
-共 **169** 个方法、**185** 个 JS 可见名、**14** 个组。
+共 **159** 个方法、**175** 个 JS 可见名、**14** 个组。
 
 ## G01 结果回传（9）
 
@@ -31,15 +31,12 @@
 | `_findItem` | `_findItem` | o | JSON | o 为项 id；阻塞等当前页面回填匹配项（上限 3 秒）；返回该项的 JSON 字符串，找不到/超时为 'null'（JSON.parse 抛异常） | L1669 |
 | `_findItemsByCls` | `_findItemsByCls` | o | JSON | o 为 cls 名；返回该 cls 全部项的 JSON 数组字符串；无匹配为 'null' 或空数组 | L1682 |
 
-## G03 网络请求（17）
+## G03 网络请求（14）
 
 | Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
 |---|---|---|---|---|---|
-| `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 '' | L298 |
-| `fetchViaX5` | `fetchViaX5`、`fetchViaX5` | url, options | STRING | 同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 '' | L303 |
-| `getFetchViaX5Error` | `getFetchViaX5Error`、`getFetchViaX5Error` | — | STRING | 返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 '' | L327 |
-| `getX5PageHtml` | `getX5PageHtml`、`getX5PageHtml` | — | STRING | 返回最近一次成功取到的页面 HTML；从未取过为 '' | L336 |
-| `getCookie` | `getCookie` | o | STRING | OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 '' | L974 |
+| `fetchCodeByWebView` | `fetchCodeByWebView`、`fcbw` | url, options | STRING | 阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 ''（官方行为待核对） | L298 |
+| `getCookie` | `getCookie` | o | STRING | OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 ''（官方行为待核对） | L974 |
 | `batchFetch` | `batchFetch`、`bf` | params, threadNum | JSON | params=[{url, options}]；threadNum 在 8.83 被忽略，并发固定 min(16,n)；结果严格按入参顺序；失败/超时项为 null；超时 n/16*10+10 秒后取消剩余 | L1994 |
 | `request` | `request` | url, options | STRING | = fetch，另给 headers 补默认移动端 UA（仅当未显式给 User-Agent） | L2241 |
 | `fetchPC` | `fetchPC` | url, options | STRING | = request，但注入 PC UA | L2246 |
@@ -50,7 +47,7 @@
 | `fetchCookie` | `fetchCookie` | url, options | STRING | headers 缺 Cookie 时填哨兵 #noCookie#；强制 withHeaders；返回响应头里 set-cookie 数组的 JSON 字符串；无 cookie 返回 '' | L2411 |
 | `executeWebRule` | `executeWebRule`、`ewr` | url, rule, options | STRING | (url, rule, options)：隐藏 WebView 加载 url，页面内轮询 eval(rule)（≤120 次）取非空结果；timeout 仅 1000–30000ms 生效否则 30s；超时/异常返回 '' | L2454 |
 | `getIP` | `getIP` | — | STRING | 本机局域网 IP（会话建立时刷新；可能为 '0.0.0.0'） | L3252 |
-| `startProxyServer` | `startProxyServer` | js | STRING | js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启 | L3568 |
+| `startProxyServer` | `startProxyServer` | js | STRING | js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方行为待核对） | L3568 |
 | `ipping` | `ipping` | ip, h=3000 | BOOL | (ip, h=3000)：isReachable 语义，可达 true，异常 false | L3601 |
 
 ## G04 URL 与参数（5）
@@ -97,16 +94,10 @@
 | `clearPublicItem` | `clearPublicItem` | key | VOID | 移除 key；不存在静默成功 | L2939 |
 | `cacheCode0` | `cacheCode0` | code | VOID | code 非空时广播 CacheCode(code) 事件，缓存 JS 代码 | L3439 |
 
-## G07 文件（19）
+## G07 文件（13）
 
 | Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
 |---|---|---|---|---|---|
-| `decodeImg` | `decodeImg` | t | STRING | (t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常 | L293 |
-| `hjImgBatchLoad` | `hjImgBatchLoad` | u, r | STRING | (u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串 | L345 |
-| `hjImgCacheHit` | `hjImgCacheHit` | u | STRING | (u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 '' | L358 |
-| `hjImgDecode` | `hjImgDecode` | t | STRING | 与 decodeImg 逐字节等价 | L367 |
-| `hjImgLoad` | `hjImgLoad` | u, r | STRING | (u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 '' | L372 |
-| `loadImg` | `loadImg` | u, r | STRING | 函数体与 hjImgLoad 完全相同 | L385 |
 | `saveImage` | `saveImage` | url, path | VOID | (url, path)：下载图片写到 getFilePath(path)；无完成/失败回调 | L1915 |
 | `fileExist` | `fileExist`、`exist` | path | BOOL | (path)：path 不含分隔符时检查 <root>/rules/files/<规则标题>/<path>；否则按 getFilePath 解析后判断存在 | L1926 |
 | `closeMe` | `closeMe` | obj | VOID | (obj)：obj 是 fetch({inputStream:true}) 返回的流对象时关闭它；其它类型静默忽略 | L2400 |
@@ -198,7 +189,7 @@
 | `fixM3u8` | `fixM3u8` | url, content | STRING | (url, content)：纯文本处理，把分片行与 EXT-X-KEY/EXT-X-MAP 的 URI 补成绝对地址；url 非法抛异常 | L2321 |
 | `batchCacheM3u8` | `batchCacheM3u8`、`bcm` | params | JSON | params=[{url, options}]：并发 min(16,n) 逐项 cacheM3u8（fileName=md5(url)+下标）；超时 n/16*10+10 秒后取消剩余；返回 JSON 数组串，未完成为 null | L2326 |
 | `png2Ts` | `png2Ts` | c, headers | VOID | (c, headers)：c 为图片 URL 或本地路径；PNG 跳过 8 字节头、BMP 跳过 14 字节头，其余字节写成同名 .ts 并返回路径；非 PNG/BMP 原样返回；会先清空 _cache 目录 | L3694 |
-| `proxyClearM3u8` | `proxyClearM3u8` | u, h, r | STRING | (u, h, r)：h={headers\|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 '' | L4061 |
+| `proxyClearM3u8` | `proxyClearM3u8` | u, h, r | STRING | (u, h, r)：h={headers\|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 ''（官方行为待核对） | L4061 |
 | `isVideoOrMusic` | `isVideoOrMusic` | u | BOOL | (u)：按 UrlDetector 规则表判定是否视频或音乐（见 notes 的 9 步顺序） | L4093 |
 | `initChaquopy` | `initChaquopy` | u | VOID | (u)：把 u 指向的 apk 复制为 <root>/chaquopy.apk 并把其 assets 挂进宿主；8.83 只做这两步，不启动 Python；异常被吞 | L4101 |
 
@@ -236,10 +227,9 @@
 | `getEpubMetadata` | `getEpubMetadata` | path | JSON | (path)：元数据 JSON（title/creator 等 dublin core 字段）；无元数据返回 'null' | L3485 |
 | `toCorrectJSONString` | `toCorrectJSONString` | text | STRING | (text)：容错解析对象文本后规范化输出；只接受对象（数组文本解析失败）；失败返回字面量 'null' | L3933 |
 
-## G14 JS 环境（3）
+## G14 JS 环境（2）
 
 | Java 名 | JS 可见名 | 可见参数 | 返回 | 语义 | 行 |
 |---|---|---|---|---|---|
 | `getJsPlugin` | `getJsPlugin` | — | STRING | 返回 Hikerurl.js 全文（首次读取后缓存） | L934 |
 | `getJsLazyPlugin` | `getJsLazyPlugin` | — | STRING | 返回 plugin.js 全文 | L942 |
-| `isShorthand` | `isShorthand` | u | BOOL | u 是函数且为箭头函数/方法简写时 true；传字符串恒 false | L4124 |

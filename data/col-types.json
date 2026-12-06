@@ -631,6 +631,8 @@
   "spanLand": 60,
   "leftRight": 0,
   "inValues": false,
-  "getByCodeFallsBackTo": "movie_3"
+  "getByCodeFallsBackTo": "movie_3",
+  "onlyInModified": true,
+  "note": "`CUSTOM` 常量只存在于改造包（不在 `values()` 里）；官方 APK 没有这个名字。两者可见行为相同：未知 code 回落 `movie_3`，`getColTypes()` 不导出它"
  }
 }

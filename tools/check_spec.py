@@ -64,8 +64,8 @@ def check_data():
     ct = load("col-types.json")
 
     # --- registry
-    if len(reg) != 169:
-        problem("data/api-registry.json", "应为 169 条，实际 %d" % len(reg))
+    if len(reg) != 159:
+        problem("data/api-registry.json", "官方 APK 是 159 条，实际 %d" % len(reg))
     java = [r["javaName"] for r in reg]
     if len(set(java)) != len(java):
         problem("data/api-registry.json", "javaName 不唯一")
@@ -75,8 +75,8 @@ def check_data():
         names.add(r["javaName"])
         if r["alias"]:
             names.add(r["alias"])
-    if len(names) != 185:
-        problem("data/api-registry.json", "JS 可见名应为 185，实际 %d" % len(names))
+    if len(names) != 175:
+        problem("data/api-registry.json", "JS 可见名应为 175（官方），实际 %d" % len(names))
     STATS.append("注册表 %d 条，可见名 %d" % (len(reg), len(names)))
 
     # --- semantics vs registry
@@ -190,23 +190,26 @@ def check_data():
         if (r["alias"] or "") != (m["alias"] or "") or r["returnType"] != m["returnType"] or norm(r["params"]) != norm(m["params"]):
             problem("data/api-registry.json", "%s 的 alias / returnType / 参数注解与官方 APK 不一致" % jn)
     extra = sorted(set(by_java) - set(om))
-    if extra != sorted(off["notInOfficialApk"]):
-        problem("data/official-apk.json", "注册表里多出的方法应为 %s，实际 %s" % (off["notInOfficialApk"], extra))
+    if extra:
+        problem("data/official-apk.json", "注册表应以官方 APK 为准，却多出 %s（改造包专有的方法应只留在 modified-only-apis.json）" % extra)
     if len(om) != off["jsAnnotatedMethods"] or len(off["aliases"]) != sum(1 for m in om.values() if m["alias"]):
         problem("data/official-apk.json", "方法数 / alias 数与声明不符")
     vis = set(om) | {m["alias"] for m in om.values() if m["alias"]}
     if len(vis) != off["visibleNames"]:
         problem("data/official-apk.json", "官方可见名应为 %d，实际 %d" % (off["visibleNames"], len(vis)))
-    STATS.append("官方 APK 对账：%d 个方法 / %d 条 alias / %d 个可见名；注册表多出 %d 个改动版方法" % (
+    STATS.append("官方 APK 对账：%d 个方法 / %d 条 alias / %d 个可见名；注册表与之一致（多出 %d 个）" % (
         len(om), len(off["aliases"]), len(vis), len(extra)))
 
     # --- provenance: registry vs the third-party modified APK (data/modified-apk.json) — must match exactly
     mod = load("modified-apk.json")
     mm = {m["javaName"]: m for m in mod["methods"]}
-    if set(mm) != set(by_java):
-        problem("data/modified-apk.json", "改造包的方法集应与注册表完全一致：差 %s" % sorted(set(mm) ^ set(by_java))[:6])
+    mo = {r["javaName"]: r for r in load("modified-only-apis.json")["registry"]}
+    if set(mm) != set(by_java) | set(mo):
+        problem("data/modified-apk.json", "改造包的方法集应等于 注册表 ∪ modified-only-apis.json：差 %s" % sorted(set(mm) ^ (set(by_java) | set(mo)))[:6])
+    if set(load("modified-only-apis.json")["semantics"]) != set(mo) or set(mo) & set(by_java):
+        problem("data/modified-only-apis.json", "它应是「改造包有、注册表没有」的 10 个方法，且注册表条目与语义一一对应")
     for jn, m in mm.items():
-        r = by_java.get(jn)
+        r = by_java.get(jn) or mo.get(jn)
         if r and ((r["alias"] or "") != (m["alias"] or "") or r["returnType"] != m["returnType"] or norm(r["params"]) != norm(m["params"])):
             problem("data/modified-apk.json", "%s 的注解面与注册表不一致" % jn)
     if sorted(set(mm) - set(om)) != off["notInOfficialApk"]:
@@ -220,7 +223,7 @@ def check_data():
             problem("data/modified-apk.json", "%s 的指纹与 assets 清单不一致" % fn)
     if mod["classes"]["sameMethodSizeTables"] + len(mod["classes"]["changed"]) + len(mod["classes"]["onlyInOfficial"]) != mod["classes"]["officialHikerviewClasses"]:
         problem("data/modified-apk.json", "类的计数对不上：相同 + 有差异 + 仅官方 应等于官方类数")
-    STATS.append("改造包 APK 对账：%d 个方法 / %d 个可见名（与注册表一致）；%d 个类逐方法大小与官方相同，%d 个有差异，%d 个仅改造包" % (
+    STATS.append("改造包 APK 对账：%d 个方法 / %d 个可见名（= 注册表 + modified-only 的 10 个）；%d 个类逐方法大小与官方相同，%d 个有差异，%d 个仅改造包" % (
         len(mm), mod["visibleNames"], mod["classes"]["sameMethodSizeTables"], len(mod["classes"]["changed"]), len(mod["classes"]["onlyInModified"])))
 
     # --- builtin scripts (official APK originals)
@@ -464,7 +467,10 @@ def check_index():
 # ---------------------------------------------------------------- 6. stale wording
 
 STALE = [
-    (r"\b189\b\s*个\s*(JS\s*)?可见名", "可见名是 185（189 是 alias 声明数，不是可见名数）"),
+    (r"\b189\b\s*个\s*(JS\s*)?可见名", "可见名是 175（官方 APK）"),
+    (r"(?<![A-Za-z0-9_])169(?![0-9])", "API 数按官方 APK 是 159；169 是含改造包 10 个的旧口径"),
+    (r"\b185\b\s*个\s*(JS\s*)?可见名", "JS 可见名按官方 APK 是 175"),
+    (r"fetchViaX5", "fetchViaX5 是改造包专有的方法，官方没有"),
     (r"导出 \*\*33 个\*\*|固定导出 33 个|plugin\.js` 的 33 个导出\*\*都存在|1 个条件导出|条件导出（", "原版 plugin.js 是 28 个无条件导出（33 / captcha 属于改动版）"),
     (r"inputParam \| L|静态属性[^\n]{0,30}inputParam", "$ 的静态属性名是 importParam"),
     (r"四个可选|4 个可选 kit|oom_guard|captcha_kit", "可选 kit 只存在于改动版，官方 APK 的 assets 里没有"),
@@ -483,6 +489,8 @@ def check_stale():
         for ln, l in prose_lines(lines):
             if skip_from and ln > skip_from and l.startswith("| "):
                 continue
+            if any(k in l for k in ("改造包", "改动版", "改造版", "modified-only")):
+                continue  # 来源说明里故意保留的旧口径数字与改造包方法名
             for rx, why in STALE:
                 if re.search(rx, l):
                     problem("%s:%d" % (rel, ln), "过时表述（%s）：%s" % (why, l.strip()[:60]))

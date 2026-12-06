@@ -1,0 +1,420 @@
+{
+ "_about": "第三方改造包（海阔视界 Safe_hiker-8.83.apk，8.83-safe10）比官方 APK 多出的 10 个 @JSAnnotation 方法：注册表条目与语义，照原样从主数据移到这里。用户 2026-12-06 拍板：全部按官方包对齐，改造包新加的东西本次不适配，只作参考。方法体只有改造包的反编译源码可读；它们依赖的 com.juyue.qjs.* 只存在于改造包。",
+ "source": "改造包反编译产物 JSEngine.java（行号指它）",
+ "registry": [
+  {
+   "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+   "sig": "public String decodeImg(@Parameter(\"t\") Object obj) throws Exception {",
+   "line": 293,
+   "jsName": "decodeImg",
+   "javaName": "decodeImg",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "params": [
+    {
+     "js": "t",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 1,
+   "totalCount": 1
+  },
+  {
+   "ann": "@JSAnnotation(alias = \"fetchViaX5\", returnType = ReturnType.STRING)",
+   "sig": "public String fetchViaX5(@Parameter(\"url\") String str, @Parameter(\"options\") Object obj) {",
+   "line": 303,
+   "jsName": "fetchViaX5",
+   "javaName": "fetchViaX5",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "fetchViaX5",
+   "params": [
+    {
+     "js": "url",
+     "javaParam": "str",
+     "type": "String",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    },
+    {
+     "js": "options",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 2,
+   "totalCount": 2
+  },
+  {
+   "ann": "@JSAnnotation(alias = \"getFetchViaX5Error\", returnType = ReturnType.STRING)",
+   "sig": "public String getFetchViaX5Error() {",
+   "line": 327,
+   "jsName": "getFetchViaX5Error",
+   "javaName": "getFetchViaX5Error",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "getFetchViaX5Error",
+   "params": [],
+   "injects": [],
+   "visibleCount": 0,
+   "totalCount": 0
+  },
+  {
+   "ann": "@JSAnnotation(alias = \"getX5PageHtml\", returnType = ReturnType.STRING)",
+   "sig": "public String getX5PageHtml() {",
+   "line": 336,
+   "jsName": "getX5PageHtml",
+   "javaName": "getX5PageHtml",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "getX5PageHtml",
+   "params": [],
+   "injects": [],
+   "visibleCount": 0,
+   "totalCount": 0
+  },
+  {
+   "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+   "sig": "public String hjImgBatchLoad(@Parameter(\"u\") Object obj, @Parameter(\"r\") Object obj2) throws Exception {",
+   "line": 345,
+   "jsName": "hjImgBatchLoad",
+   "javaName": "hjImgBatchLoad",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "params": [
+    {
+     "js": "u",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    },
+    {
+     "js": "r",
+     "javaParam": "obj2",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 2,
+   "totalCount": 2
+  },
+  {
+   "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+   "sig": "public String hjImgCacheHit(@Parameter(\"u\") Object obj) throws Exception {",
+   "line": 358,
+   "jsName": "hjImgCacheHit",
+   "javaName": "hjImgCacheHit",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "params": [
+    {
+     "js": "u",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 1,
+   "totalCount": 1
+  },
+  {
+   "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+   "sig": "public String hjImgDecode(@Parameter(\"t\") Object obj) throws Exception {",
+   "line": 367,
+   "jsName": "hjImgDecode",
+   "javaName": "hjImgDecode",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "params": [
+    {
+     "js": "t",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 1,
+   "totalCount": 1
+  },
+  {
+   "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+   "sig": "public String hjImgLoad(@Parameter(\"u\") Object obj, @Parameter(\"r\") Object obj2) throws Exception {",
+   "line": 372,
+   "jsName": "hjImgLoad",
+   "javaName": "hjImgLoad",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "params": [
+    {
+     "js": "u",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    },
+    {
+     "js": "r",
+     "javaParam": "obj2",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 2,
+   "totalCount": 2
+  },
+  {
+   "ann": "@JSAnnotation(returnType = ReturnType.STRING)",
+   "sig": "public String loadImg(@Parameter(\"u\") Object obj, @Parameter(\"r\") Object obj2) throws Exception {",
+   "line": 385,
+   "jsName": "loadImg",
+   "javaName": "loadImg",
+   "javaReturn": "String",
+   "returnType": "STRING",
+   "alias": "",
+   "params": [
+    {
+     "js": "u",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    },
+    {
+     "js": "r",
+     "javaParam": "obj2",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 2,
+   "totalCount": 2
+  },
+  {
+   "ann": "@JSAnnotation(returnType = ReturnType.BOOL)",
+   "sig": "public String isShorthand(@Parameter(\"u\") Object obj) throws Exception {",
+   "line": 4124,
+   "jsName": "isShorthand",
+   "javaName": "isShorthand",
+   "javaReturn": "String",
+   "returnType": "BOOL",
+   "alias": "",
+   "params": [
+    {
+     "js": "u",
+     "javaParam": "obj",
+     "type": "Object",
+     "defaultValue": "",
+     "defaultInt": null,
+     "hasAnn": true,
+     "injected": null
+    }
+   ],
+   "injects": [],
+   "visibleCount": 1,
+   "totalCount": 1
+  }
+ ],
+ "semantics": {
+  "decodeImg": {
+   "group": "G07",
+   "jsName": "decodeImg",
+   "alias": "",
+   "line": 293,
+   "returnType": "STRING",
+   "summary": "(t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常",
+   "returns": "STRING：data:image/png|jpeg|gif|webp;base64,… 的 data URI；失败 ''",
+   "notes": [
+    "HjImgNative.decode：纯本地解码（Base64 + magic 字节校验），不联网，不是 OCR",
+    "t 非字符串抛「参数类型只能是字符串」"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "fetchViaX5": {
+   "group": "G03",
+   "jsName": "fetchViaX5",
+   "alias": "fetchViaX5",
+   "line": 303,
+   "returnType": "STRING",
+   "summary": "同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 ''",
+   "returns": "STRING：页面 HTML；失败为 ''",
+   "notes": [
+    "调 X5HtmlFetcher.fetch，内部即 WebFetch.fetch（名不副实，并不使用腾讯 X5 内核）",
+    "不抛错：把 getFetchViaX5Error() 的结果经 putVar2 写入 varMap['fetchViaX5_error']；自身异常时把异常消息写入该键并返回 ''",
+    "JS 侧用 getVar('fetchViaX5_error') 读取错误"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "getFetchViaX5Error": {
+   "group": "G03",
+   "jsName": "getFetchViaX5Error",
+   "alias": "getFetchViaX5Error",
+   "line": 327,
+   "returnType": "STRING",
+   "summary": "返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 ''",
+   "returns": "STRING：最近一次取源的错误串；无错为 ''",
+   "notes": [
+    "返回 WebFetch.sLastError：main_thread / empty_url / timeout_or_empty / cache_hit 等"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "getX5PageHtml": {
+   "group": "G03",
+   "jsName": "getX5PageHtml",
+   "alias": "getX5PageHtml",
+   "line": 336,
+   "returnType": "STRING",
+   "summary": "返回最近一次成功取到的页面 HTML；从未取过为 ''",
+   "returns": "STRING：最近一次成功取到的页面 HTML；从未取过为 ''",
+   "notes": [
+    "返回 WebFetch.sLastHtml"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "hjImgBatchLoad": {
+   "group": "G07",
+   "jsName": "hjImgBatchLoad",
+   "alias": "",
+   "line": 345,
+   "returnType": "STRING",
+   "summary": "(u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串",
+   "returns": "STRING：与输入同顺序的多行 file:// 路径；失败行保留原串",
+   "notes": [
+    "u 为多行（\\n 分隔）图片地址；≤6 线程并发逐条 load 并落盘到 hiker://files/_cache",
+    "同步阻塞到全部完成"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "hjImgCacheHit": {
+   "group": "G07",
+   "jsName": "hjImgCacheHit",
+   "alias": "",
+   "line": 358,
+   "returnType": "STRING",
+   "summary": "(u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 ''",
+   "returns": "STRING：命中时为 file:// 路径，否则 ''",
+   "notes": [
+    "只查 _cache/hjimg_<md5(u)>.jpg 是否存在且 length>0，不联网、不解码"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "hjImgDecode": {
+   "group": "G07",
+   "jsName": "hjImgDecode",
+   "alias": "",
+   "line": 367,
+   "returnType": "STRING",
+   "summary": "与 decodeImg 逐字节等价",
+   "returns": "STRING：data URI 或 ''",
+   "notes": [
+    "与 decodeImg 逐字节等价"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "hjImgLoad": {
+   "group": "G07",
+   "jsName": "hjImgLoad",
+   "alias": "",
+   "line": 372,
+   "returnType": "STRING",
+   "summary": "(u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 ''",
+   "returns": "STRING：file://<缓存路径>；写盘失败回退 data URI；失败 ''",
+   "notes": [
+    "先查缓存命中直接回路径；否则 HttpURLConnection 下载（UA 固定 'Mozilla/5.0 (Linux; Android 12) hiker-safe'，r 作 Referer，连接 4s / 读 8s）",
+    "decodeBytes：先按 JPEG / PNG / GIF / WEBP 的 magic 直接认图；否则按自定义 base64 变体解码（字符表映射、data:image 剥头、pad4 补齐、'+'/'*'/'#' 置换、双层 base64）"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "loadImg": {
+   "group": "G07",
+   "jsName": "loadImg",
+   "alias": "",
+   "line": 385,
+   "returnType": "STRING",
+   "summary": "函数体与 hjImgLoad 完全相同",
+   "returns": "同 hjImgLoad",
+   "notes": [
+    "函数体与 hjImgLoad 完全相同"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  },
+  "isShorthand": {
+   "group": "G14",
+   "jsName": "isShorthand",
+   "alias": "",
+   "line": 4124,
+   "returnType": "BOOL",
+   "summary": "u 是函数且为箭头函数/方法简写时 true；传字符串恒 false",
+   "returns": "BOOL",
+   "notes": [
+    "u 是 org.mozilla.javascript.JSFunction 且 isShorthand()（箭头函数 / 方法简写）→ true；传字符串恒 false",
+    "Hikerurl.js 第 14、23 行在加载期调用它（给 Function.prototype.toString 打补丁）"
+   ],
+   "opts": {},
+   "deps": [],
+   "provenance": "仅改造包（Safe_hiker-8.83）有；官方 APK 的 JSEngine 没有这个方法。不在复刻范围，仅作参考。"
+  }
+ }
+}

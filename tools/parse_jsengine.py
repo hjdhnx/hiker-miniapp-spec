@@ -12,18 +12,21 @@ Output is a JSON array. Each item describes one registered JS API:
     params[] (with defaultValue / defaultInt / injected),
     injects[], visibleCount, totalCount, line
 
-Why 169 and not 166
--------------------
+Where the count comes from
+--------------------------
 Three methods use a *fully-qualified* annotation
 (``@com.example.hikerview.service.parser.JSEngine.JSAnnotation(...)``)
 because of decompiler output. Matching only the bare ``@JSAnnotation``
 token silently drops them. This script matches any ``JSAnnotation``
-occurrence, which is why the canonical count is 169.
+occurrence. The decompiled source is the third-party modified pack (169 methods);
+by default the 10 modified-pack-only methods are dropped, leaving the 159 that the
+official APK has (``--include-modified-only`` keeps them).
 """
 
 import argparse
 import io
 import json
+import os
 import re
 import sys
 from collections import Counter, defaultdict
@@ -234,10 +237,24 @@ def main(argv=None):
     ap.add_argument("src", help="path to decompiled JSEngine.java")
     ap.add_argument("-o", "--out", default="api-registry.json", help="output JSON path")
     ap.add_argument("--quiet", action="store_true", help="suppress summary output")
+    ap.add_argument("--include-modified-only", action="store_true",
+                    help="保留改造包专有的方法（默认剔除 data/official-apk.json 的 notInOfficialApk：本仓库以官方 APK 为准）")
     args = ap.parse_args(argv)
 
     try:
         records = build_registry(args.src)
+    if not args.include_modified_only:
+        # 本仓库以官方 APK 为准：改造包专有的方法不进注册表（它们在 data/modified-only-apis.json 里作参考）
+        drop = set()
+        try:
+            off = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "official-apk.json")
+            drop = set(json.load(io.open(off, encoding="utf-8"))["notInOfficialApk"])
+        except (OSError, ValueError, KeyError):
+            pass
+        skipped = sorted(r["javaName"] for r in records if r["javaName"] in drop)
+        records = [r for r in records if r["javaName"] not in drop]
+        if skipped and not args.quiet:
+            print("skipped %d modified-pack-only method(s): %s" % (len(skipped), ", ".join(skipped)))
     except FileNotFoundError:
         print("error: source file not found: %s" % args.src, file=sys.stderr)
         print("       (the decompiled JSEngine.java is not redistributed; see NOTICE.md)",

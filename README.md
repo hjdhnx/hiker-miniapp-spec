@@ -4,7 +4,7 @@
 
 <p align="left">
   <img alt="docs" src="https://img.shields.io/badge/docs-12%20specs%20%2B%206%20data%20files-blue">
-  <img alt="js api" src="https://img.shields.io/badge/JS%20API-169%20methods%20%C2%B7%20185%20names-brightgreen">
+  <img alt="js api" src="https://img.shields.io/badge/JS%20API-159%20methods%20%C2%B7%20175%20names-brightgreen">
   <img alt="col_type" src="https://img.shields.io/badge/col__type-57-orange">
   <img alt="invariants" src="https://img.shields.io/badge/invariants-17-red">
   <img alt="status" src="https://img.shields.io/badge/status-source--verified-success">
@@ -47,7 +47,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 
 ### 2. JS 能力是「注入」而非「绑定」，且 `alias` 是追加
 
-169 个 API 在进入 JS 上下文前被反射包装成函数拼进前导串 `eval`。7 类参数（`ruleTitleKey`→`MY_TICKET` 等）**隐形注入**，JS 调用者看不到也传不了。
+159 个 API 在进入 JS 上下文前被反射包装成函数拼进前导串 `eval`。7 类参数（`ruleTitleKey`→`MY_TICKET` 等）**隐形注入**，JS 调用者看不到也传不了。
 
 更关键：`pdfh` 与 `parseDomForHtml` **同时存在**。只保留别名会让大量存量规则报「未定义」。
 
@@ -90,13 +90,13 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 │   ├── 02-数据契约.md          Rule(42) / PageRule(7) / Item(7) / Extra(11)
 │   ├── 03-URL协议与路由规范.md  30+ scheme · 13 步分发 · 25 tag 白名单
 │   ├── 04-渲染协议.md          57 col_type 精确参数 · 60 栅格 · 跨平台映射
-│   ├── 05-JS运行时与API规范.md  脚本拼装协议 · 注入变量 · 169 API 全表 · $ / plugin.js
+│   ├── 05-JS运行时与API规范.md  脚本拼装协议 · 注入变量 · 159 API 全表 · $ / plugin.js
 │   ├── 06-解析器规范.md        选择器形式文法 · 求值伪代码 · 两套选择器实现
 │   ├── 07-分发与打包格式.md    口令 v1/v2 · .hiker · zip 包 · 订阅 · 合集
 │   ├── 08-复刻实施指南.md      技术选型矩阵 · M0-M8 里程碑 · 陷阱 · 常见误判清单
 │   ├── 09-扩展运行时.md        Java 小程序（未启用）· HTML UI · Safe API
 │   ├── 10-可复刻性自检.md      完备性检验 · 成熟度模型 · 审查清单
-│   └── 11-API语义详解.md       169 个 API 逐条语义（生成物）
+│   └── 11-API语义详解.md       159 个 API 逐条语义（生成物）
 │
 ├── prototypes/                ← 原型图与可交互演示
 │   ├── README.md              15 张 Mermaid / ASCII 图
@@ -104,8 +104,8 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 │   └── shots/                 Playwright 实拍截图
 │
 ├── data/                      ← 机读数据（文档表格的来源）
-│   ├── api-registry.json      169 条 API 的签名与参数注解（从源码机器提取）
-│   ├── api-semantics.json     169 条 API 的分组、语义、返回、坑、选项键
+│   ├── api-registry.json      159 条 API 的签名与参数注解（从源码机器提取）
+│   ├── api-semantics.json     159 条 API 的分组、语义、返回、坑、选项键
 │   ├── api-tables.md          API 表格视图（生成物）
 │   ├── invariants.json        17 条不变量
 │   ├── injected-globals.json  27 个注入变量 + 7 类隐形注入键
@@ -191,11 +191,12 @@ python -I tools/gen_api_doc.py
 | PageRule / Item 字段 | 7 / 7 |
 | Extra 子类 | 11 |
 | col_type | 57（+ 静态 `custom`；`getColTypes()` 导出 55） |
-| JS API | **169** 个方法（168 个不重复 Java 名，`refresh` 别名冲突）→ **185** 个 JS 可见名，分 14 组 |
+| JS API | **159** 个方法（官方 APK）→ **175** 个 JS 可见名（159 个 Java 名 + 16 个净新增 alias），分 14 组 |
 | 注入全局变量 | 27（另有场景对象 `_globalMap` / `rc4` / `_base64` / `javaContext` / `javaLoader`；`h5` 仅改造包有） |
 | 隐形注入键 | 7 类，共 68 处 |
 | `$` 工具 / `plugin.js` | 8 + 10 个方法 / 28 个导出（官方原件） |
-| 官方 APK 的 JS 表面 | 159 个 `@JSAnnotation` 方法 / 17 条 alias / 175 个可见名；注册表 169 = 官方 159 + 改动版 10（见 [`docs/05`](docs/05-JS运行时与API规范.md) §0.4） |
+| 官方 APK（复刻目标） | 159 个 `@JSAnnotation` 方法 / 17 条 alias / 175 个可见名；注册表与它逐条一致（见 [`docs/05`](docs/05-JS运行时与API规范.md) §0.4） |
+| 改造包 APK（仅参考） | 169 个方法 / 185 个可见名 = 官方 159 + 改造包专有 10（不在复刻范围，见 [`docs/05`](docs/05-JS运行时与API规范.md) §0.5） |
 | URL scheme | 30+ |
 | `#tag#` 白名单 | 25 |
 | 路由分发步骤 | 13 |
@@ -229,7 +230,7 @@ python -I tools/gen_api_doc.py
 | 选择器解析 | ✅ 完全可移植 | 两套实现都有求值规则 |
 | URL 协议 | ✅ 完全可移植 | 13 步顺序 + 全部 scheme |
 | 打包 / 订阅 | ✅ 完全可移植 | 格式与清洗规则明确 |
-| 169 个 JS API | ✅ 可移植 | 平台专有的几个在具备能力的平台上按源码实现，其余平台走原版的失败路径 |
+| 159 个 JS API | ✅ 可移植 | 平台专有的几个在具备能力的平台上按源码实现，其余平台走原版的失败路径 |
 | HTML UI / Web 编辑 API | ✅ 可移植 | 契约完整 |
 | **Java 小程序**（运行时编译 Java 源码） | ❌ **不可移植** | Android 无 `javax.tools.JavaCompiler`；且自身 3 条约束互相矛盾构成死锁，原包中无任何调用点 |
 | **规则直接操作海阔 App 的界面** | ❌ **任何宿主都不可能** | 规则用 `JavaAdapter` 继承 Java 类、或引用海阔自己的类（`com.example.hikerview.*`）造原生 UI。这依赖海阔这个 App 本身，不是 API。用户提供的 12 条真实规则里有 2 条属于这一类；别的宿主应给出明确错误 |
@@ -248,7 +249,7 @@ python -I tools/gen_api_doc.py
 | **推断** | 依据间接证据，已明确标注 |
 | **待验证** | 无法从静态代码确认，需真机复现 |
 
-169 个 API 的语义逐条对照过反编译源码（`data/api-semantics.json` 每条都带 `JSEngine.java` 的行号），核对过程中订正的 32 处「凭名字猜会写错」的地方列在 [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11。
+159 个 API 的语义逐条对照过反编译源码（`data/api-semantics.json` 每条都带 `JSEngine.java` 的行号；源码读的是改造包那份，其中 `fetchCodeByWebView` 等被改造包改过的方法已标注待核对），核对过程中订正的 32 处「凭名字猜会写错」的地方列在 [`docs/08-复刻实施指南.md`](docs/08-复刻实施指南.md) §11。
 
 原始调研留有过程记录在 [`research/`](research/)，与本仓库的规格层互为交叉验证。
 

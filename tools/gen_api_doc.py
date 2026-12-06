@@ -65,8 +65,6 @@ def load():
     return reg, sem
 
 
-MOD_ONLY = set(json.load(io.open(os.path.join(BASE, "data", "official-apk.json"), encoding="utf-8"))["notInOfficialApk"])
-MOD_TAG = "⚠改造包"      # 只存在于第三方改造包、官方 APK 没有的方法（见 docs/05 §0.4–§0.5）
 
 
 def visible_params(r):
@@ -109,10 +107,9 @@ def anchor(java_name):
 
 
 def visible_names(reg):
-    """去重后的 JS 可见名。169 个 Java 名 + 16 个净新增 alias = 185。
+    """去重后的 JS 可见名。官方 APK：159 个 Java 名 + 16 个净新增 alias = 175.
 
-    声明数（189）和可见名数（185）不是一回事：20 个 alias 声明里有 3 个与自身
-    Java 名同名（冗余），refresh 被声明两次（后者生效）。
+    声明数（17）和可见名数（175）不是一回事：refresh 被声明两次（后者生效）。
     """
     return sorted({n for r in reg for n in js_names(r)})
 
@@ -125,8 +122,8 @@ def render_api_index(reg, sem):
     A("> 本节由 `tools/gen_api_doc.py` 从 `data/api-registry.json` + `data/api-semantics.json` 生成，**勿手改**。")
     A("> 分组是唯一权威分组（`api-semantics.json` 的 `groups`）。每条 API 的返回结构、选项键、坑，见 [`11-API语义详解.md`](./11-API语义详解.md)。")
     A("")
-    A("参数列只列**用户可见**参数（已剔除隐形注入）；`=x` 是默认值。`L` 是 `JSEngine.java` 的行号。"
-      "带「%s」的 %d 个方法只存在于第三方改造包，官方 APK 没有（[`05` §0.5](#05-官方-apk-与改造包-apk-的对照)）。" % (MOD_TAG, len(MOD_ONLY)))
+    A("参数列只列**用户可见**参数（已剔除隐形注入）；`=x` 是默认值。`L` 是 `JSEngine.java` 的行号（那份源码来自改造包，159 个方法在官方 APK 里都在）。"
+      "改造包专有、官方没有的 10 个方法不在本表，见 `data/modified-only-apis.json`（见本文 §0.5）。")
     A("")
     total = len(reg)
     A("合计 **%d** 个方法、**%d** 个 JS 可见名（Java 名 + 净新增 alias；`refresh` 冲突见 §0.2）。" % (total, len(visible_names(reg))))
@@ -147,9 +144,8 @@ def render_api_index(reg, sem):
             a = sem["apis"][r["javaName"]]
             jn = "、".join("`%s`" % x for x in js_names(r))
             ps = ", ".join(param_text(p) for p in visible_params(r)) or "—"
-            mark = " %s" % MOD_TAG if r["javaName"] in MOD_ONLY else ""
-            A("| `%s`%s | %s | %s | %s | %s | L%d |" % (
-                r["javaName"], mark, jn, ps, r["returnType"], a["summary"].replace("|", "\\|"), r["line"]))
+            A("| `%s` | %s | %s | %s | %s | L%d |" % (
+                r["javaName"], jn, ps, r["returnType"], a["summary"].replace("|", "\\|"), r["line"]))
         A("")
     return "\n".join(L)
 
@@ -261,8 +257,8 @@ def render_doc11(reg, sem):
     A("")
     A("> **本文件整体由 `tools/gen_api_doc.py` 从 `data/api-semantics.json` 生成，勿手改。** 要修正某条语义，改那个 JSON 再重新生成。")
     A("> 上游：[`05-JS运行时与API规范.md`](./05-JS运行时与API规范.md)（运行时、拼装协议、类型语义）。")
-    A("> 行号 `L<nnn>` 指 **改造包 8.83-safe10** 反编译产物 `JSEngine.java`。拿不准时回读那一行。")
-    A("> 带「%s」的 %d 个方法只存在于第三方改造包，官方 APK 没有（[`05`](./05-JS运行时与API规范.md) §0.5）。" % (MOD_TAG, len(MOD_ONLY)))
+    A("> **复刻目标是官方 APK**（用户 2026-12-06 拍板）：本文件只收录官方 8.83 里存在的 %d 个方法。第三方改造包多出的 10 个在 `data/modified-only-apis.json`，仅作参考。" % len(reg))
+    A("> 行号 `L<nnn>` 指 **改造包 8.83-safe10** 反编译产物 `JSEngine.java`（唯一可读的那份源码；其中被改造包改过的方法已在条目里标注）。拿不准时回读那一行。")
     A("")
     A("## 怎么查")
     A("")
@@ -289,7 +285,7 @@ def render_doc11(reg, sem):
         A("")
         A("## %s %s（%d）" % (gid, gname, len(items)))
         A("")
-        A(" ".join("[`%s`](#%s)%s" % (r["javaName"], anchor(r["javaName"]), MOD_TAG if r["javaName"] in MOD_ONLY else "") for r in items))
+        A(" ".join("[`%s`](#%s)" % (r["javaName"], anchor(r["javaName"])) for r in items))
         A("")
         for r in items:
             a = sem["apis"][r["javaName"]]
@@ -299,11 +295,9 @@ def render_doc11(reg, sem):
             alias = "" if len(names) == 1 else "　alias：`%s`" % names[1]
             if r["javaName"] == "refreshPage":
                 alias = "　alias：`refresh`（**被 `setPageReverse` 覆盖**，见 [05 §0.2](./05-JS运行时与API规范.md)）"
-            A("### `%s`（L%d）%s" % (r["javaName"], r["line"], "　" + MOD_TAG if r["javaName"] in MOD_ONLY else ""))
+            A("### `%s`（L%d）" % (r["javaName"], r["line"]))
             A("")
             A("- 签名：%s　返回类型：%s%s" % (signature(r), r["returnType"], alias))
-            if r["javaName"] in MOD_ONLY:
-                A("- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）")
             A("- 语义：%s" % a["summary"])
             if a["returns"]:
                 A("- 返回：%s" % a["returns"])

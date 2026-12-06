@@ -58,12 +58,12 @@ jobs:
           rec = json.load(open("data/api-registry.json", encoding="utf-8"))
 
           errors = []
-          if len(rec) != 169:
-              errors.append("记录数应为 169，实际 %d" % len(rec))
+          if len(rec) != 159:
+              errors.append("记录数应为 159（官方 APK），实际 %d" % len(rec))
 
           names = {r["jsName"] for r in rec}
-          if len(names) != 168:
-              errors.append("不重复 JS 名应为 168，实际 %d" % len(names))
+          if len(names) != 158:
+              errors.append("不重复 JS 名应为 158（refresh 撞名），实际 %d" % len(names))
 
           required = {"jsName", "javaName", "returnType", "params", "line"}
           for i, r in enumerate(rec):

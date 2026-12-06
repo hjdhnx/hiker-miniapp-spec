@@ -2,8 +2,8 @@
 
 > **本文件整体由 `tools/gen_api_doc.py` 从 `data/api-semantics.json` 生成，勿手改。** 要修正某条语义，改那个 JSON 再重新生成。
 > 上游：[`05-JS运行时与API规范.md`](./05-JS运行时与API规范.md)（运行时、拼装协议、类型语义）。
-> 行号 `L<nnn>` 指 **改造包 8.83-safe10** 反编译产物 `JSEngine.java`。拿不准时回读那一行。
-> 带「⚠改造包」的 10 个方法只存在于第三方改造包，官方 APK 没有（[`05`](./05-JS运行时与API规范.md) §0.5）。
+> **复刻目标是官方 APK**（用户 2026-12-06 拍板）：本文件只收录官方 8.83 里存在的 159 个方法。第三方改造包多出的 10 个在 `data/modified-only-apis.json`，仅作参考。
+> 行号 `L<nnn>` 指 **改造包 8.83-safe10** 反编译产物 `JSEngine.java`（唯一可读的那份源码；其中被改造包改过的方法已在条目里标注）。拿不准时回读那一行。
 
 ## 怎么查
 
@@ -24,18 +24,18 @@
 |---|---|---|
 | G01 | [结果回传](#g01) | 9 |
 | G02 | [列表项操作](#g02) | 7 |
-| G03 | [网络请求](#g03) | 17 |
+| G03 | [网络请求](#g03) | 14 |
 | G04 | [URL 与参数](#g04) | 5 |
 | G05 | [DOM 解析](#g05) | 9 |
 | G06 | [存储变量](#g06) | 15 |
-| G07 | [文件](#g07) | 19 |
+| G07 | [文件](#g07) | 13 |
 | G08 | [UI 交互](#g08) | 44 |
 | G09 | [加密编码](#g09) | 15 |
 | G10 | [媒体](#g10) | 7 |
 | G11 | [模块加载](#g11) | 9 |
 | G12 | [系统集成](#g12) | 5 |
 | G13 | [文本与文档](#g13) | 5 |
-| G14 | [JS 环境](#g14) | 3 |
+| G14 | [JS 环境](#g14) | 2 |
 
 <a id="g01"></a>
 
@@ -236,18 +236,19 @@
 
 <a id="g03"></a>
 
-## G03 网络请求（17）
+## G03 网络请求（14）
 
-[`fetchCodeByWebView`](#api-fetchCodeByWebView) [`fetchViaX5`](#api-fetchViaX5)⚠改造包 [`getFetchViaX5Error`](#api-getFetchViaX5Error)⚠改造包 [`getX5PageHtml`](#api-getX5PageHtml)⚠改造包 [`getCookie`](#api-getCookie) [`batchFetch`](#api-batchFetch) [`request`](#api-request) [`fetchPC`](#api-fetchPC) [`post`](#api-post) [`postRequest`](#api-postRequest) [`postPC`](#api-postPC) [`fetch`](#api-fetch) [`fetchCookie`](#api-fetchCookie) [`executeWebRule`](#api-executeWebRule) [`getIP`](#api-getIP) [`startProxyServer`](#api-startProxyServer) [`ipping`](#api-ipping)
+[`fetchCodeByWebView`](#api-fetchCodeByWebView) [`getCookie`](#api-getCookie) [`batchFetch`](#api-batchFetch) [`request`](#api-request) [`fetchPC`](#api-fetchPC) [`post`](#api-post) [`postRequest`](#api-postRequest) [`postPC`](#api-postPC) [`fetch`](#api-fetch) [`fetchCookie`](#api-fetchCookie) [`executeWebRule`](#api-executeWebRule) [`getIP`](#api-getIP) [`startProxyServer`](#api-startProxyServer) [`ipping`](#api-ipping)
 
 <a id="api-fetchCodeByWebView"></a>
 
 ### `fetchCodeByWebView`（L298）
 
 - 签名：`fetchCodeByWebView(url, options)`　返回类型：STRING　alias：`fcbw`
-- 语义：阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 ''
+- 语义：阻塞等 WebView 加载完成后取页面 HTML；options 仅 timeout(默认 15000)/waitMs(默认 2500)/checkJs(默认 true)/__diag；LRU(30) 缓存 5 分钟；并发排队（锁 20s）；失败返回 ''（官方行为待核对）
 - 返回：STRING：渲染后的页面 HTML；失败为 ''
 - 细节：
+  - ⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。
   - 一行直通 WebFetch.fetch(url, options)：主线程系统 WebView 加载，调用线程 CountDownLatch 阻塞等渲染完成
   - 禁止在主线程调用（返回 ''，error = main_thread）
   - LRU(30) 缓存 5 分钟（键 = url + '|' + options），命中时 error = cache_hit
@@ -263,49 +264,15 @@
 
 - 依赖的平台 / 第三方设施：`WebFetch`、`android.webkit.WebView`
 
-<a id="api-fetchViaX5"></a>
-
-### `fetchViaX5`（L303）　⚠改造包
-
-- 签名：`fetchViaX5(url, options)`　返回类型：STRING　alias：`fetchViaX5`
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：同样阻塞取源码，但不抛错：把错误写入 varMap['fetchViaX5_error']（JS 用 getVar 读）并返回 ''
-- 返回：STRING：页面 HTML；失败为 ''
-- 细节：
-  - 调 X5HtmlFetcher.fetch，内部即 WebFetch.fetch（名不副实，并不使用腾讯 X5 内核）
-  - 不抛错：把 getFetchViaX5Error() 的结果经 putVar2 写入 varMap['fetchViaX5_error']；自身异常时把异常消息写入该键并返回 ''
-  - JS 侧用 getVar('fetchViaX5_error') 读取错误
-
-<a id="api-getFetchViaX5Error"></a>
-
-### `getFetchViaX5Error`（L327）　⚠改造包
-
-- 签名：`getFetchViaX5Error()`　返回类型：STRING　alias：`getFetchViaX5Error`
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：返回最近一次 WebView 取源的错误串（main_thread / empty_url / timeout_or_empty / cache_hit…）；无错为 ''
-- 返回：STRING：最近一次取源的错误串；无错为 ''
-- 细节：
-  - 返回 WebFetch.sLastError：main_thread / empty_url / timeout_or_empty / cache_hit 等
-
-<a id="api-getX5PageHtml"></a>
-
-### `getX5PageHtml`（L336）　⚠改造包
-
-- 签名：`getX5PageHtml()`　返回类型：STRING　alias：`getX5PageHtml`
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：返回最近一次成功取到的页面 HTML；从未取过为 ''
-- 返回：STRING：最近一次成功取到的页面 HTML；从未取过为 ''
-- 细节：
-  - 返回 WebFetch.sLastHtml
-
 <a id="api-getCookie"></a>
 
 ### `getCookie`（L974）
 
 - 签名：`getCookie(o)`　返回类型：STRING
-- 语义：OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 ''
+- 语义：OkHttp jar 与 WebView 的 cookie 合并（同名后者覆盖），拼成 'k=v; k=v'；无 cookie 为 ''（官方行为待核对）
 - 返回：STRING：'k1=v1; k2=v2' 形式；无 cookie 为 ''
 - 细节：
+  - ⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。
   - CookieMergeHelper.getMergedCookie(url)：OkGo CookieJar、X5 CookieManager、android.webkit.CookieManager 三个来源按 name 合并去重（后者覆盖前者）
 - 依赖的平台 / 第三方设施：`CookieJarUtil`、`CookieMergeHelper`
 
@@ -452,9 +419,10 @@
 ### `startProxyServer`（L3568）
 
 - 签名：`startProxyServer(js)`　返回类型：STRING
-- 语义：js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启
+- 语义：js 为代码字符串；返回 http://<ip>:<port>/proxy 形态的地址；每个请求执行「var MY_PARAMS=<query 参数 JSON>;」+ js（input=请求 path）；返回 JSON 对象按 {statusCode, headers, body} 响应，否则字符串直接作响应体（默认 Content-Type application/vnd.apple.mpegURL）；服务已在运行则不重启（官方行为待核对）
 - 返回：STRING：http://<局域网IP或127.0.0.1>:<port>/proxy
 - 细节：
+  - ⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。
   - js 是 JS 代码字符串，存入 RemoteServerManager.proxyJS
   - AndServer 端口 52020 起，冲突自增至 52025；启动等待 ≤30s；服务已在运行时不重启
   - 每个 /proxy 请求：执行「var MY_PARAMS = JSON.parse('<query/表单参数 JSON>');」+ proxyJS，input = 请求 path（拿不到原始 headers）
@@ -819,78 +787,9 @@
 
 <a id="g07"></a>
 
-## G07 文件（19）
+## G07 文件（13）
 
-[`decodeImg`](#api-decodeImg)⚠改造包 [`hjImgBatchLoad`](#api-hjImgBatchLoad)⚠改造包 [`hjImgCacheHit`](#api-hjImgCacheHit)⚠改造包 [`hjImgDecode`](#api-hjImgDecode)⚠改造包 [`hjImgLoad`](#api-hjImgLoad)⚠改造包 [`loadImg`](#api-loadImg)⚠改造包 [`saveImage`](#api-saveImage) [`fileExist`](#api-fileExist) [`closeMe`](#api-closeMe) [`writeFile`](#api-writeFile) [`writeHexFile`](#api-writeHexFile) [`getPath`](#api-getPath) [`saveFile`](#api-saveFile) [`readFile`](#api-readFile) [`deleteFile`](#api-deleteFile) [`downloadFile`](#api-downloadFile) [`createQRCode`](#api-createQRCode) [`createQRCodeToFile`](#api-createQRCodeToFile) [`copyFiles`](#api-copyFiles)
-
-<a id="api-decodeImg"></a>
-
-### `decodeImg`（L293）　⚠改造包
-
-- 签名：`decodeImg(t)`　返回类型：STRING
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：(t)：把混淆图片串本地解码为图片字节，返回 data:image/…;base64,… 的 data URI；失败 ''；t 非字符串抛异常
-- 返回：STRING：data:image/png|jpeg|gif|webp;base64,… 的 data URI；失败 ''
-- 细节：
-  - HjImgNative.decode：纯本地解码（Base64 + magic 字节校验），不联网，不是 OCR
-  - t 非字符串抛「参数类型只能是字符串」
-
-<a id="api-hjImgBatchLoad"></a>
-
-### `hjImgBatchLoad`（L345）　⚠改造包
-
-- 签名：`hjImgBatchLoad(u, r)`　返回类型：STRING
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：(u, r='')：u 为多行图片地址，≤6 并发下载（带 Referer）并落盘缓存；返回同顺序多行 file:// 路径，失败行保留原串
-- 返回：STRING：与输入同顺序的多行 file:// 路径；失败行保留原串
-- 细节：
-  - u 为多行（\n 分隔）图片地址；≤6 线程并发逐条 load 并落盘到 hiker://files/_cache
-  - 同步阻塞到全部完成
-
-<a id="api-hjImgCacheHit"></a>
-
-### `hjImgCacheHit`（L358）　⚠改造包
-
-- 签名：`hjImgCacheHit(u)`　返回类型：STRING
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：(u)：只查缓存文件 _cache/hjimg_<md5(u)>.jpg 是否存在且非空；命中返回 file:// 路径，否则 ''
-- 返回：STRING：命中时为 file:// 路径，否则 ''
-- 细节：
-  - 只查 _cache/hjimg_<md5(u)>.jpg 是否存在且 length>0，不联网、不解码
-
-<a id="api-hjImgDecode"></a>
-
-### `hjImgDecode`（L367）　⚠改造包
-
-- 签名：`hjImgDecode(t)`　返回类型：STRING
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：与 decodeImg 逐字节等价
-- 返回：STRING：data URI 或 ''
-- 细节：
-  - 与 decodeImg 逐字节等价
-
-<a id="api-hjImgLoad"></a>
-
-### `hjImgLoad`（L372）　⚠改造包
-
-- 签名：`hjImgLoad(u, r)`　返回类型：STRING
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：(u, r='')：带 Referer 下载 → 按图片 magic 字节或自定义 base64 变体解码 → 落盘 _cache/hjimg_<md5(u)>.jpg；返回 file:// 路径，写盘失败回退 data URI，失败 ''
-- 返回：STRING：file://<缓存路径>；写盘失败回退 data URI；失败 ''
-- 细节：
-  - 先查缓存命中直接回路径；否则 HttpURLConnection 下载（UA 固定 'Mozilla/5.0 (Linux; Android 12) hiker-safe'，r 作 Referer，连接 4s / 读 8s）
-  - decodeBytes：先按 JPEG / PNG / GIF / WEBP 的 magic 直接认图；否则按自定义 base64 变体解码（字符表映射、data:image 剥头、pad4 补齐、'+'/'*'/'#' 置换、双层 base64）
-
-<a id="api-loadImg"></a>
-
-### `loadImg`（L385）　⚠改造包
-
-- 签名：`loadImg(u, r)`　返回类型：STRING
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：函数体与 hjImgLoad 完全相同
-- 返回：同 hjImgLoad
-- 细节：
-  - 函数体与 hjImgLoad 完全相同
+[`saveImage`](#api-saveImage) [`fileExist`](#api-fileExist) [`closeMe`](#api-closeMe) [`writeFile`](#api-writeFile) [`writeHexFile`](#api-writeHexFile) [`getPath`](#api-getPath) [`saveFile`](#api-saveFile) [`readFile`](#api-readFile) [`deleteFile`](#api-deleteFile) [`downloadFile`](#api-downloadFile) [`createQRCode`](#api-createQRCode) [`createQRCodeToFile`](#api-createQRCodeToFile) [`copyFiles`](#api-copyFiles)
 
 <a id="api-saveImage"></a>
 
@@ -1840,11 +1739,12 @@
 ### `proxyClearM3u8`（L4061）
 
 - 签名：`proxyClearM3u8(u, h, r)`　返回类型：STRING
-- 语义：(u, h, r)：h={headers|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 ''
+- 语义：(u, h, r)：h={headers|header}；r=[{name, hosts[], regex[]}]，为空时用 auto 规则；递归解析嵌套 m3u8（≤8 层）剔广告分片，写 _cache/md5(u).m3u8；返回 'file://<路径>##<原 u>'；不起代理；u 为 undefined 返回 ''（官方行为待核对）
 - 返回：STRING：'file://<m3u8 路径>##<原始 u>'；内容为空时原样返回 u；u 为 undefined 返回 ''
 - 细节：
+  - ⚠ 官方实现与改造包不同（两个 APK 里这段的字节码大小不一样），本条是按改造包的反编译源码写的；官方行为要反编译官方 dex 才能核对，见 docs/05 §0.5。
   - 不起本地代理
-  - 递归解析嵌套 m3u8（?url= 形式，≤8 层），按 host 白名单 + 正则剔除广告分片，再 M3u8Enhancer.enhance
+  - 递归解析嵌套 m3u8（?url= 形式，≤8 层），按 host 白名单 + 正则剔除广告分片，再 M3u8Enhancer.enhance（M3u8Enhancer 是改造包的类，官方没有）
   - 结果写入 hiker://files/_cache/md5(u).m3u8
 - 参数对象里的键：
 
@@ -2182,9 +2082,9 @@
 
 <a id="g14"></a>
 
-## G14 JS 环境（3）
+## G14 JS 环境（2）
 
-[`getJsPlugin`](#api-getJsPlugin) [`getJsLazyPlugin`](#api-getJsLazyPlugin) [`isShorthand`](#api-isShorthand)⚠改造包
+[`getJsPlugin`](#api-getJsPlugin) [`getJsLazyPlugin`](#api-getJsLazyPlugin)
 
 <a id="api-getJsPlugin"></a>
 
@@ -2206,18 +2106,6 @@
 - 返回：STRING：assets 里 plugin.js 的全文
 - 细节：
   - 同 getJsPlugin，asset 为 plugin.js
-
-<a id="api-isShorthand"></a>
-
-### `isShorthand`（L4124）　⚠改造包
-
-- 签名：`isShorthand(u)`　返回类型：BOOL
-- 来源：**改造包专有**。官方 APK 的 `JSEngine` 没有这个方法（[`05`](./05-JS运行时与API规范.md) §0.5，`data/official-apk.json`）
-- 语义：u 是函数且为箭头函数/方法简写时 true；传字符串恒 false
-- 返回：BOOL
-- 细节：
-  - u 是 org.mozilla.javascript.JSFunction 且 isShorthand()（箭头函数 / 方法简写）→ true；传字符串恒 false
-  - Hikerurl.js 第 14、23 行在加载期调用它（给 Function.prototype.toString 打补丁）
 
 ## 常量（必须逐字一致）
 
