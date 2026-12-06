@@ -15,7 +15,7 @@ Inputs (data/)
 Row anchors (stable IDs that other repos link to; tools/check_spec.py verifies them)
     docs/00 §7   #inv-01 … #inv-17
     docs/04 §2   #c1 … #c7, #col-<code>
-    docs/05 §3   #asm-<id 小写>
+    docs/05 §3   #asm-<入口 id 去掉 ASM- 前缀后小写，如 asm-home>
     docs/05 §4   #var-<变量名（保留大小写，MY_RULE 与 my_rule 是两个变量）>, #obj-<作用域对象名>
     docs/05 §5   #key-<注入键 小写>
     docs/05 §10  #js-<$ 成员名 小写>
@@ -116,7 +116,8 @@ def render_assembly(asm):
     A("> 每个入口列出前导代码的**拼接顺序**（自上而下）与对应用户脚本；行号是 `JSEngine.java` 里拼装语句的位置。")
     A("")
     for i, e in enumerate(asm["entries"], 1):
-        A("#### 3.%d <a id=\"asm-%s\"></a>%s（`%s`，L%d）— `%s`" % (i, e["id"].lower(), e["name"], e["method"], e["line"], e["id"]))
+        A("#### 3.%d <a id=\"asm-%s\"></a>%s（`%s`，L%d）— `%s`" % (
+            i, e["id"].lower().replace("asm-", "", 1), e["name"], e["method"], e["line"], e["id"]))
         A("")
         A("```js")
         for k, s in enumerate(e["steps"]):

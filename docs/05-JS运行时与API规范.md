@@ -123,7 +123,7 @@ eval(getJsLazyPlugin());   // assets/plugin.js
 > 本节由 `tools/gen_spec_data.py` 从 `data/script-assembly.json` 生成，**勿手改**。
 > 每个入口列出前导代码的**拼接顺序**（自上而下）与对应用户脚本；行号是 `JSEngine.java` 里拼装语句的位置。
 
-#### 3.1 <a id="asm-asm-home"></a>首页 find_rule（`parseHome`，L490）— `ASM-HOME`
+#### 3.1 <a id="asm-home"></a>首页 find_rule（`parseHome`，L490）— `ASM-HOME`
 
 ```js
 // ① getMyRule(rule)
@@ -153,7 +153,7 @@ var MY_HOME = '<scheme://根主域>';
 - 不直接注入 MY_PAGE / MY_KEYWORD —— 它们由调用方放进 injectMap
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.2 <a id="asm-asm-search"></a>搜索 searchFind（`parseSearchRes`，L466）— `ASM-SEARCH`
+#### 3.2 <a id="asm-search"></a>搜索 searchFind（`parseSearchRes`，L466）— `ASM-SEARCH`
 
 ```js
 // ① getMyCallbackKey(uuid)
@@ -183,7 +183,7 @@ var MY_TYPE = 'search';
 - MY_KEYWORD、MY_PAGE 经 injectMap 注入
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.3 <a id="asm-asm-str"></a>字符串解析（`parseStr`，L478）— `ASM-STR`
+#### 3.3 <a id="asm-str"></a>字符串解析（`parseStr`，L478）— `ASM-STR`
 
 ```js
 // ① getMyCallbackKey(uuid)
@@ -203,7 +203,7 @@ eval(getJsLazyPlugin());
 - `MY_TYPE` = `'string'`
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.4 <a id="asm-asm-pre"></a>预处理 preRule（`parsePreRule(ArticleListRule)`，L504）— `ASM-PRE`
+#### 3.4 <a id="asm-pre"></a>预处理 preRule（`parsePreRule(ArticleListRule)`，L504）— `ASM-PRE`
 
 ```js
 // ① getMyCallbackKey(uuid)
@@ -228,7 +228,7 @@ var MY_PARAMS = JSON.parse(_my_params);   // params 为空时直接 var MY_PARAM
 - z=true 时直接抛异常，z=false 时经 getReplaceJS 包 try/catch
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.5 <a id="asm-asm-last"></a>最近章节 last_chapter_rule（`parseLastChapterRule`，L520）— `ASM-LAST`
+#### 3.5 <a id="asm-last"></a>最近章节 last_chapter_rule（`parseLastChapterRule`，L520）— `ASM-LAST`
 
 ```js
 // ① getMyRule(rule)
@@ -257,7 +257,7 @@ var MY_HOME = '<scheme://根主域>';
 - MY_PARAMS 在 injectMap 之前（与首页顺序不同）
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.6 <a id="asm-asm-pre-engine"></a>搜索引擎预处理（`parsePreRule(SearchEngine)`，L530）— `ASM-PRE-ENGINE`
+#### 3.6 <a id="asm-pre-engine"></a>搜索引擎预处理（`parsePreRule(SearchEngine)`，L530）— `ASM-PRE-ENGINE`
 
 ```js
 // ① getMyCallbackKey(uuid)
@@ -277,7 +277,7 @@ eval(getJsLazyPlugin());
 - `MY_TYPE` = `'preEngine'`
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.7 <a id="asm-asm-eval"></a>通用 evalJS(code, input)（`evalJS(str, input, z)`，L550）— `ASM-EVAL`
+#### 3.7 <a id="asm-eval"></a>通用 evalJS(code, input)（`evalJS(str, input, z)`，L550）— `ASM-EVAL`
 
 ```js
 // ① getMyInput(input)
@@ -302,7 +302,7 @@ var CALLBACK_KEY = '<uuid>';
 - @rule / @lazyRule / 字段 .js: / showSelectOptions 的 js 回调都走这里
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.8 <a id="asm-asm-lazy"></a>懒解析 @lazyRule（`evalLazyRule`，L546）— `ASM-LAZY`
+#### 3.8 <a id="asm-lazy"></a>懒解析 @lazyRule（`evalLazyRule`，L546）— `ASM-LAZY`
 
 ```js
 // ① getMyInput(input)
@@ -325,7 +325,7 @@ var CALLBACK_KEY = '<uuid>';
 - = evalJS(getMyRule(obj) + decodeConflictStr(code), url, false)
 - `getMyRule` 在 `displayName` 非空时还会加一行 `const _displayName = '…';`（`plugin.js` 用它覆盖 `MY_RULE.title`）
 
-#### 3.9 <a id="asm-asm-publish"></a>发布（`parsePublishRule`，L538）— `ASM-PUBLISH`
+#### 3.9 <a id="asm-publish"></a>发布（`parsePublishRule`，L538）— `ASM-PUBLISH`
 
 ```js
 // ① getMyInput(input)

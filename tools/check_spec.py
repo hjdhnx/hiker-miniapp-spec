@@ -366,7 +366,7 @@ def check_anchors():
     ct = load("col-types.json")
     want["04"] += ["c%d" % i for i in range(1, len(ct["categories"]) + 1)]
     want["04"] += ["col-%s" % t["code"] for c in ct["categories"] for t in c["types"]]
-    want["05"] += ["asm-%s" % e["id"].lower() for e in load("script-assembly.json")["entries"]]
+    want["05"] += ["asm-%s" % e["id"].lower().replace("asm-", "", 1) for e in load("script-assembly.json")["entries"]]
     g = load("injected-globals.json")
     want["05"] += ["var-%s" % x["name"] for x in g["globals"]]
     want["05"] += ["obj-%s" % k.lower().lstrip("_") for k in g["scopeObjects"]["objects"]]
