@@ -1,0 +1,59 @@
+{
+ "_about": "一条真实云剪贴板口令的完整解码样本（2026-12-07 实测）。用于回归：parsePaste 必须能把它解成 rule。",
+ "paste_id": "云6oooole/xxxxxx/qx8uq1m5anulgolq",
+ "importer": "云剪贴板6 / BailanImporter",
+ "request": {
+  "method": "GET",
+  "url": "https://pasteme.tyrantg.com/api/getContent/qx8uq1m5anulgolq",
+  "headers": {
+   "Referer": "https://pasteme.tyrantg.com/"
+  },
+  "status": 200
+ },
+ "envelope": {
+  "return_code": 0,
+  "result_code": "SUCCESS",
+  "data_is_command": true
+ },
+ "command": {
+  "prefix": "海阔视界规则分享，当前分享的是：小程序，无根树，花正清，不断荤腥不戒淫",
+  "typeKey": "home_rule_v2",
+  "title": "道长壁纸",
+  "payload_is_base64": true,
+  "payload_bytes": 1326
+ },
+ "rule": {
+  "last_chapter_rule": "",
+  "title": "道长壁纸",
+  "author": "道长",
+  "url": "hiker://empty##fyarea/home.txt#mode=fyclass",
+  "version": 3,
+  "col_type": "pic_2_card",
+  "class_name": "查看&复制地址",
+  "type": "picture",
+  "class_url": "read&copy",
+  "area_name": "美女&阅读背景&仓库",
+  "area_url": "meinv&yuedu&house",
+  "sort_name": "",
+  "year_name": "",
+  "sort_url": "图片",
+  "year_url": "",
+  "find_rule": "js:\n//log(MY_URL);\nMY_URL='https://gitcode.net/qq_32394351/dr/-/raw/master/img/'+MY_URL.split('##')[1];\nvar mode=MY_URL.split('mode=')[1];\n//log(mode);\nlet html=request(MY_URL).trim();\nlet pics=html.split('\\n').map((it)=>{\n    let name=it.split(',')[0].trim();\n    let pic_url=it.split(',')[1].trim();\n    let url=pic_url;\n    if(mode=='read'){\n        url=pic_url;\n    }else if(mode=='copy'){\n        url=$('#noLoading#').lazyRule((url)=>{\n           // copy(url);\n            return 'copy://'+url\n        },url);\n    }\n    return {\n        title:name,\n        pic_url:pic_url,\n        url:url\n    }\n});\nvar d=pics;\n\nsetResult(d)",
+  "search_url": "",
+  "group": "#️⃣道长dr",
+  "searchFind": "",
+  "detail_col_type": "movie_1",
+  "detail_find_rule": "",
+  "sdetail_col_type": "movie_1",
+  "sdetail_find_rule": "",
+  "ua": "mobile",
+  "preRule": "",
+  "pages": "[]",
+  "icon": "https://gitcode.net/qq_32394351/dr/-/raw/master/img/道长壁纸.png",
+  "proxy": ""
+ },
+ "sha256": {
+  "command": "0058f7997b64078cdb08a5dd06a097a1d21159016d4484f7a757efeaf5b54681",
+  "rule_json": "39379223c36a73097e8dfeab3ca5a4abce75c4bc809cc6754c65ddbe27f964a5"
+ }
+}

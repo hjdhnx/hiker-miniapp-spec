@@ -327,4 +327,5 @@ python -I tools/gen_api_doc.py
 | 反编译 Java 源码（3885 个） | 逐类核实并给出行号引用；修正了原文若干错误（如 `col_type` 兜底 `text_1` → 实为 `movie_3`；`putMyVar` 持久化 → 实为内存变量） |
 | Java 小程序模块 | 确认其为**未启用能力**（无调用点），并解释为何不可移植 |
 | `extensions/htmlui-src/`（HTML UI 0.2） | 提炼安全模型与跨平台等价方案 |
+| `teaching/云剪贴板样例/` | 一条真实云剪贴板口令（`云6oooole/…`）的完整解码：地址伪装 → 信封 → 口令三段 → `home_rule_v2` base64 → 规则 JSON；`parsePaste` 的端到端回归 |
 | `teaching/道德经离线版/` | 把「道德经」改造成断网可跑的回归样本：壳 + 模块系统 + 输出劫持 + 双层存储 + 聚合搜索；改动用生成器产出、可 diff，四条内置示例规则覆盖从 `setResult` 到 `@rule` 劫持。版权属本项目发起者，故与第三方规则不同，可以入库 |

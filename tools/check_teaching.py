@@ -10,6 +10,7 @@
   4. builtin 规则集（localRules 页）每条都有 find_rule 与 last_chapter_rule
   5. 依赖清单（DEPENDENCIES.json）的 cache 名等于 md5(url).js，且带 sha256
 """
+import base64
 import hashlib
 import io
 import json
@@ -177,6 +178,40 @@ def check_seed_rules(name, pages):
         STATS.append("%s: seedFiles 共 %d 条规则（各自的子页面独立校验）" % (name, total))
 
 
+def check_paste_sample(d):
+    """云剪贴板样例：口令文本 + 解码记录必须自洽（不联网也能验）。"""
+    name = os.path.basename(d)
+    cmd_p = os.path.join(d, "道长壁纸.command.txt")
+    dec_p = os.path.join(d, "道长壁纸.decoded.json")
+    if not (os.path.exists(cmd_p) and os.path.exists(dec_p)):
+        problem(name, "缺 道长壁纸.command.txt / 道长壁纸.decoded.json")
+        return
+    cmd = io.open(cmd_p, encoding="utf-8").read().strip()
+    dec = json.loads(io.open(dec_p, encoding="utf-8").read())
+    parts = cmd.split("￥")
+    if len(parts) != 3:
+        problem(name, "口令应为 ￥ 分隔的 3 段，实际 %d" % len(parts))
+        return
+    if parts[1] != dec["command"]["typeKey"]:
+        problem(name, "口令的 typeKey（%s）与解码记录（%s）不一致" % (parts[1], dec["command"]["typeKey"]))
+    payload = parts[2]
+    if payload.startswith("base64://"):
+        bits = payload.split("@")
+        if len(bits) < 3:
+            problem(name, "base64:// 载荷应为 base64://@标题@<b64>，实际 %d 段" % len(bits))
+            return
+        b64, title = bits[-1], bits[-2]
+        raw = base64.b64decode(b64 + "=" * (-len(b64) % 4))
+        rule = json.loads(raw.decode("utf-8"))
+        if title != dec["command"]["title"]:
+            problem(name, "口令里的标题（%s）与解码记录（%s）不一致" % (title, dec["command"]["title"]))
+        if rule.get("title") != title:
+            problem(name, "规则 title（%s）与口令标题（%s）不一致" % (rule.get("title"), title))
+        if set(rule) != set(dec["rule"]):
+            problem(name, "解码出的规则字段集与解码记录不一致")
+        STATS.append("%s: 口令 %d 字节 → 规则 %d 字段" % (name, len(cmd.encode()), len(rule)))
+
+
 def check_deps():
     for d in sorted(os.listdir(BASE)):
         dp = os.path.join(BASE, d, "DEPENDENCIES.json")
@@ -202,6 +237,8 @@ def main():
         # 有 rule.json 的才是「教科书条目」；放 .hkzip 包（模板小程序）的目录只做存在性检查
         if os.path.exists(os.path.join(full, "rule.json")):
             check_one(full)
+        elif d == "云剪贴板样例":
+            check_paste_sample(full)
         else:
             pkgs = sorted(f for f in os.listdir(full) if f.endswith(".hkzip"))
             if not pkgs:
