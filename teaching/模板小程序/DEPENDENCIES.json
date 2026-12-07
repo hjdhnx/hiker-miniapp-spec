@@ -1,0 +1,92 @@
+{
+ "_about": "模板小程序的离线打包记录：每个包补了哪些依赖（不入库，构建时从 hiker 仓库取）。cache 名 = md5(url).js，导入后拷到 root/libs/，require 命中即不联网。",
+ "packages": [
+  {
+   "title": "模板·Q",
+   "package": "模板·Q.hk小程序.zip",
+   "bytes": 16089,
+   "deps": [],
+   "libs": 0
+  },
+  {
+   "title": "DR模板",
+   "package": "DR模板.hk小程序.zip",
+   "bytes": 107165,
+   "deps": [
+    {
+     "url": "https://dr.playdreamer.cn/js/dr.js",
+     "cache": "c503f66e397acd518a5cb7a3c5a4addd.js",
+     "bytes": 161963,
+     "sha256": "885d9d1277330890be19c14a74bd8a3d82e36118ab10921552b6093d470af1bb"
+    }
+   ],
+   "libs": 6
+  },
+  {
+   "title": "CMS模板",
+   "package": "CMS模板.hk小程序.zip",
+   "bytes": 31263,
+   "deps": [
+    {
+     "url": "https://dr.playdreamer.cn/js/资源网预处理.js",
+     "cache": "e65947c423579290929a1925f546d2b7.js",
+     "bytes": 708,
+     "sha256": "cb8ad2626b10cfb4f8a8fd47d05d99ca7c9022d61ba28c6036f941b7fd5430a8"
+    },
+    {
+     "url": "https://dr.playdreamer.cn/js/zyw.js",
+     "cache": "81d5de9701eff37dd55a77aeb9b17569.js",
+     "bytes": 70840,
+     "sha256": "11f2132a5a5f89d8956e374eb8854d5d1c61bdbd1be82c1507a1b3d3622071f1"
+    },
+    {
+     "url": "https://dr.playdreamer.cn/js/依赖检测.js",
+     "cache": "53ac29ef325692bcbbfb9c0312bc46c5.js",
+     "bytes": 1723,
+     "sha256": "468248eb3d10a085c1bf6e72ea25bf6da54a8b7d9367e603a2fe25d959c68e8f"
+    }
+   ],
+   "libs": 4
+  },
+  {
+   "title": "云盘汇影",
+   "package": "云盘汇影.hk小程序.zip",
+   "bytes": 38748,
+   "deps": [
+    {
+     "url": "http://lficy.com:30000/mrfly/hiker-icy/raw/master/ali.js",
+     "cache": "9eabae37f5d0a5d1b30e74a95f0c483c.js",
+     "bytes": 220082,
+     "sha256": "c8409c94510b0733734df5093faae6fb95412d3e94fafe34696086f2072605af"
+    }
+   ],
+   "libs": 1
+  },
+  {
+   "title": "道长仓库Pro",
+   "package": "道长仓库Pro.hk小程序.zip",
+   "bytes": 98922,
+   "deps": [
+    {
+     "url": "https://dr.playdreamer.cn/libs/fileSelect.js",
+     "cache": "3b5d5681099c7a348a769510c6a0517d.js",
+     "bytes": 25837,
+     "sha256": "340171aa4a1e44f4d6a026d56f537e736d5d2e0f937d8122b262603affba093d"
+    },
+    {
+     "url": "https://dr.playdreamer.cn/libs/sub.js",
+     "cache": "10a16cb905a231a997e0ebcd294c28a3.js",
+     "bytes": 90785,
+     "sha256": "16fcfec021e470f5e6733c776b9ed1ba5c96fb8d59c0bee510d68a849719386d"
+    },
+    {
+     "url": "https://dr.playdreamer.cn/js/subscribe.js",
+     "cache": "ff2772b45ac718fb62dff9a66f8a37af.js",
+     "bytes": 91092,
+     "sha256": "a27b5c9552a6c559a6e33952e59804168285b12c0acaedcad7eea764b6c095c3"
+    }
+   ],
+   "libs": 4
+  }
+ ]
+}

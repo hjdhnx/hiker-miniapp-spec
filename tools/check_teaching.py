@@ -31,6 +31,8 @@ FALLBACK_URLS = {
 }
 # 宿主自带的内置页（不是本小程序自己的子页面）
 HOST_PAGES = {"interface", "JSON编辑器", "dataLoad", "libs"}
+# 作为独立包提供、因而不会出现在 seedFiles 里的小程序（teaching/模板小程序/ 下有同名 .hkzip）
+EXTERNAL_APPS = {"模板·Q", "云盘汇影", "DR模板", "CMS模板", "道长仓库Pro"}
 
 URL_RX = re.compile(r"https?://[^\s'\"`）)]+")
 
@@ -92,7 +94,7 @@ def check_one(d):
         bad = [u for u in URL_RX.findall(src) if u not in allowed]
         if bad:
             problem(name, "%s 含必须联网的地址 %d 处：%s" % (where, len(bad), bad[:3]))
-        for m in re.finditer(r"hiker://page/([A-Za-z0-9_]+)", src):
+        for m in re.finditer(r"hiker://page/([A-Za-z0-9_]+)", strip_js_comments(src)):
             p = m.group(1)
             if p not in paths and p not in HOST_PAGES:
                 problem(name, "%s 引用了不存在的子页面 %s" % (where, p))
@@ -159,6 +161,8 @@ def check_seed_rules(name, pages):
                     if p in own or p in HOST_PAGES:
                         continue
                     if target_rule:      # 跨订阅引用：目标订阅里要有这个页面
+                        if target_rule in EXTERNAL_APPS:
+                            continue     # 由 teaching/模板小程序/ 单独提供，见 README
                         target = files.get(target_rule)
                         if target is None:
                             missing.append("%s(跨订阅 %s 未内置)" % (p, target_rule))

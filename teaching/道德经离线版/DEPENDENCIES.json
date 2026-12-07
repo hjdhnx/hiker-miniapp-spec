@@ -32,6 +32,54 @@
    "note": "选择文件",
    "bytes": 25837,
    "sha256": "340171aa4a1e44f4d6a026d56f537e736d5d2e0f937d8122b262603affba093d"
+  },
+  {
+   "url": "http://lficy.com:30000/mrfly/hiker-icy/raw/master/ali.js",
+   "cache": "9eabae37f5d0a5d1b30e74a95f0c483c.js",
+   "origin": "hiker:js/ali.js",
+   "note": "云盘汇影（MrFly）的全部逻辑，eval(ali.js) 后调 ali.xxx()",
+   "bytes": 220082,
+   "sha256": "c8409c94510b0733734df5093faae6fb95412d3e94fafe34696086f2072605af"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/dr.js",
+   "cache": "c503f66e397acd518a5cb7a3c5a4addd.js",
+   "origin": "hiker:js/dr.js",
+   "note": "DR模板的 config.模板（DR 规则一级/二级解析）",
+   "bytes": 161963,
+   "sha256": "885d9d1277330890be19c14a74bd8a3d82e36118ab10921552b6093d470af1bb"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/zyw.js",
+   "cache": "81d5de9701eff37dd55a77aeb9b17569.js",
+   "origin": "hiker:js/zyw.js",
+   "note": "CMS模板的 config.模板（资源网采集解析）",
+   "bytes": 70840,
+   "sha256": "11f2132a5a5f89d8956e374eb8854d5d1c61bdbd1be82c1507a1b3d3622071f1"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/资源网预处理.js",
+   "cache": "e65947c423579290929a1925f546d2b7.js",
+   "origin": "hiker:js/资源网预处理.js",
+   "note": "CMS 规则的 preRule 会 require 它",
+   "bytes": 708,
+   "sha256": "cb8ad2626b10cfb4f8a8fd47d05d99ca7c9022d61ba28c6036f941b7fd5430a8"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/自动模板匹配.js",
+   "cache": "cbfe31ccc70a3fd8d6af2f82b6a46ff9.js",
+   "origin": "hiker:js/自动模板匹配.js",
+   "note": "DR 自动匹配（detail_find_rule 里 require(config.自动匹配)）",
+   "bytes": 16811,
+   "sha256": "9a512233171288fa01ca1182f33e48dfba94ceac7188d1cec5a626447a35d57b"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/依赖检测.js",
+   "cache": "53ac29ef325692bcbbfb9c0312bc46c5.js",
+   "origin": "hiker:js/依赖检测.js",
+   "note": "zyw 的前置门：要求道长仓库Pro / DR模板 已装",
+   "bytes": 1723,
+   "sha256": "468248eb3d10a085c1bf6e72ea25bf6da54a8b7d9367e603a2fe25d959c68e8f"
   }
  ]
 }

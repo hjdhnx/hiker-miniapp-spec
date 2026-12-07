@@ -37,6 +37,10 @@ SUBS = [
 DEFAULT_SUB = "DR书签"          # DR 类规则最多、最能验证模板链
 DEFAULT_TAB = True              # 分类自定义开
 
+# 内置小程序：订阅里的规则会跨小程序引用页面（`hiker://page/x?rule=<名字>`）。
+# 这些包在导入 App 前必须先装好，否则那几条规则会报「找不到页面」。
+REQUIRED_APPS = ["模板·Q", "云盘汇影", "DR模板", "CMS模板", "道长仓库Pro"]
+
 PRE_RULE_T = """putMyVar('myCollection', MY_RULE.title);
 putMyVar('remoteUrl', 'BASE_SUB.json');
 // 首启动：把内置订阅列表、配置与六份规则集落到本地；已存在则不覆盖，用户的改动会保留
@@ -55,6 +59,16 @@ try {
     }
     if (!fileExist(base + 'cmsData.json')) writeFile(base + 'cmsData.json', files['DEFAULT_SUB']);
     if (!fileExist('disableHome')) saveFile('disableHome', '1');   // 首页时钟天气要联网，默认关
+    // 前置小程序检查：订阅里的规则会跨小程序引用页面（hiker://page/x?rule=<名字>）。
+    // 缺哪个就提示先装哪个——这是「离线但不静默失败」。
+    const required = ['模板·Q', '云盘汇影', 'DR模板', 'CMS模板', '道长仓库Pro'];
+    const missing = required.filter((t) => {
+        const r = fetch('hiker://home@' + t);
+        return !r || r === 'null';
+    });
+    if (missing.length) {
+        log('缺前置小程序：' + missing.join('、') + '（先导入 teaching/模板小程序/dist/ 里的同名包）');
+    }
 } catch (e) {
     log('离线初始化失败:' + e.message);
 }

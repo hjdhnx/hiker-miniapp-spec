@@ -13,11 +13,13 @@
 |---|---|
 | 壳 | 道德经原版的 `find_rule` + 七个页面（`ClassTab` / `Config` / `frameLoad` / `dataLoad` / `hijackEnv` / `funcTools` / `libs`），**逐字保留** |
 | 订阅层 | `subscribe.js` 1.2.8（与作者最终版逐字符相同），打进 `libs.zip` |
-| **6 份内置订阅 · 178 条规则** | `批处理` 7、`biubiu` 44、`DR书签` 61、`聚听书` 30、`磁力集` 20、`软件资源` 16 |
+| **6 份内置订阅 · 179 条规则** | `批处理` 7、`biubiu` 44、`DR书签` 61、`聚听书` 30、`磁力集` 20、`软件资源` 17 |
 | 1 条内置样例 | `离线示例·静态列表`：订阅数据被用户删光时仍有东西可跑 |
-| 4 个第三方依赖 | `subscribe.js` / `$hiker.js` / `File.js` / `fileSelect.js`，按 `md5(URL).js` 打包，`require` 命中即不联网 |
+| 10 个第三方依赖 | `subscribe.js` / `$hiker.js` / `File.js` / `fileSelect.js` / `dr.js` / `zyw.js` / `资源网预处理.js` / `自动模板匹配.js` / `依赖检测.js` / `ali.js`，按 `md5(URL).js` 打包，`require` 命中即不联网 |
 
-订阅数据来自 `ruleCache` 快照里「url 指向本地文件」的六份，**已逐份扫过没有 `auth=` / 硬编码口令 / Cookie / 密钥**。剔除的 4 条见 [`subscriptions/_EXCLUDED.md`](./subscriptions/_EXCLUDED.md)。
+订阅数据来自 `ruleCache` 快照里「url 指向本地文件」的六份，**已逐份扫过没有 `auth=` / 硬编码口令 / Cookie / 密钥**。剔除的 3 条（依赖一个叫 `模板·Q` 的小程序，现已提供但作为独立包）见 [`subscriptions/_EXCLUDED.md`](./subscriptions/_EXCLUDED.md)。
+
+**前置小程序**：订阅里有些规则跨小程序引用页面（`hiker://page/x?rule=<名字>`），所以要先装 [`teaching/模板小程序/`](../模板小程序/README.md) 的五个包（模板·Q / 云盘汇影 / DR模板 / CMS模板 / 道长仓库Pro）。缺哪个，首启动日志会列出来。
 
 ## 二、与原版的差异（只有五处）
 
@@ -75,6 +77,7 @@ python -I tools/check_teaching.py
 
 **断网验收（飞行模式）**：
 
+- [ ] **先装好 `teaching/模板小程序/` 的五个包**（顺序见那边 README §四）
 - [ ] 首页出现「⚙选项⚙」+ **6 个订阅按钮**（默认选中 `DR书签`）+ 第一个订阅的规则图标；全程无网络请求
 - [ ] 切到 `biubiu` / `聚听书` / `磁力集` / `批处理` / `软件资源`，各自能出图标
 - [ ] 点开任意一条 **DR 规则**，能进列表页、进二级页，返回后**仍在「道德经离线版」壳里**
@@ -85,15 +88,18 @@ python -I tools/check_teaching.py
 
 **已知不覆盖**：`更新当前订阅` / `更新订阅` 会对远程地址发请求，断网时按 `subscribe.js` 自己的失败路径处理（当前订阅的 `active` 全为 `false`，所以「更新全部」不会跑任何任务）。
 
-## 六、四条被剔除的规则
+## 六、三条被剔除的规则
 
-`磁力集` 的 `grab4k`、`bt下载`、`片源网（磁力）` 与 `软件资源` 的 `星火资源[QQ文档]`，在 `find_rule` 里未注释地跨订阅引用 `模板` / `云盘汇影` 的页面，而这两份不在内置的六份里。明细与恢复办法见 [`subscriptions/_EXCLUDED.md`](./subscriptions/_EXCLUDED.md)。
+`磁力集` 的 `grab4k`、`bt下载`、`片源网（磁力）` 在 `find_rule` 里未注释地引用 `hiker://page/dtfl?rule=模板·Q`（或 `yzm`）。`模板·Q` 用户已提供、但不是订阅数据而是独立小程序，所以这三条仍未放回——装上 `模板·Q` 后它们就能跑，只是这里不内置它们的订阅条目。明细见 [`subscriptions/_EXCLUDED.md`](./subscriptions/_EXCLUDED.md)。
+
+> 早先还剔过 `软件资源` 的 `星火资源[QQ文档]`（依赖 `云盘汇影`），**已恢复**：云盘汇影已由 `teaching/模板小程序/` 提供。
 
 ## 七、还差什么（下一批）
 
 | 缺的东西 | 影响 | 状态 |
 |---|---|---|
-| `模板`、`云盘汇影` 两份订阅 | 上面 4 条规则跑不起来 | 若 `ruleCache` 里有本地快照可补 |
+| `模板·Q`（已提供，独立包） | `磁力集` 的三条规则需要它 | 装 `teaching/模板小程序/dist/模板·Q.hk小程序.zip` |
+| `settings-ali.json` | 云盘汇影的搜索源列表为空 | 原服务器已停；`ali.js` 允许为空 |
 | 一份可用的 CMS 采集源 | CMS模板 生成的规则要真源才能验行为 | 待用户提供或录制响应 |
 | `x5rule.js`、`SrcJu*.js`、`juyue/*`、`pako`、`Btea.js` | 别的规则的依赖；仓库与公网都没有 | 非核心，不做 |
 

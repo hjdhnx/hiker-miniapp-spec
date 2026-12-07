@@ -36,6 +36,16 @@ DEPS = {
     JS + "$hiker.js": ("hiker:plugins/$hiker.js", "libs 页用的 $ 扩展（rc 命中这里的缓存）"),
     JS + "File.js": ("hiker:js/File.js", "依赖管理 / 备份用的文件操作"),
     JS + "fileSelect.js": ("hiker:js/fileSelect.js", "选择文件"),
+    # 模板·Q 是内置小程序，自带 33 个页面、零外部依赖，这里不用打
+    # 云盘汇影：ali.js 是它的全部逻辑；settings-ali.json 没有现成副本，ali.js 允许它为空
+    "http://lficy.com:30000/mrfly/hiker-icy/raw/master/ali.js":
+        ("hiker:js/ali.js", "云盘汇影（MrFly）的全部逻辑，eval(ali.js) 后调 ali.xxx()"),
+    # DR / CMS 模板的 config.模板 指向的脚本（见 make_rule.py 的 initConfig 注入）
+    JS + "dr.js": ("hiker:js/dr.js", "DR模板的 config.模板（DR 规则一级/二级解析）"),
+    JS + "zyw.js": ("hiker:js/zyw.js", "CMS模板的 config.模板（资源网采集解析）"),
+    JS + "资源网预处理.js": ("hiker:js/资源网预处理.js", "CMS 规则的 preRule 会 require 它"),
+    JS + "自动模板匹配.js": ("hiker:js/自动模板匹配.js", "DR 自动匹配（detail_find_rule 里 require(config.自动匹配)）"),
+    JS + "依赖检测.js": ("hiker:js/依赖检测.js", "zyw 的前置门：要求道长仓库Pro / DR模板 已装"),
 }
 # 原始包里已经带、且与仓库文件相同的缓存，直接沿用（省得重建）
 REUSE_FROM_ORIGINAL = {
