@@ -1,0 +1,37 @@
+{
+ "_about": "离线版打包的第三方依赖（不入库，构建时从本机取）。cache 名 = md5(url).js，导入后逐个拷到 root/libs/，require 命中即不联网。",
+ "deps": [
+  {
+   "url": "https://dr.playdreamer.cn/js/subscribe.js",
+   "cache": "ff2772b45ac718fb62dff9a66f8a37af.js",
+   "origin": "original-package",
+   "note": "订阅层本体（ver 1.2.8，与包里 ff2772… 相同）",
+   "bytes": 88400,
+   "sha256": "9294092c1ce5b057f04fd9a97bfa3552f2a9235e405f459b334ddcc2a0e649d1"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/$hiker.js",
+   "cache": "79a78968b420d8299d2e45771cdeb23a.js",
+   "origin": "hiker:plugins/$hiker.js",
+   "note": "libs 页用的 $ 扩展（rc 命中这里的缓存）",
+   "bytes": 3871,
+   "sha256": "3d5b436e1abd899a73818d1607f574546c38306982c8ddcd2b6ad7aaf79a45fb"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/File.js",
+   "cache": "099fab1de0d9ac3a50ee77316354f328.js",
+   "origin": "hiker:js/File.js",
+   "note": "依赖管理 / 备份用的文件操作",
+   "bytes": 12742,
+   "sha256": "41e2ed3541eb8d5a7f9868abace7e0766e02f94d0fe8830af9326397239320fb"
+  },
+  {
+   "url": "https://dr.playdreamer.cn/js/fileSelect.js",
+   "cache": "d28b875fb8ff46ecd67a89fba1cf1f3c.js",
+   "origin": "hiker:js/fileSelect.js",
+   "note": "选择文件",
+   "bytes": 25837,
+   "sha256": "340171aa4a1e44f4d6a026d56f537e736d5d2e0f937d8122b262603affba093d"
+  }
+ ]
+}

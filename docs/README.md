@@ -157,6 +157,7 @@ tools/                                  ← 全部是纯 Python，无第三方�
 ├── gen_spec_data.py                    其它数据 → 文档表格（00 §7、04 §2、05 §3–§5）
 ├── check_spec.py                       本仓库一致性校验（数据 ↔ 生成物 ↔ 链接 ↔ 章节引用）
 ├── corpus_api_usage.py                 查真实规则包里 API / Java 互操作的实际用法
+├── check_teaching.py                   教科书小程序的离线自检（不联网、不需要原始包）
 └── sample-valid.json / sample-invalid.json   正反例
 
 data/                                   ← 机读数据（文档表格的来源）
@@ -326,3 +327,4 @@ python -I tools/gen_api_doc.py
 | 反编译 Java 源码（3885 个） | 逐类核实并给出行号引用；修正了原文若干错误（如 `col_type` 兜底 `text_1` → 实为 `movie_3`；`putMyVar` 持久化 → 实为内存变量） |
 | Java 小程序模块 | 确认其为**未启用能力**（无调用点），并解释为何不可移植 |
 | `extensions/htmlui-src/`（HTML UI 0.2） | 提炼安全模型与跨平台等价方案 |
+| `teaching/道德经离线版/` | 把「道德经」改造成断网可跑的回归样本：壳 + 模块系统 + 输出劫持 + 双层存储 + 聚合搜索；改动用生成器产出、可 diff，四条内置示例规则覆盖从 `setResult` 到 `@rule` 劫持。版权属本项目发起者，故与第三方规则不同，可以入库 |

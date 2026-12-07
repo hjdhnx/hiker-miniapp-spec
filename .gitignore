@@ -105,3 +105,8 @@ htmlcov/
 
 # 校验器正反例（作者原创）
 !tools/sample-*.json
+
+# 教科书小程序（作者本人作品：道德经离线版与它依赖的 CMS / DR / 道长仓库Pro 模板包）
+# 依据：hiker 仓库（道长项目库）在 hjdhnx 名下，提交邮箱与本仓库一致；用户 2026-12-07 确认版权归本人
+!teaching/**/*.hkzip
+!teaching/**/rule.json

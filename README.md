@@ -121,6 +121,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 │   ├── gen_spec_data.py       其它数据 → 文档表格
 │   ├── check_spec.py          本仓库一致性校验（数据 ↔ 生成物 ↔ 链接 ↔ 章节引用）
 │   ├── corpus_api_usage.py    查真实规则包里 API / Java 互操作的实际用法
+│   ├── check_teaching.py      教科书小程序的离线自检（不联网、不需要原始包）
 │   └── sample-*.json          正反例
 │
 ├── research/                  ← 原始调研记录（保留过程）
@@ -130,8 +131,11 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 │   ├── 道德经与轻合集-订阅型小程序解剖.md  订阅型小程序的机制、依赖缺口与离线化清单
 │   └── 海阔视界小程序开发流程.md
 │
-└── extensions/                ← 扩展运行时参考实现
-    └── htmlui-src/            DEX 补丁：整页 HTML UI 运行时
+├── extensions/                ← 扩展运行时参考实现
+│   └── htmlui-src/            DEX 补丁：整页 HTML UI 运行时
+│
+└── teaching/                  ← 教科书小程序（离线可跑，第三方实现的回归样本）
+    └── 道德经离线版/           壳 + 模块系统 + 输出劫持的完整样本（作者本人作品）
 ```
 
 ---

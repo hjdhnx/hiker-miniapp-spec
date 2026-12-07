@@ -1,0 +1,8 @@
+{
+  "code": 200,
+  "list": [
+    { "title": "接口条目一", "desc": "模拟采集站返回的 JSON，字段名与常见 CMS 一致" },
+    { "title": "接口条目二", "desc": "规则里的 JSON.parse(fetch(...)) 与线上写法相同" },
+    { "title": "接口条目三", "desc": "把 list.json 换成线上接口地址就成了一条真规则" }
+  ]
+}
