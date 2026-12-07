@@ -1659,13 +1659,13 @@
    "alias": "",
    "line": 2818,
    "returnType": "JSON",
-   "summary": "返回可用的云剪贴板名称数组（源码里是常量判定，不是连通性探测）",
+   "summary": "返回可同步的云剪贴板名称数组（编译期常量判定的 6 项）",
    "returns": "JSON：可用云剪贴板名称数组",
    "notes": [
-    "Importer 枚举（云剪贴板 1/2/3/4/5/6/7/9/10）中 canUseSync() 为真的名称",
-    "**没有连通性探测**：canUseSync() 对 7 家返回常量 true（Pastebin / Pasteme / Ubuntu 为 false），所以官方会报 7 家，其中 4 家实际已挂",
-    "2026-12-07 实测只剩 3 家还能上传；复刻应按实测收敛，见 `docs/07` §5.5.7 与 `data/cloud-paste-probe.json`",
-    "完整协议（九家导入器、canParse、上传/取回）见 `docs/07` §5.5。返回的是**枚举名**（`云剪贴板1` … `云剪贴板10`，没有 8），`sharePaste` 默认取第一个。"
+    "遍历 Importer 枚举：getImporter() 非空且 canUseSync() 为真 → 加入。**实际返回 6 项**：云剪贴板2/5/6/7/9/10",
+    "云剪贴板3、4 在枚举里但 getImporter() 返回 null（无实现类），被跳过；云剪贴板1 Pastebin 的 canUseSync() 是常量 false",
+    "**没有连通性探测**：canUseSync() 是编译期常量。2026-12-07 实测这 6 家里只有 3 家还能上传，复刻应按实测收敛，见 `docs/07` §5.5.7 与 `data/cloud-paste-probe.json`",
+    "完整协议（导入器、canParse、上传/取回）见 `docs/07` §5.5。返回的是**枚举显示名**（`云剪贴板1` … `云剪贴板10`，没有 8）。另注意 getImporters() 用下标拼 `云剪贴板0`…`云剪贴板8`，与 getName() 不是同一套名字，且官方无调用者（死代码）"
    ],
    "opts": {},
    "deps": []
@@ -1679,8 +1679,9 @@
    "summary": "(url)：先切掉「小程序：」/「插件：」尾巴，再匹配导入器解析；返回规则文本或 'error:…'（找不到/地址为空）",
    "returns": "STRING：规则文本或 'error:…'",
    "notes": [
-    "先按「小程序：」「插件：」切掉尾巴，再遍历导入器找 canParse(url) 命中者执行 parseSync(url)",
+    "先按「小程序：」「插件：」切掉尾巴，再遍历枚举里的 7 个实现（getImporter 非 null 且 canUseSync）找 canParse(url) 命中者执行 parseSync(url)",
     "无命中 'error:找不到可解析的云剪贴板'；空入参 'error:云剪贴板地址不能为空'",
+    "**解不了 Pasteme / Ubuntu / Pasteme2**：它们不在枚举里，只有 UI 的 RuleImporterManager.parse 才兜底",
     "解码链路与真样例见 `docs/07` §5.5；返回的是**口令文本**，还要交给 `checkAutoText` 才能导入。2026-12-07 实测 `pasteme.tyrantg.com` 可用。"
    ],
    "opts": {},
@@ -1695,9 +1696,9 @@
    "summary": "(content, paste='')：paste 缺省取第一个可用云剪贴板；HTTP 上传，返回分享链接或 'error:…'",
    "returns": "STRING：分享链接或 'error:…'",
    "notes": [
-    "paste 为空 / 'null' / undefined 时取第一个可用导入器",
-    "paste 名必须与导入器枚举名完全一致，否则 'error:找不到对应的云剪贴板'",
-    "九家的上传协议见 `docs/07` §5.5.2；默认取第一个时官方会落到 Pastebin（需 API key，必失败），复刻的可用集合见 §5.5.7；失败按各家原文返回 `'error:…'`。"
+    "paste 为空 / 'null' / undefined 时取 getSyncableImporters()[0] —— 官方是 **云剪贴板2 NetCut**（实测仍可用，默认路径不会失败）",
+    "paste 名必须与 getName() 的显示名完全一致，否则 'error:找不到对应的云剪贴板'；云剪贴板3、4 没有实现类，传了也是这个错误",
+    "九家的上传协议见 `docs/07` §5.5.2；实测可上传的集合见 §5.5.7；失败按各家原文返回 `'error:…'`。"
    ],
    "opts": {},
    "deps": []

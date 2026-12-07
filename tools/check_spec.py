@@ -496,9 +496,20 @@ def check_index():
         alive = {x["api"] for x in probe["importers"] if x.get("status", "").startswith("alive")}
         if alive != set(probe["usableForShare"]):
             problem("data/cloud-paste-probe.json", "usableForShare 与 status=alive* 不一致：%s" % sorted(alive ^ set(probe["usableForShare"])))
-        if len(probe["importers"]) != 8:
-            problem("data/cloud-paste-probe.json", "应覆盖 9 家里能列出的 8 项（没有云剪贴板8）")
-        STATS.append("云剪贴板实测 %d 家（可用 %d）" % (len(probe["importers"]), len(probe["usableForShare"])))
+        apis = [x["api"] for x in probe["importers"]]
+        if apis != ["云剪贴板%d" % i for i in range(1, 11)]:
+            problem("data/cloud-paste-probe.json", "条目应是 1–10 的完整序列（8 标 nonexistent、3/4 标 no_impl）")
+        # 官方 getPastes 是 6 项：枚举 9 个值 - 无实现的 3、4 - canUseSync=false 的 1
+        off = probe.get("officialGetPastes") or []
+        if len(off) != 6:
+            problem("data/cloud-paste-probe.json", "officialGetPastes 应恰好 6 项（实测 getImporter 只覆盖 7 个枚举值）")
+        if set(off) & {"云剪贴板1", "云剪贴板3", "云剪贴板4", "云剪贴板8"}:
+            problem("data/cloud-paste-probe.json", "officialGetPastes 不该含 1 / 3 / 4 / 8")
+        if off[:1] != ["云剪贴板2"]:
+            problem("data/cloud-paste-probe.json", "官方 getPastes 第一项必须是 NetCut（sharePaste 的默认值）")
+        if ("**`getPastes` 返回 6 项**" not in doc7) and ("返回 **6 项**" not in doc7):
+            problem("docs/07 §5.5", "没有写明 getPastes 返回 6 项（不是 9 家全可用）")
+        STATS.append("云剪贴板实测 %d 项（可用 %d，官方报 %d）" % (len(probe["importers"]), len(probe["usableForShare"]), len(off)))
     except FileNotFoundError:
         problem("data/", "缺 cloud-paste-probe.json（云剪贴板实测记录）")
 

@@ -137,7 +137,7 @@
 | `getUaObject` | `getUaObject` | — | STRING | 返回 JSON 串 {mobileUa, pcUa}；mobileUa 可被用户设置覆盖，默认值原文见 constants | L2784 |
 | `hasHomeSub` | `hasHomeSub` | url | BOOL | (url)：订阅记录里存在 url 完全相同的条目则 true | L2792 |
 | `getHomeSub` | `getHomeSub` | — | JSON | 订阅记录数组 JSON（title/url 等）；无订阅为 '[]' | L2813 |
-| `getPastes` | `getPastes` | — | JSON | 返回可用的云剪贴板名称数组（源码里是常量判定，不是连通性探测） | L2818 |
+| `getPastes` | `getPastes` | — | JSON | 返回可同步的云剪贴板名称数组（编译期常量判定的 6 项） | L2818 |
 | `parsePaste` | `parsePaste` | url | STRING | (url)：先切掉「小程序：」/「插件：」尾巴，再匹配导入器解析；返回规则文本或 'error:…'（找不到/地址为空） | L2823 |
 | `sharePaste` | `sharePaste` | content, paste | STRING | (content, paste='')：paste 缺省取第一个可用云剪贴板；HTTP 上传，返回分享链接或 'error:…' | L2828 |
 | `getLastRules` | `getLastRules` | c | JSON | (c=12)：按最近使用时间倒序的规则数组（不含内置首页规则），c≤0 不限条数；c 类型不对返回 '[]' | L2837 |

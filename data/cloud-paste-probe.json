@@ -1,5 +1,5 @@
 {
- "_about": "云剪贴板九家导入器的上传端点实测（2026-12-07）。官方 canUseSync() 全是常量 true，与服务现状脱节；复刻应按本表的 status 收敛，而不是照抄常量。解析（parsePaste）能力保留全部十家。",
+ "_about": "云剪贴板导入器的上传端点实测（2026-12-07）。官方 getPastes 返回**6 项**（编译期常量判定，无连通性探测）：2/5/6/7/9/10；1 的 canUseSync 是 false，3/4 没有实现类。复刻应按本表 status 收敛。parsePaste 保留枚举里 7 个实现的解析能力。",
  "probedAt": "2026-12-07",
  "method": "curl 最小载荷逐个打上传端点（超时 20-40s），成功者再回读验证；失败者用 DNS/首页探活区分「域名死」与「端点换协议」",
  "importers": [
@@ -27,6 +27,24 @@
    },
    "status": "alive",
    "note": "key 前缀固定 1r2z + 秒级时间戳；建议作为默认"
+  },
+  {
+   "api": "云剪贴板3",
+   "class": null,
+   "canUseSync": null,
+   "upload": null,
+   "probe": null,
+   "status": "no_impl",
+   "note": "枚举里有 Num3，但 getImporter 的 packed-switch 没这个分支，返回 null；没有实现类"
+  },
+  {
+   "api": "云剪贴板4",
+   "class": null,
+   "canUseSync": null,
+   "upload": null,
+   "probe": null,
+   "status": "no_impl",
+   "note": "枚举里有 Num4，同样没有实现类，getImporter 返回 null"
   },
   {
    "api": "云剪贴板5",
@@ -67,6 +85,15 @@
    "note": "域名已下线"
   },
   {
+   "api": "云剪贴板8",
+   "class": null,
+   "canUseSync": null,
+   "upload": null,
+   "probe": null,
+   "status": "nonexistent",
+   "note": "Importer 枚举里没有 Num8。注意 getImporters()（死代码）是按下标 0..8 拼 \"云剪贴板\"+i，产出的是 云剪贴板0…云剪贴板8，既不等于 getName() 的显示名，也不存在云剪贴板8 这个实现"
+  },
+  {
    "api": "云剪贴板9",
    "class": "TxtPadImporter",
    "canUseSync": true,
@@ -89,15 +116,6 @@
    },
    "status": "blocked",
    "note": "Cloudflare 挡；hastebin.com 已改为 401 要 access token；官方实现还要用隐藏 WebView 过 T&C 拿 csrf-token"
-  },
-  {
-   "api": "云剪贴板8",
-   "class": null,
-   "canUseSync": null,
-   "upload": null,
-   "probe": null,
-   "status": "nonexistent",
-   "note": "Importer 枚举里没有 Num8 —— getImporters() 用下标拼名字时也会跳过它"
   }
  ],
  "parseOnly": [
@@ -122,5 +140,13 @@
   "云剪贴板6",
   "云剪贴板5"
  ],
- "recommendation": "getPastes 报 云剪贴板2 / 云剪贴板6 / 云剪贴板5 三家（前两家是结构化接口，Cmd 是纯文本页面）。parsePaste 保留全部十家的解析能力，这样别人的旧口令仍能读。这是对官方「9 家全可用」的刻意偏离，理由见 docs/07 §5.5.7。"
+ "recommendation": "getPastes 只报实测能上传的 3 家（云剪贴板2 NetCut / 云剪贴板6 Bailan / 云剪贴板5 Cmd），且 NetCut 保持在第一位——官方第一位也是它，sharePaste 的默认路径因此不变。parsePaste 保留枚举全部 7 个实现。这是对官方「6 项常量」的刻意偏离，理由见 docs/07 §5.5.7。",
+ "officialGetPastes": [
+  "云剪贴板2",
+  "云剪贴板5",
+  "云剪贴板6",
+  "云剪贴板7",
+  "云剪贴板9",
+  "云剪贴板10"
+ ]
 }
