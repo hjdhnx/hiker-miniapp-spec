@@ -1218,11 +1218,12 @@
 ### `getPastes`（L2818）
 
 - 签名：`getPastes()`　返回类型：JSON
-- 语义：返回当前可用的云剪贴板名称数组（运行时连通性探测决定）
+- 语义：返回可用的云剪贴板名称数组（源码里是常量判定，不是连通性探测）
 - 返回：JSON：可用云剪贴板名称数组
 - 细节：
   - Importer 枚举（云剪贴板 1/2/3/4/5/6/7/9/10）中 canUseSync() 为真的名称
-  - 依赖运行时对各云剪贴板服务的连通性，结果不稳定
+  - **没有连通性探测**：canUseSync() 对 7 家返回常量 true（Pastebin / Pasteme / Ubuntu 为 false），所以官方会报 7 家，其中 4 家实际已挂
+  - 2026-12-07 实测只剩 3 家还能上传；复刻应按实测收敛，见 `docs/07` §5.5.7 与 `data/cloud-paste-probe.json`
   - 完整协议（九家导入器、canParse、上传/取回）见 `docs/07` §5.5。返回的是**枚举名**（`云剪贴板1` … `云剪贴板10`，没有 8），`sharePaste` 默认取第一个。
 
 <a id="api-parsePaste"></a>
@@ -1247,7 +1248,7 @@
 - 细节：
   - paste 为空 / 'null' / undefined 时取第一个可用导入器
   - paste 名必须与导入器枚举名完全一致，否则 'error:找不到对应的云剪贴板'
-  - 九家的上传协议见 `docs/07` §5.5.2；部分服务已停（`lficy` / `pastebin` 需 API key），失败按各家原文返回 `'error:…'`。
+  - 九家的上传协议见 `docs/07` §5.5.2；默认取第一个时官方会落到 Pastebin（需 API key，必失败），复刻的可用集合见 §5.5.7；失败按各家原文返回 `'error:…'`。
 
 <a id="api-getLastRules"></a>
 

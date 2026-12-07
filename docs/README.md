@@ -55,6 +55,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 | 改造包（Safe 8.83）比官方多了什么：API、内置脚本、asset、被改过的方法、新增的类 | [`05`](./05-JS运行时与API规范.md) §0.5 | `data/modified-apk.json`、`data/modified-only-apis.json`（10 个 API 的语义） |
 | 官方 APK 的 `assets/` 里有哪些文件、各多大 | — | `data/apk-assets.json`（官方 `assets/` 清单；`hiker://assets/` 只读其中白名单 6 项） |
 | 条目地址 `download://`、长按菜单的「下载资源 / 批量下载」、下载记录页 | [`03`](./03-URL协议与路由规范.md) §10 | `data/records.json`（DownloadRecord） |
+| 云剪贴板九家里哪几家还能真正上传、`sharePaste` 该默认用谁 | [`07`](./07-分发与打包格式.md) §5.5.7 | `data/cloud-paste-probe.json` |
 | `fetch('hiker://…')` 这类伪地址取数时得到什么 | [`03`](./03-URL协议与路由规范.md) §2.1 的第二张表 | `data/records.json`（书签 / 下载 / 收藏 / 历史的字段） |
 | 选择器怎么写、怎么求值 | [`06`](./06-解析器规范.md) §1–§2（`pdfh` 系）、§9（`_pdfh` 系） | — |
 | 某个 col_type 的跨度 / 布局 / 聚合 | [`04`](./04-渲染协议.md) §2、§4 | `data/col-types.json` |
@@ -280,6 +281,7 @@ data/                                   ← 机读数据（文档表格的来源
 | `modified-apk.json` | （从改造包 APK 的 dex 与 assets 解析出来，不生成）[`05`](./05-JS运行时与API规范.md) §0.5 | `check_spec.py` 拿它与注册表对账（应完全一致） |
 | `apk-assets.json` | （官方 APK 的 `assets/` 清单，不生成） | `check_spec.py` 拿它核对内置脚本指纹 |
 | `records.json` | （手写维护，不生成）[`03`](./03-URL协议与路由规范.md) §2.1 的 `hiker://bookmark` 等四行 | — |
+| `cloud-paste-probe.json` | （手写维护，不生成）[`07`](./07-分发与打包格式.md) §5.5.7 的九家上传端点实测 | — |
 
 **要修正一条 API 语义 / 一个分组 / 一条不变量**：
 

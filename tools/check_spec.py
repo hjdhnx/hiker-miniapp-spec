@@ -482,6 +482,26 @@ def check_index():
         for ln, l in prose_lines(read_lines(path)):
             if "官方行为待核对" in l or "取数的全集" in l:
                 problem("%s:%d" % (os.path.relpath(path, BASE).replace("\\", "/"), ln), "过时表述（已按官方 dex 指令核对）：%s" % l.strip()[:60])
+    # 云剪贴板实测：JSON 的 usableForShare 必须与 docs/07 §5.5.7 的结论一致
+    try:
+        probe = load("cloud-paste-probe.json")
+        doc7 = io.open(D("docs", "07-分发与打包格式.md"), encoding="utf-8").read()
+        sec = doc7[doc7.index("#### 5.5.7"):]
+        tail = sec.find("\n#### ")
+        if tail > 0:
+            sec = sec[:tail]
+        for api in probe["usableForShare"]:
+            if ("| **%s**" % api) not in sec:
+                problem("docs/07 §5.5.7", "实测可用的 %s 没有在表里以加粗行出现" % api)
+        alive = {x["api"] for x in probe["importers"] if x.get("status", "").startswith("alive")}
+        if alive != set(probe["usableForShare"]):
+            problem("data/cloud-paste-probe.json", "usableForShare 与 status=alive* 不一致：%s" % sorted(alive ^ set(probe["usableForShare"])))
+        if len(probe["importers"]) != 8:
+            problem("data/cloud-paste-probe.json", "应覆盖 9 家里能列出的 8 项（没有云剪贴板8）")
+        STATS.append("云剪贴板实测 %d 家（可用 %d）" % (len(probe["importers"]), len(probe["usableForShare"])))
+    except FileNotFoundError:
+        problem("data/", "缺 cloud-paste-probe.json（云剪贴板实测记录）")
+
     # assets 的 scope 分类：每个文件都要归类，核心清单要与 docs/12 §8.3 的表一致
     aa = load("apk-assets.json")
     scopes = [e.get("scope") for e in aa["entries"]]

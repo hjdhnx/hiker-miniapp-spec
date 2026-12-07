@@ -1,0 +1,126 @@
+{
+ "_about": "云剪贴板九家导入器的上传端点实测（2026-12-07）。官方 canUseSync() 全是常量 true，与服务现状脱节；复刻应按本表的 status 收敛，而不是照抄常量。解析（parsePaste）能力保留全部十家。",
+ "probedAt": "2026-12-07",
+ "method": "curl 最小载荷逐个打上传端点（超时 20-40s），成功者再回读验证；失败者用 DNS/首页探活区分「域名死」与「端点换协议」",
+ "importers": [
+  {
+   "api": "云剪贴板1",
+   "class": "PastebinImporter",
+   "canUseSync": false,
+   "upload": "https://pastebin.com/api/api_post.php",
+   "probe": {
+    "http": 422,
+    "body": "Bad API request, invalid api_dev_key"
+   },
+   "status": "needs_key",
+   "note": "端点活着，但必须带 api_dev_key；官方代码也没带"
+  },
+  {
+   "api": "云剪贴板2",
+   "class": "NetCutImporter",
+   "canUseSync": true,
+   "upload": "https://api.textdb.online/update/",
+   "probe": {
+    "http": 200,
+    "body": "{\"status\":1,\"data\":{\"key\":\"1r2z…\"}}",
+    "readback": "https://textdb.online/<key> 返回 base64 原文"
+   },
+   "status": "alive",
+   "note": "key 前缀固定 1r2z + 秒级时间戳；建议作为默认"
+  },
+  {
+   "api": "云剪贴板5",
+   "class": "CmdImporter",
+   "canUseSync": true,
+   "upload": "https://cmd.im/",
+   "probe": {
+    "http": 302,
+    "location": "/58ut",
+    "readback": "GET https://cmd.im/58ut 正文是纯文本"
+   },
+   "status": "alive_plain",
+   "note": "可取回，但不是结构化接口：GET 页面后取纯文本"
+  },
+  {
+   "api": "云剪贴板6",
+   "class": "BailanImporter",
+   "canUseSync": true,
+   "upload": "https://pasteme.tyrantg.com/api/create",
+   "probe": {
+    "http": 200,
+    "body": "{\"return_code\":0,\"result_code\":\"SUCCESS\",\"data\":{\"path\":…}}",
+    "readback": "https://pasteme.tyrantg.com/api/getContent/<path>"
+   },
+   "status": "alive",
+   "note": "JSON 与 form 两种编码都收；口令形态 云6oooole/xxxxxx/<path>"
+  },
+  {
+   "api": "云剪贴板7",
+   "class": "NotesImporter",
+   "canUseSync": true,
+   "upload": "GET https://note.ms/（拿 Location 后再 POST）",
+   "probe": {
+    "http": 0,
+    "error": "Could not connect to server (443/80 都超时)"
+   },
+   "status": "dead",
+   "note": "域名已下线"
+  },
+  {
+   "api": "云剪贴板9",
+   "class": "TxtPadImporter",
+   "canUseSync": true,
+   "upload": "https://a6.qikekeji.com/txt/data/save/",
+   "probe": {
+    "http": 0,
+    "error": "Could not resolve host: a6.qikekeji.com"
+   },
+   "status": "dead",
+   "note": "上传域名 DNS 无解析；txtpad.cn 首页仍 200，但取回端 txtpbbd.cn 也不通"
+  },
+  {
+   "api": "云剪贴板10",
+   "class": "HastebinImporter",
+   "canUseSync": true,
+   "upload": "https://www.toptal.com/developers/hastebin/api/documents",
+   "probe": {
+    "http": 403,
+    "body": "Just a moment... (Cloudflare)"
+   },
+   "status": "blocked",
+   "note": "Cloudflare 挡；hastebin.com 已改为 401 要 access token；官方实现还要用隐藏 WebView 过 T&C 拿 csrf-token"
+  },
+  {
+   "api": "云剪贴板8",
+   "class": null,
+   "canUseSync": null,
+   "upload": null,
+   "probe": null,
+   "status": "nonexistent",
+   "note": "Importer 枚举里没有 Num8 —— getImporters() 用下标拼名字时也会跳过它"
+  }
+ ],
+ "parseOnly": [
+  {
+   "class": "PastemeImporter",
+   "url": "https://pasteme.cn",
+   "id": "hscGFzdGVtZS5jbg=="
+  },
+  {
+   "class": "UbuntuImporter",
+   "url": "https://paste.ubuntu.com",
+   "id": "hscGFzdGUudWJ1bnR1LmNvbQ=="
+  },
+  {
+   "class": "Pasteme2Importer",
+   "url": "https://paste.yuchen.tech",
+   "id": "hscGFzdGUueXVjaGVuLnRlY2g="
+  }
+ ],
+ "usableForShare": [
+  "云剪贴板2",
+  "云剪贴板6",
+  "云剪贴板5"
+ ],
+ "recommendation": "getPastes 报 云剪贴板2 / 云剪贴板6 / 云剪贴板5 三家（前两家是结构化接口，Cmd 是纯文本页面）。parsePaste 保留全部十家的解析能力，这样别人的旧口令仍能读。这是对官方「9 家全可用」的刻意偏离，理由见 docs/07 §5.5.7。"
+}
