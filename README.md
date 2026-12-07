@@ -127,6 +127,7 @@ URL 模板 ──请求──▶ HTML/JSON ──解析(选择器 or JS)──�
 │   ├── apk-schema.md          APK 侧逆向细节
 │   ├── web-research.md        官方/社区文档研究
 │   ├── live-test.md           redroid 真机实测记录
+│   ├── 道德经与轻合集-订阅型小程序解剖.md  订阅型小程序的机制、依赖缺口与离线化清单
 │   └── 海阔视界小程序开发流程.md
 │
 └── extensions/                ← 扩展运行时参考实现
